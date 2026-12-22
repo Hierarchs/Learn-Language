@@ -7,19 +7,21 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&a
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ---------- save ----------
-let S = { v: 1, intro: false, xp: 0, learned: 0, words: {}, halls: {}, quests: {}, model: "", day: "", streak: 0 };
+let S = { v: 1, intro: false, effects: true, xp: 0, learned: 0, words: {}, halls: {}, quests: {}, model: "", day: "", streak: 0 };
 try { const t = Native.load(); if (t) S = Object.assign(S, JSON.parse(t)); } catch (e) { }
 const persist = () => Native.save(JSON.stringify(S));
 const level = () => Math.floor(Math.sqrt(S.xp / 60)) + 1;
 const levelPct = () => { const l = level(), a = 60 * (l - 1) ** 2, b = 60 * l * l; return (S.xp - a) / (b - a) * 100; };
 const RANKS = ["Stranger", "Listener", "Guest", "Echo-Bearer", "Glyph Reader", "Lantern Keeper", "Voice of the Village", "Hushbreaker"];
 const rank = () => RANKS[Math.min(RANKS.length - 1, level() - 1)];
-function gain(n) {
+function gain(n, cue) {
   const b = level(); S.xp += n;
   const key = d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(), now = new Date(), y = new Date(now); y.setDate(y.getDate() - 1);
   if (S.day !== key(now)) { S.streak = S.day === key(y) ? S.streak + 1 : 1; S.day = key(now); }
   persist();
-  if (level() > b) toast("Level " + level() + ". The village now calls you " + rank() + ".");
+  const leveled = level() > b;
+  if (leveled || cue) effects.play(leveled ? "level" : cue);
+  if (leveled) toast("Level " + level() + ". The village now calls you " + rank() + ".");
 }
 const learned = () => Object.keys(S.words).map(Number);
 const due = () => learned().filter(i => S.words[i].due <= Date.now()).sort((a, b) => S.words[a].due - S.words[b].due);
@@ -49,7 +51,7 @@ const romaji = (ja, ro) => needsRomaji(ja) ? `<div class="dim">${esc(ro)}</div>`
 // ---------- phone ----------
 let ear = null, chatWait = {}, chatId = 0, voiceWarned = false;
 const speak = (t, r) => Native.speak(t, r || 0.85);
-function listen(h) { if (ear) stopEar(); ear = h; Native.listen(); }
+function listen(h) { if (ear) stopEar(); effects.stop(); ear = h; Native.listen(); }
 function stopEar() { if (ear) { const e = ear; ear = null; Native.cancelListening(); e.end && e.end(); } }
 window.onNative = (ev, d) => {
   if (ev === "hearing" && ear) ear.partial && ear.partial(d.text);
@@ -88,6 +90,7 @@ window.goBack = () => { if (!parent) return false; parent(); return true; };
 const header = (t, right) => `<div class="top"><button class="back" data-back aria-label="Back">‹</button><h2>${esc(t)}</h2>${right || ""}</div>`;
 app.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.matches(".place, .region, .waypoint, [data-back], #go, #set, #streak, #cta")) effects.play("step");
   if ("back" in b.dataset) goBack();
   if (b.dataset.say) speak(b.dataset.say, +b.dataset.rate || 0);
   if (b.dataset.reveal) { const d = document.createElement("div"); d.className = "dim"; d.textContent = b.dataset.reveal; b.replaceWith(d); }
@@ -101,6 +104,13 @@ function villageArt() {
   return `<svg viewBox="0 0 328 190" role="img" aria-label="The village at night. ${n} of 10 houses are lit." style="width:100%;border-radius:12px;display:block"><rect width="328" height="190" fill="#17294a"/><circle cx="270" cy="38" r="20" fill="#f4f1e8" opacity="${.25 + n * .075}"/><path d="M0 104Q60 50 118 92T230 72T328 96V190H0Z" fill="#1c3156"/><path d="M0 142Q90 116 170 138T328 134V190H0Z" fill="#1f3a5f"/>${h}</svg>`;
 }
 
+function updateLink(label) {
+  return `<a class="updateLink" href="https://github.com/Hierarchs/Learn-Language#readme" aria-label="Update on GitHub">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+    </svg>${label}</a>`;
+}
+
 function village() {
   const d = due().length, n = S.learned, nextOpen = canLearn(n), hall = KANA_ROWS.findIndex((_, i) => !S.halls[i]);
   let cta, go;
@@ -109,7 +119,7 @@ function village() {
   else if (hall >= 0) { cta = `Read the ruins: ${KANA_ROWS[hall].t}`; go = () => ruin(hall); }
   else { cta = "Talk with Hana"; go = talk; }
   const q = QUESTS.find(q => !S.quests[q.id] && S.learned >= q.after);
-  show(village, null, `<div class="row" style="margin-bottom:12px"><div class="grow"><b>${esc(rank())}</b> <span class="dim">level ${level()}${S.streak > 1 ? ", " + S.streak + "-day streak" : ""}</span><div class="bar" style="margin-top:6px"><i style="width:${levelPct()}%"></i></div></div><button class="link small" id="set">Settings</button></div>
+  show(village, null, `<div class="row" style="margin-bottom:12px"><div class="grow"><b>${esc(rank())}</b> <span class="dim">level ${level()}${S.streak > 1 ? ", " + S.streak + "-day streak" : ""}</span><div class="bar" style="margin-top:6px"><i style="width:${levelPct()}%"></i></div></div>${updateLink("Update")}<button class="link small" id="set">Settings</button></div>
   ${villageArt()}<button class="btn" id="cta" style="margin:16px 0 8px">${esc(cta)}</button><div>
   ${place("elder", "長", "Elder's house", n >= 10 ? "Every lesson learned" : nextOpen ? "New words are waiting" : "Win a battle with your new words first")}
   ${place("fight", "闇", "The Hush", d ? d + " fading now" : learned().length ? "All words are bright. Practice is open" : "Learn some words first", d, !learned().length)}
@@ -155,7 +165,9 @@ function lesson(n) {
     speak(w.ja);
     $("#n").onclick = next;
     micButton($("#mic"), $("#note"), r => {
-      if (r.some(x => matches(x, w))) { $("#note").textContent = "She nods. She understood you."; $("#n").className = "btn"; }
+      const ok = r.some(x => matches(x, w));
+      effects.play(ok ? "correct" : "retry");
+      if (ok) { $("#note").textContent = "She nods. She understood you."; $("#n").className = "btn"; }
       else $("#note").textContent = `She heard "${r[0]}". Listen again and retry, or move on.`;
     });
   };
@@ -167,6 +179,7 @@ function lesson(n) {
     app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
       if (b.disabled) return; const ok = +b.dataset.k === q[0];
       app.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (+x.dataset.k === q[0]) x.classList.add("ok"); });
+      effects.play(ok ? "correct" : "retry");
       if (!ok) b.classList.add("no");
       const rest = q.slice(1); if (!ok) rest.push(q[0]);
       setTimeout(() => { if (screen === lesson && b.isConnected) quiz(rest); }, ok ? 700 : 1700);
@@ -180,7 +193,7 @@ function lesson(n) {
     const finish = xp => {
       const first = n >= S.learned;
       if (first) { const t = new Date().toDateString(); S.pace = [t, (S.pace && S.pace[0] === t ? S.pace[1] : 0) + 1]; S.learned = n + 1; for (let k = 0; k < 5; k++) S.words[n * 5 + k] = { st: 0, due: Date.now() }; }
-      gain((first ? 25 : 5) + xp);
+      gain((first ? 25 : 5) + xp, "win");
       show(lesson, village, `<div class="grow"></div><div class="center"><div class="glyph" lang="ja" style="font-size:32px">${ja}</div><h1 style="margin:16px 0">${first ? "Five words returned" : "Lesson repeated"}</h1><p>${first ? "They are faint, and the Hush has noticed. Pull them from memory now, while it's hard. That is what makes them stay." : "Your words are a little steadier."}</p></div><div class="grow"></div><div class="stack">${first ? '<button class="btn" id="f">Defend them</button>' : ""}<button class="btn alt" id="v">Back to the village</button></div>`);
       if (first) $("#f").onclick = battle; $("#v").onclick = village;
     };
@@ -188,6 +201,7 @@ function lesson(n) {
     micButton($("#mic"), $("#note"), r => {
       tries++;
       const best = Math.max(...r.map(x => Math.max(...[ja, ...alt].map(a => closeness(kana(x), kana(a))))));
+      effects.play(best >= .7 ? "correct" : "retry");
       if (best >= .7) { $("#note").textContent = "The air shivers. The spell holds."; $("#n").className = "btn"; $("#n").textContent = "Finish"; $("#n").onclick = () => finish(15); }
       else { $("#note").textContent = `She heard "${r[0]}". Try it slowly.`; if (tries > 1) $("#n").textContent = "Finish without the bonus"; }
     });
@@ -220,6 +234,7 @@ function battle() {
       if (list.some(x => matches(x, w))) return win(c, w, hinted ? 5 : 10);
       tries++;
       if (tries >= (spoken ? 3 : 2)) return lose(c, w, list[0]);
+      effects.play("retry");
       note.textContent = `The Hush swallows "${list[0]}". Try again.`; if (spoken) $("#over").hidden = false;
     };
     micButton($("#mic"), note, r => judge(r, true));
@@ -235,6 +250,7 @@ function battle() {
   };
   const reveal = (w, title, text, hit) => {
     show(battle, village, head() + `<div class="cloth center"><p style="margin-top:0"><b>${title}</b></p><div class="glyph" lang="ja">${w.ja}</div>${romaji(w.ja, w.ro)}<p>${esc(w.en)}</p><button class="link" data-say="${w.ja}">Hear it</button></div><p class="center">${esc(text)}</p><div class="grow"></div><button class="btn" id="n">Continue</button>`);
+    effects.play(hit ? "hit" : "hurt");
     if (hit) $("#hush").classList.add("hit"); speak(w.ja); $("#n").onclick = turn;
   };
   const win = (c, w, x) => {
@@ -250,7 +266,7 @@ function battle() {
   };
   const end = () => {
     const won = hearts > 0, houses = LESSONS.filter((_, i) => lit(i)).length;
-    gain(xp + (won && real ? 20 : 0));
+    gain(xp + (won && real ? 20 : 0), won ? "win" : "retreat");
     show(battle, village, `<div class="grow"></div>${won ? villageArt() : hushArt(1, 1)}<h1 class="center" style="margin:18px 0 8px">${won ? (real ? "The Hush retreats" : "Good practice") : "You are driven back"}</h1><p class="center">${won ? `+${xp + (real ? 20 : 0)} XP. ${houses} of 10 houses lit.` : "The words you restored stay restored. Catch your breath and go again."}</p>${missed.size ? `<p class="center dim">Still slippery: ${[...missed].map(i => `<span lang="ja">${WORDS[i].ja}</span> (${esc(WORDS[i].en)})`).join(", ")}</p>` : ""}<div class="grow"></div><div class="stack">${due().length ? '<button class="btn" id="a">Fight on</button>' : ""}<button class="btn ${due().length ? "alt" : ""}" id="v">Back to the village</button></div>`);
     if ($("#a")) $("#a").onclick = battle; $("#v").onclick = village;
   };
@@ -272,7 +288,8 @@ function ruin(n) {
   function trial(q, at, right) {
     if (at >= q.length) {
       const pass = right / q.length >= .8, first = pass && !S.halls[n];
-      if (pass) { S.halls[n] = 1; gain(first ? 30 : 5); }
+      if (pass) { S.halls[n] = 1; gain(first ? 30 : 5, "win"); }
+      else effects.play("retreat");
       show(ruin, ruins, `<div class="grow"></div><div class="center"><div class="glyph huge" lang="ja">${H.k[0][0]}</div><h1>${pass ? "The hall is read" : "The stone stays silent"}</h1><p>${right} of ${q.length} correct. ${pass ? "The next door grinds open." : "You need 8 in 10. Study the glyphs once more."}</p></div><div class="grow"></div><button class="btn" id="n">${pass ? "Continue" : "Study again"}</button>`);
       $("#n").onclick = pass ? ruins : () => ruin(n); return;
     }
@@ -281,7 +298,10 @@ function ruin(n) {
     show(ruin, ruins, header(bySound ? "Find the glyph" : "Read the glyph", `<span class="dim">${at + 1} of ${q.length}</span>`) + `<div class="grow"></div><div class="center">${bySound ? `<button class="cloth" data-say="${k[0]}" style="width:100%"><span style="font-size:40px;font-weight:700">${k[1]}</span><br><span class="dim">Tap to hear it</span></button>` : `<div class="cloth"><div class="glyph huge" lang="ja">${k[0]}</div></div>`}</div><div class="grow"></div><div class="opts two">${opts.map(o => `<button class="opt" data-r="${o[1]}" ${bySound ? 'lang="ja" style="font-size:36px"' : 'style="font-size:22px"'}>${bySound ? o[0] : o[1]}</button>`).join("")}</div>`);
     if (bySound) speak(k[0]);
     app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
-      const ok = b.dataset.r === k[1]; if (!ok) b.classList.add("no"); if (!bySound) speak(k[0]);
+      const ok = b.dataset.r === k[1];
+      effects.play(ok ? "correct" : "retry");
+      if (!ok) b.classList.add("no");
+      if (!bySound) speak(k[0]);
       app.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (x.dataset.r === k[1]) x.classList.add("ok"); });
       setTimeout(() => { if (screen === ruin && b.isConnected) trial(q, at + 1, right + ok); }, ok ? 650 : 1700);
     });
@@ -347,7 +367,7 @@ function chat(q) {
       add("her", `<div class="ja" lang="ja">${esc(r.ja)}</div>${r.romaji ? romaji(r.ja, r.romaji) : ""}<button class="link" style="padding-left:0" data-say="${esc(r.ja)}">Hear it</button><button class="link" data-say="${esc(r.ja)}" data-rate="0.5">Slowly</button>${r.en ? `<button class="link" data-reveal="${esc(r.en)}">Meaning</button>` : ""}`);
       speak(r.ja); last = r.suggest; $("#help").hidden = !(last && last.ja);
       if (q && r.quest_done === true && turns && !done) {
-        done = true; const first = !S.quests[q.id]; S.quests[q.id] = 1; gain(first ? 60 : 10);
+        done = true; const first = !S.quests[q.id]; S.quests[q.id] = 1; gain(first ? 60 : 10, "win");
         add("note", `<b>Quest complete.</b> +${first ? 60 : 10} XP. Keep talking, or head back when you like.`);
       }
     };
@@ -363,10 +383,22 @@ function chat(q) {
 
 // ---------- settings ----------
 function settings(msg) {
-  const a = account();
-  show(settings, village, header("Settings") + `<div class="stack"><div class="cloth"><b>ChatGPT</b>${a.connected ? `<p>Connected${a.email ? " as " + esc(a.email) : ""}. Talking with Hana uses your plan's allowance.</p>` : `<ol style="padding-left:22px"><li>Tap Connect. Your browser opens.</li><li>Sign in to ChatGPT.</li><li>Allow <b>Use your ChatGPT plan</b>.</li><li>Tap <b>Return to the village</b>.</li></ol><button class="btn" id="c">Connect ChatGPT</button>`}${msg ? `<p style="color:#a5301c;-webkit-user-select:text;user-select:text">${esc(msg)}</p>` : ""}</div>
+  const a = account(), version = Native.appVersion ? Native.appVersion() : "";
+  const updates = `<div class="updateRow">
+    <div><b>${version ? "Version " + esc(version) : "App updates"}</b></div>
+    ${updateLink("Update on GitHub")}</div>`;
+  const soundSwitch = `<button type="button" class="prefLine" id="effects" aria-pressed="${S.effects}">
+    <b>Sound effects</b><i aria-hidden="true"></i></button>`;
+  show(settings, village, header("Settings") + `<div class="stack">${soundSwitch}${updates}<div class="cloth"><b>ChatGPT</b>${a.connected ? `<p>Connected${a.email ? " as " + esc(a.email) : ""}. Talking with Hana uses your plan's allowance.</p>` : `<ol style="padding-left:22px"><li>Tap Connect. Your browser opens.</li><li>Sign in to ChatGPT.</li><li>Allow <b>Use your ChatGPT plan</b>.</li><li>Tap <b>Return to the village</b>.</li></ol><button class="btn" id="c">Connect ChatGPT</button>`}${msg ? `<p style="color:#a5301c;-webkit-user-select:text;user-select:text">${esc(msg)}</p>` : ""}</div>
   ${a.connected ? `<label>Hana's mind<select id="m">${models.length ? models.map(m => `<option value="${esc(m.slug)}" ${m.slug === S.model ? "selected" : ""}>${esc(m.name)}</option>`).join("") : `<option>${esc(S.model || "Loading…")}</option>`}</select></label><p class="dim small" style="margin:0">Lighter models reply faster and use less of your plan.</p><button class="btn alt" id="o">Disconnect</button>` : ""}
   <button class="btn alt" id="v">Test the Japanese voice</button><button class="btn alt" id="i">Install a Japanese voice</button></div>`);
+  $("#effects").onclick = () => {
+    S.effects = !S.effects;
+    $("#effects").setAttribute("aria-pressed", String(S.effects));
+    persist();
+    if (S.effects) effects.play("correct");
+    else effects.stop();
+  };
   const connect = $("#c");
   if (connect) {
     if (signingIn) connect.textContent = "Cancel sign-in";
