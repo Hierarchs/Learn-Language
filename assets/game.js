@@ -66,6 +66,8 @@ window.onNative = (ev, d) => {
   else if (ev === "noVoice" && !S.quiet && !voiceWarned) { voiceWarned = true; toast("Japanese audio is unavailable.", ["Use quiet mode", () => { if (!S.quiet) toggleQuiet(); }], 6500); }
   else if (ev === "chat" && chatWait[d.id]) { const f = chatWait[d.id]; delete chatWait[d.id]; f(d); }
   else if (ev === "signedIn") { signingIn = false; if (d.ok) { toast("Connected. Hana is ready to chat."); S.model = ""; persist(); Native.models(); } else toast(d.message, null, 9000); if (screen === settings) settings(d.ok ? "" : d.message); }
+  else if (ev === "exported") toast(d.ok ? "Backup saved." : d.message, null, 6000);
+  else if (ev === "imported") d.ok ? reviewBackup(d.text) : toast(d.message, null, 6000);
   else if (ev === "models") {
     if (d.list) { models = d.list; if (!models.some(m => m.slug === S.model)) { S.model = pickModel(models); persist(); } }
     if (screen === settings) settings(d.message || "");
@@ -150,7 +152,8 @@ const place = (id, m, t, s, hot, off) => `<button class="place ${hot ? "hot" : "
 function intro() {
   show(intro, null, `<div class="grow"></div><div class="center"><div class="glyph" lang="ja" style="font-size:62px">言の葉</div><p class="dim">Kotonoha: the forgotten tongue</p></div>
   <p>A people once kept the world awake by naming it. Then the Hush came, and took their words one by one.</p><p>You have woken in their last village. Ten houses, all dark. Learn a word, and it is theirs again. Forget it, and the Hush takes it back.</p><p class="dim small">Every word here is real, everyday Japanese.</p><div class="grow"></div>
-  <div class="introMode">${quietButton()}<p class="dim small">Read and type without sound or a microphone.</p></div><button class="btn" id="go">Wake up</button>`);
+  <div class="introMode">${quietButton()}<p class="dim small">Read and type without sound or a microphone.</p></div><button class="btn" id="go">Wake up</button><button class="link small dim" id="restore">Restore a backup</button>`);
+  $("#restore").onclick = () => Native.importSave();
   $("#go").onclick = () => { S.intro = true; persist(); lesson(0); };
 }
 
@@ -444,7 +447,7 @@ function settings(msg) {
     <p class="dim small">${modeCopy("Hear cues for answers, battles and rewards. Japanese speech stays on either way.", "Quiet mode mutes all effects. This preference applies when you turn it off.")}</p>
     <button class="prefLine" id="motion" aria-pressed="${S.still}"><b>Reduce motion</b><i aria-hidden="true"></i></button>
     <p class="dim small">Stops animations. Your phone’s reduced motion setting also takes priority.</p>
-  </section>${updates}<div class="cloth"><b>ChatGPT</b>${a.connected ? `<p>Connected${a.email ? " as " + esc(a.email) : ""}. Talking with Hana uses your plan's allowance.</p>` : `<ol style="padding-left:22px"><li>Tap Connect. Your browser opens.</li><li>Sign in to ChatGPT.</li><li>Allow <b>Use your ChatGPT plan</b>.</li><li>Tap <b>Return to the village</b>.</li></ol><button class="btn" id="c">Connect ChatGPT</button>`}${msg ? `<p style="color:#a5301c;-webkit-user-select:text;user-select:text">${esc(msg)}</p>` : ""}</div>
+  </section>${updates}${backupCard()}<div class="cloth"><b>ChatGPT</b>${a.connected ? `<p>Connected${a.email ? " as " + esc(a.email) : ""}. Talking with Hana uses your plan's allowance.</p>` : `<ol style="padding-left:22px"><li>Tap Connect. Your browser opens.</li><li>Sign in to ChatGPT.</li><li>Allow <b>Use your ChatGPT plan</b>.</li><li>Tap <b>Return to the village</b>.</li></ol><button class="btn" id="c">Connect ChatGPT</button>${pasteForm()}`}${msg ? `<p style="color:#a5301c;-webkit-user-select:text;user-select:text">${esc(msg)}</p>` : ""}</div>
   ${a.connected ? `<label>Hana's mind<select id="m">${models.length ? models.map(m => `<option value="${esc(m.slug)}" ${m.slug === S.model ? "selected" : ""}>${esc(m.name)}</option>`).join("") : `<option>${esc(S.model || "Loading…")}</option>`}</select></label><p class="dim small" style="margin:0">Lighter models reply faster and use less of your plan.</p><button class="btn alt" id="o">Disconnect</button>` : ""}
   <button class="btn alt voiceOnly" id="v">Test the Japanese voice</button><button class="btn alt voiceOnly" id="i">Install a Japanese voice</button></div>`);
   $("#motion").onclick = () => {
@@ -460,6 +463,8 @@ function settings(msg) {
     if (S.effects) effects.play("correct");
     else effects.stop();
   };
+  wireBackup();
+  wirePaste();
   const connect = $("#c");
   if (connect) {
     if (signingIn) connect.textContent = "Cancel sign-in";
@@ -472,6 +477,7 @@ function settings(msg) {
       }
       signingIn = true;
       connect.textContent = "Cancel sign-in";
+      $("#paste").hidden = false;
       Native.signIn();
     };
   }

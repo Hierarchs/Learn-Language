@@ -14,8 +14,11 @@ import android.os.Looper;
 /** Keep the local callback available during a user-initiated browser sign-in. */
 public class SignInService extends Service {
     private static final String CHANNEL = "signin";
-    // Leave time to close the callback before the Android 14+ short-service limit.
-    static final int WAIT_MS = Build.VERSION.SDK_INT >= 34 ? 150000 : 600000;
+    // How long the game waits for the browser. The wait outlives the service: the
+    // phone may pause the game in the background, and it catches up when reopened.
+    static final int WAIT_MS = 600000;
+    // Android 14+ ends a short service after about three minutes.
+    private static final int AWAKE_MS = Build.VERSION.SDK_INT >= 34 ? 160000 : WAIT_MS + 10000;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override public IBinder onBind(Intent i) { return null; }
@@ -31,7 +34,7 @@ public class SignInService extends Service {
         try {
             startForeground(1, notice);
             // Stop independently of the browser and token exchange, even on a stalled request.
-            handler.postDelayed(() -> stopSelf(id), WAIT_MS + 10000);
+            handler.postDelayed(() -> stopSelf(id), AWAKE_MS);
         } catch (IllegalStateException | SecurityException e) {
             stopSelf(id);
         }

@@ -8,11 +8,21 @@
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
 
-**Trails 1.3** adds nine offline sound effects for menus, lessons, battles and rewards. Turn off **Settings → Sound effects** to keep just the Japanese voice. Quiet mode mutes both and disables microphone input.
+**The code here is version 1.4. The download is still 1.3** until a signed 1.4 APK replaces it.
+
+**New in 1.4:**
+
+- Bosses accept many more natural answers, such as いいえ、大丈夫です and おいくらですか.
+- Boss hints show the first letters instead of the whole answer. Each one takes 10 XP off the first-clear reward.
+- **Settings → Backup** saves your progress to a file and restores it on any phone.
+- If the browser gets stuck after sign-in, copy its address and paste it into **Settings**.
+- The game asks for the permission Android 17 uses for browser sign-in.
+
+**Trails 1.3** added nine offline sound effects for menus, lessons, battles and rewards. Turn off **Settings → Sound effects** to keep just the Japanese voice. Quiet mode mutes both and disables microphone input.
 
 Tap **Update** in the village or **Update on GitHub** in Settings to open this page. Compare the version in Settings with the download above. If a newer APK is available, download it and install it over Trails to keep your progress.
 
-**Android support** starts at Android 8 and targets Android 17 (API 37). The game handles the system Back gesture, keeps controls clear of camera cutouts and the keyboard, and pauses voice activity when you leave the game. On Android 14 or later, finish browser sign-in within 150 seconds. If it times out, return to Settings and connect again.
+**Android support** starts at Android 8 and targets Android 17 (API 37). The game handles the system Back gesture, keeps controls clear of camera cutouts and the keyboard, and pauses voice activity when you leave the game. Finish browser sign-in within 10 minutes. If the last page keeps loading, reopen the game to let it catch up, or paste the page's address into Settings.
 
 An Android RPG that teaches real, everyday Japanese. You wake in a silent village whose people have lost their language, and bring it back one word at a time.
 
@@ -32,7 +42,7 @@ Tap the flame over the village to see your seven-day history and best streak. Ea
 
 ### Play the adventure preview
 
-The checked-in `Kotonoha.apk` is the earlier release. Follow the Android build steps below to build the adventure preview. Install `out/Kotonoha-Trails.apk` on Android 8 or later. It uses a separate application ID and save from the original Kotonoha. To update an existing Trails install, use the same preview key and install over it. Keep the locally generated `trails-preview.keystore` private to update your test install.
+Install the download above, or follow the Android build steps below and install `out/Kotonoha-Trails.apk` on Android 8 or later. It uses a separate application ID and save from the original Kotonoha. To update an existing Trails install, use the same preview key and install over it. Keep the locally generated `trails-preview.keystore` private to update your test install.
 
 Finish **First Voices**, go back to the village, and choose **Adventures → Cedar Hollow → Moss gate**. A Japanese text-to-speech voice helps with listening. Type kana or romaji, or use the microphone. A missed speech match lets you edit the transcript for free.
 
@@ -48,18 +58,19 @@ Bosses use scripted exchanges with accepted variants. They work without signing 
 
 ### Tests
 
-Run `python test/sound.py`, `python test/android.py`, `python test/trails.py` and `python test/quiet.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The tests cover audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py` and `python test/fixes.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The tests cover audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 
 | Path | What it is |
 |---|---|
 | `downloads/Kotonoha-Trails.apk` | Current Android preview |
-| `Kotonoha.apk` | Original Android build |
 | `assets/data.js` | Words, lessons, glyph halls and quests |
 | `assets/game.js` | Village, lessons, reviews and Hana |
 | `assets/play.js`, `assets/play.css` | Quiet mode, daily streaks, village art and motion |
 | `assets/trails.js` | Adventure maps, rescue dialogues and combat |
+| `assets/answers.js` | Natural wordings that bosses accept |
+| `assets/backup.js` | Backup, restore and pasted sign-in |
 | `assets/trail-art.js`, `assets/trails.css` | Region scenes, enemy sprites and layouts |
 | `assets/sound.js` | Offline sound effects |
 | `assets/index.html` | The look |
@@ -69,7 +80,7 @@ Run `python test/sound.py`, `python test/android.py`, `python test/trails.py` an
 
 ### Android build
 
-Use JDK 17 or 21, zip and the Android SDK on Linux. Set `ANDROID_HOME` and install the packages with `sdkmanager "platforms;android-37.2" "build-tools;37.0.0"`. Use `bash build.sh` for the original app ID. To build the download above, use `bash build-preview.sh` on the [Trails branch](https://github.com/Hierarchs/Learn-Language/tree/feature/kotonoha-trails). The minimum supported Android version is 8.0 (API 26).
+Use JDK 17 or 21, zip and the Android SDK on Linux. Set `ANDROID_HOME` and install the packages with `sdkmanager "platforms;android-37.2" "build-tools;37.0.0"`. Use `bash build.sh` for the original app ID. To build the download above, use `bash build-preview.sh` with `trails-preview.keystore` next to it. Copy `out/Kotonoha-Trails.apk` over the file in `downloads/`. The minimum supported Android version is 8.0 (API 26).
 
 ### Signing key
 

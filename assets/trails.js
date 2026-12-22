@@ -12,11 +12,11 @@ const TRAILS = [
     chat: "The learner rescued a courier at the shrine. Welcome them home, then offer tea and wait for their answer.",
     turns: [
       { line: "こんにちは。", reading: "Konnichiwa.", prompt: "The courier greets you in the daytime. Greet him back.",
-        ja: "こんにちは。", ro: "konnichiwa", en: "Hello.", alt: ["今日は", "konnichiha"] },
+        ja: "こんにちは。", ro: "konnichiwa", accept: SAY.hello, en: "Hello.", alt: ["今日は", "konnichiha"] },
       { line: "だいじょうぶですか。", reading: "Daijoubu desu ka?", prompt: "He asks if you’re okay. Tell him yes.",
-        ja: "はい。", ro: "hai", en: "Yes.", alt: ["はい大丈夫です", "はいだいじょうぶです", "大丈夫です", "だいじょうぶです", "hai daijoubu desu", "daijoubu desu"] },
+        ja: "はい。", ro: "hai", accept: SAY.yes, en: "Yes.", alt: ["はい大丈夫です", "はいだいじょうぶです", "大丈夫です", "だいじょうぶです", "hai daijoubu desu", "daijoubu desu"] },
       { line: "どうぞ。", reading: "Douzo.", prompt: "He hands you a lantern. Thank him.",
-        ja: "ありがとうございます。", ro: "arigatou gozaimasu", en: "Thank you.", alt: ["ありがとう", "有難う", "有り難う", "有難うございます", "有り難うございます", "arigatou", "どうもありがとう", "doumo arigatou"] }
+        ja: "ありがとうございます。", ro: "arigatou gozaimasu", accept: SAY.thanks, en: "Thank you.", alt: ["ありがとう", "有難う", "有り難う", "有難うございます", "有り難うございます", "arigatou", "どうもありがとう", "doumo arigatou"] }
     ]
   },
   {
@@ -28,11 +28,11 @@ const TRAILS = [
     chat: "The learner saved a tea seller. Run a different stall. Offer water or rice, ask how much they want, and quote a simple price in yen.",
     turns: [
       { line: "いらっしゃいませ。", reading: "Irasshaimase.", prompt: "You point to the tea. Ask how much it costs.",
-        ja: "これはいくらですか。", ro: "kore wa ikura desu ka", en: "How much is this?", alt: ["いくらですか", "ikura desu ka", "これは幾らですか", "お茶はいくらですか", "おちゃはいくらですか", "ocha wa ikura desu ka"] },
+        ja: "これはいくらですか。", ro: "kore wa ikura desu ka", accept: SAY.price, en: "How much is this?", alt: ["いくらですか", "ikura desu ka", "これは幾らですか", "お茶はいくらですか", "おちゃはいくらですか", "ocha wa ikura desu ka"] },
       { line: "ひゃくえんです。", reading: "Hyaku en desu.", prompt: "It costs ¥100. Ask for tea by name.",
-        ja: "お茶をください。", ro: "ocha o kudasai", en: "Tea, please.", alt: ["おちゃをください", "お茶ください", "おちゃください", "お茶を下さい", "お茶をお願いします", "お茶お願いします", "おちゃをおねがいします", "おちゃおねがいします", "ocha kudasai", "ocha wo kudasai", "ocha onegaishimasu", "ocha o onegaishimasu"] },
+        ja: "お茶をください。", ro: "ocha o kudasai", accept: SAY.tea, en: "Tea, please.", alt: ["おちゃをください", "お茶ください", "おちゃください", "お茶を下さい", "お茶をお願いします", "お茶お願いします", "おちゃをおねがいします", "おちゃおねがいします", "ocha kudasai", "ocha wo kudasai", "ocha onegaishimasu", "ocha o onegaishimasu"] },
       { line: "ほかには？", reading: "Hoka ni wa?", prompt: "Anything else? Politely say no.",
-        ja: "いいえ、けっこうです。", ro: "iie, kekkou desu", en: "No, thank you.", alt: ["いいえ", "iie", "いいえ結構です", "結構です", "けっこうです", "kekkou desu", "大丈夫です", "だいじょうぶです", "daijoubu desu"] }
+        ja: "いいえ、けっこうです。", ro: "iie, kekkou desu", accept: SAY.noMore, en: "No, thank you.", alt: ["いいえ", "iie", "いいえ結構です", "結構です", "けっこうです", "kekkou desu", "大丈夫です", "だいじょうぶです", "daijoubu desu"] }
     ]
   },
   {
@@ -44,11 +44,11 @@ const TRAILS = [
     chat: "The learner freed the station keeper. You are lost. Ask the learner where the station is. Let them give you directions and check what you heard.",
     turns: [
       { line: "こんにちは。", reading: "Konnichiwa.", prompt: "Ask the keeper where the station is.",
-        ja: "駅はどこですか。", ro: "eki wa doko desu ka", en: "Where is the station?", alt: ["えきはどこですか", "すみません駅はどこですか", "すみませんえきはどこですか", "sumimasen eki wa doko desu ka", "駅は何処ですか"] },
+        ja: "駅はどこですか。", ro: "eki wa doko desu ka", accept: SAY.where, en: "Where is the station?", alt: ["えきはどこですか", "すみません駅はどこですか", "すみませんえきはどこですか", "sumimasen eki wa doko desu ka", "駅は何処ですか"] },
       { line: "まっすぐいって、みぎにまがって、それからひだりです。", reading: "Massugu itte, migi ni magatte, sorekara hidari desu.", prompt: "That was fast. Ask to hear it once more.",
-        ja: "もう一度お願いします。", ro: "mou ichido onegaishimasu", en: "Once more, please.", alt: ["もういちどおねがいします", "もう一度おねがいします", "もういちどお願いします", "もう一度", "もういちど", "mou ichido", "もう一回お願いします", "もういっかいおねがいします", "mou ikkai onegaishimasu"] },
+        ja: "もう一度お願いします。", ro: "mou ichido onegaishimasu", accept: SAY.again, en: "Once more, please.", alt: ["もういちどおねがいします", "もう一度おねがいします", "もういちどお願いします", "もう一度", "もういちど", "mou ichido", "もう一回お願いします", "もういっかいおねがいします", "mou ikkai onegaishimasu"] },
       { line: "まっすぐいって。みぎにまがって。それから、ひだりです。", reading: "Massugu itte. Migi ni magatte. Sorekara, hidari desu.", prompt: "Listen again. Confirm the LAST direction in one word.",
-        ja: "ひだり", ro: "hidari", en: "Left", alt: ["左", "左ですか", "ひだりですか", "hidari desu ka", "左ですね", "ひだりですね", "hidari desu ne"] }
+        ja: "ひだり", ro: "hidari", accept: SAY.left, en: "Left", alt: ["左", "左ですか", "ひだりですか", "hidari desu ka", "左ですね", "ひだりですね", "hidari desu ne"] }
     ]
   }
 ];
@@ -99,7 +99,7 @@ function trailLine(t, card) {
   const swap = s => s.replace(/みぎ|ひだり/g, k => k === "みぎ" ? "ひだり" : "みぎ");
   const reading = line.reading.replace(/migi|hidari/gi, k => k.toLowerCase() === "migi" ? "hidari" : "migi");
   if (card.turn !== 2) return { ...line, line: swap(line.line), reading };
-  return { ...line, line: swap(line.line), reading, ja: "みぎ", ro: "migi", en: "Right",
+  return { ...line, line: swap(line.line), reading, ja: "みぎ", ro: "migi", en: "Right", accept: SAY.right,
     alt: ["右", "右ですか", "みぎですか", "migi desu ka", "右ですね", "みぎですね", "migi desu ne"] };
 }
 
@@ -119,8 +119,14 @@ function trailMatches(value, answer, spoken = false) {
   if (!spoken && /^ie$/i.test(value.trim()) && answer.ro === "iie") return false;
   const excluded = !spoken && answer.lesson !== undefined && speechOnly[answer.ja];
   const spellings = excluded ? answer.alt.filter(x => !excluded.includes(x)) : answer.alt;
-  return !!input && [answer.ja, answer.ro, ...spellings].some(a => norm(a) === input);
+  if (!input) return false;
+  if ([answer.ja, answer.ro, ...spellings].some(a => norm(a) === input)) return true;
+  return !!answer.accept && answer.accept.test(sound(value));
 }
+
+const bossReward = f => 60 - 10 * (f.hints || []).length;
+// First letter of each word, then dots: "kore wa ikura" becomes "k··· w· i····".
+const skeleton = ro => ro.replace(/[a-z]+/g, w => w[0] + "·".repeat(w.length - 1));
 
 const FOES = ["Ink Wisp", "Briar Fox", "Bell Mimic"];
 const routeTip = n => [modeCopy("Recall & listening", "Recall & reading"), "Recall · Cut 1 boss HP", modeCopy("Listen", "Read") + " · Block 1 hit", "Rescue · Short dialogue"][n];
@@ -178,7 +184,7 @@ function trailFight(i, node) {
   const back = () => trailMap(i);
   if (!state.fight) {
     const deck = trailDeck(i, node);
-    state.fight = { node, deck, max: deck.length, hp: deck.length, hearts: 3, shield: boss && state.won.includes(2), missed: [] };
+    state.fight = { node, deck, max: deck.length, hp: deck.length, hearts: 3, shield: boss && state.won.includes(2), missed: [], hints: [] };
     persist();
   }
   const f = state.fight;
@@ -270,7 +276,12 @@ function trailFight(i, node) {
         if (input.value.trim()) { stopEar(); check([input.value.trim()], false); }
       };
       $("#hint").onclick = () => {
-        note.textContent = scene ? a.ja + " · " + a.ro : a.tip + " Starts with " + a.ro.slice(0,2) + "…";
+        if (!scene) { note.textContent = a.tip + " Starts with " + a.ro.slice(0,2) + "…"; return; }
+        // A nudge, never the answer. Each line's hint trims the first-clear reward once.
+        const pays = !state.won.includes(node);
+        if (!f.hints) f.hints = [];
+        if (pays && !f.hints.includes(card.turn)) { f.hints.push(card.turn); persist(); }
+        note.innerHTML = `“${esc(a.en)}”<br><span class="skeleton">${esc(skeleton(a.ro))}</span>${pays ? `<br>Reward now ${bossReward(f)} XP` : ""}`;
       };
       $("#skip").onclick = () => resolve(false);
     }
@@ -279,7 +290,7 @@ function trailFight(i, node) {
 
   function finish(answer) {
     const win = f.hp === 0, first = win && !state.won.includes(node);
-    const xp = first ? (boss ? 60 : 20) : 0;
+    const xp = first ? (boss ? bossReward(f) : 20) : 0;
     if (first) state.won.push(node);
     state.fight = null;
     if (xp) gain(xp, "win");

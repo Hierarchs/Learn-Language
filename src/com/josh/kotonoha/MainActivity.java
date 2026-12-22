@@ -30,6 +30,11 @@ import android.window.OnBackInvokedDispatcher;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+
 import java.util.ArrayList;
 import java.util.Locale;
 
@@ -190,6 +195,54 @@ public class MainActivity extends Activity {
         return o;
     }
 
+    // ---------- backup ----------
+
+    private static final int SAVE_BACKUP = 21, OPEN_BACKUP = 22, MAX_BACKUP = 1 << 20;
+
+    // The phone's own file picker chooses the place, so no storage permission is needed.
+    private void pickFile(Intent intent, int request, String event) {
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        try { startActivityForResult(intent, request); }
+        catch (android.content.ActivityNotFoundException e) {
+            emit(event, obj("ok", false, "message", "This phone has no file picker."));
+        }
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != SAVE_BACKUP && request != OPEN_BACKUP) return;
+        if (result != RESULT_OK || data == null || data.getData() == null) return;
+        final Uri file = data.getData();
+        final boolean saving = request == SAVE_BACKUP;
+        new Thread(new Runnable() { public void run() {
+            try {
+                if (saving) {
+                    // Game progress only. The ChatGPT sign-in is stored separately and never leaves the phone.
+                    byte[] bytes = save.getString("game", "").getBytes("UTF-8");
+                    try (OutputStream out = getContentResolver().openOutputStream(file, "wt")) {
+                        if (out == null) throw new IOException("no file");
+                        out.write(bytes);
+                    }
+                    emit("exported", obj("ok", true));
+                } else {
+                    ByteArrayOutputStream all = new ByteArrayOutputStream();
+                    try (InputStream in = getContentResolver().openInputStream(file)) {
+                        if (in == null) throw new IOException("no file");
+                        byte[] part = new byte[8192];
+                        for (int n; (n = in.read(part)) > 0; ) {
+                            all.write(part, 0, n);
+                            if (all.size() > MAX_BACKUP) throw new IOException("too big");
+                        }
+                    }
+                    emit("imported", obj("ok", true, "text", all.toString("UTF-8")));
+                }
+            } catch (Exception e) {
+                emit(saving ? "exported" : "imported", obj("ok", false, "message",
+                        saving ? "The backup couldn't be saved there. Try another folder." : "That file couldn't be read."));
+            }
+        } }, "Kotonoha backup").start();
+    }
+
     // ---------- microphone ----------
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] g) {
@@ -273,6 +326,19 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String load() { return save.getString("game", ""); }
         @JavascriptInterface public void save(String json) { save.edit().putString("game", json).apply(); }
 
+        @JavascriptInterface public void exportSave(final String name) {
+            runOnUiThread(new Runnable() { public void run() {
+                pickFile(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
+                        .putExtra(Intent.EXTRA_TITLE, name), SAVE_BACKUP, "exported");
+            } });
+        }
+        @JavascriptInterface public void importSave() {
+            runOnUiThread(new Runnable() { public void run() {
+                // Some file apps don't label .json files, so allow any type and check the contents.
+                pickFile(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), OPEN_BACKUP, "imported");
+            } });
+        }
+
         @JavascriptInterface public void speak(final String text, final float rate) {
             runOnUiThread(new Runnable() { public void run() {
                 if (!resumed || destroyed) return;
@@ -310,6 +376,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void signOut() { gpt.signOut(); }
         @JavascriptInterface public void signIn() { runOnUiThread(MainActivity.this::beginSignIn); }
         @JavascriptInterface public void cancelSignIn() { gpt.cancelSignIn(); }
+        @JavascriptInterface public boolean finishSignIn(String address) { return gpt.finishSignIn(address); }
         @JavascriptInterface public void models() {
             new Thread() { public void run() {
                 try { emit("models", obj("list", new JSONArray(gpt.models()))); }

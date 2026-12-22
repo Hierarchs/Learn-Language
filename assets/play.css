@@ -114,3 +114,13 @@ button.prefLine + p + button.prefLine { border-top:1px dashed #51627f; margin-to
 @media(prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation:none!important; transition:none!important }
 }
+.skeleton { font-size:19px; letter-spacing:1px; color:var(--thread) }
+#paste { margin-top:12px }
+#paste input { color:var(--thread) }
+.backup { background:var(--deep); border-radius:12px; padding:14px 16px }
+.backup .row { margin-top:10px }
+.backup .btn { padding:12px 8px }
+.compare { width:100%; border-collapse:collapse; margin:14px 0 }
+.compare th, .compare td { padding:9px 6px; text-align:right; border-bottom:1.6px dashed rgba(244,241,232,.22) }
+.compare td { white-space:nowrap }
+.compare th:first-child, .compare td:first-child { text-align:left }
