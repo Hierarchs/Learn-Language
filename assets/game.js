@@ -7,7 +7,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&a
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ---------- save ----------
-let S = { v: 1, intro: false, effects: true, xp: 0, learned: 0, words: {}, halls: {}, quests: {}, model: "", day: "", streak: 0, quiet: false, still: false };
+let S = { v: 1, scenes: {}, intro: false, effects: true, xp: 0, learned: 0, words: {}, halls: {}, quests: {}, model: "", day: "", streak: 0, quiet: false, still: false };
 try { const t = Native.load(); if (t) S = Object.assign(S, JSON.parse(t)); } catch (e) { }
 initPractice();
 const persist = () => Native.save(JSON.stringify(S));
@@ -30,18 +30,18 @@ function gain(n, cue) {
 }
 const learned = () => Object.keys(S.words).map(Number);
 const due = () => learned().filter(i => S.words[i].due <= Date.now()).sort((a, b) => S.words[a].due - S.words[b].due);
-const lit = n => n < S.learned && [0, 1, 2, 3, 4].every(i => (S.words[n * 5 + i] || {}).st >= 1);
+const lit = n => n < S.learned && [0, 1, 2, 3, 4].every(i => (S.words[n * 5 + i] || {}).restored || (S.words[n * 5 + i] || {}).st >= 1);
 const canLearn = n => n < LESSONS.length && (n < S.learned || (n === S.learned && (n === 0 || lit(n - 1))));
 
 // ---------- matching ----------
-const kana = s => String(s).normalize("NFKC").replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/[\s、。，．,.!?！？・「」~〜ー]/g, "").toLowerCase();
+const kana = s => String(s).normalize("NFKC").replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/[\s、。，．,.!?！？・「」~〜]/g, "").toLowerCase();
 const latin = s => String(s).toLowerCase().replace(/ā/g, "a").replace(/ī/g, "i").replace(/ū/g, "u").replace(/ē/g, "e").replace(/ō/g, "o").replace(/[^a-z]/g, "")
   .replace(/ou/g, "o").replace(/([aiueo])\1/g, "$1").replace(/shi/g, "si").replace(/chi/g, "ti").replace(/tsu/g, "tu").replace(/ji/g, "zi").replace(/fu/g, "hu").replace(/nn/g, "n");
 function matches(input, w) {
-  if (/[a-z]/i.test(input) && latin(input) === latin(w.ro)) return true;
+  if (/^[a-zāīūēō\s.,!?\x27-]+$/i.test(input)) return replyMatches(input, w);
   const got = kana(input);
   if (WORDS.some(o => o !== w && (kana(o.ja) === got || (o.alt[0] === got && !w.alt.includes(got))))) return false;
-  return got && [w.ja, ...w.alt].map(kana).some(a => got === a || (a.length > 1 && got.includes(a) && got.length <= a.length + 2));
+  return got && [w.ja, ...w.alt].map(kana).some(a => got === a);
 }
 function closeness(a, b) {
   if (!a.length || !b.length) return 0;
@@ -118,17 +118,19 @@ app.addEventListener("click", e => {
   if (b.dataset.reveal) { const d = document.createElement("div"); d.className = "dim"; d.textContent = b.dataset.reveal; b.replaceWith(d); }
 });
 
-function updateLink(label) {
+function updateLink() {
   return `<a class="updateLink" href="https://github.com/Hierarchs/Learn-Language#readme" aria-label="Update on GitHub">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
-    </svg>${label}</a>`;
+    </svg>Update on GitHub</a>`;
 }
 
 function village() {
+  const ready = readyScenes();
   const d = due().length, n = S.learned, nextOpen = canLearn(n), hall = KANA_ROWS.findIndex((_, i) => !S.halls[i]);
   let cta, go;
   if (d) { cta = `Fight the Hush: ${d} fading ${d === 1 ? "word" : "words"}`; go = battle; }
+  else if (ready.length) { cta = "Everyday Japanese · " + SCENES[ready[0]].title; go = () => scene(ready[0]); }
   else if (nextOpen && !(S.pace && S.pace[0] === new Date().toDateString() && S.pace[1] >= 2 && hall >= 0)) { cta = `Learn: ${LESSONS[n].t}`; go = () => lesson(n); }
   else if (hall >= 0) { cta = `Read the ruins: ${KANA_ROWS[hall].t}`; go = () => ruin(hall); }
   else { cta = "Talk with Hana"; go = talk; }
@@ -137,21 +139,23 @@ function village() {
     <div class="small dim">Level ${level()} · ${S.xp} XP</div>
     <div class="bar"><i style="width:${levelPct()}%"></i></div></div>
     ${quietButton()}<button class="gear" id="set" aria-label="Settings"><svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M10 2h4l.7 2.5 2.4 1.4 2.6-.6 2 3.5-1.8 2v2.5l1.8 2-2 3.5-2.6-.6-2.4 1.4L14 22h-4l-.7-2.4-2.4-1.4-2.6.6-2-3.5 1.8-2v-2.5l-1.8-2 2-3.5 2.6.6 2.4-1.4Z"/><circle cx="12" cy="12" r="3.5"/></svg></button></div>
-  <div class="homeSky">${villageScene()}${streakBadge()}${updateLink("Update")}</div><button class="btn" id="cta" style="margin:16px 0 8px">${esc(cta)}</button><div>
-  ${place("elder", "長", "Elder's house", n >= 10 ? "Every lesson learned" : nextOpen ? "New words are waiting" : "Win a battle with your new words first")}
+  <div class="homeSky">${villageScene()}${streakBadge()}</div><button class="btn" id="cta" style="margin:16px 0 8px">${esc(cta)}</button><div>
+  ${place("elder", "長", "Elder's house", n >= LESSONS.length ? "Every lesson learned" : nextOpen ? "New words are waiting" : "Win a battle with your new words first")}
   ${place("adventure", "旅", "Adventures", trailSummary(), n > 0, !n)}
+  ${place("scenes", "会", "Everyday Japanese", n ? sceneSummary() : "Finish First Voices to start", ready.length, !n)}
   ${place("fight", "闇", "The Hush", d ? d + " fading now" : learned().length ? "All words are bright. Practice is open" : "Learn some words first", d, !learned().length)}
   ${place("ruins", "石", "Glyph ruins", Object.keys(S.halls).length + " of " + KANA_ROWS.length + " halls read")}
   ${place("hana", "花", "Hana", q ? "Quest: " + q.t : "Chat by voice or text", !!q)}
-  ${place("codex", "本", "Codex", learned().length + " of 50 words found")}</div>`);
+  ${place("codex", "本", "Codex", learned().length + " of " + WORDS.length + " words found")}</div>`);
   $("#adventure").onclick = expeditions;
+  $("#scenes").onclick = sceneList;
   $("#cta").onclick = go; $("#elder").onclick = elder; $("#fight").onclick = battle; $("#ruins").onclick = ruins; $("#hana").onclick = talk; $("#codex").onclick = codex; $("#set").onclick = () => settings();
 }
 const place = (id, m, t, s, hot, off) => `<button class="place ${hot ? "hot" : ""}" id="${id}" ${off ? "disabled" : ""}><span class="mark" lang="ja" aria-hidden="true">${m}</span><span class="grow"><b>${t}</b><span class="dim small">${esc(s)}</span></span></button>`;
 
 function intro() {
   show(intro, null, `<div class="grow"></div><div class="center"><div class="glyph" lang="ja" style="font-size:62px">言の葉</div><p class="dim">Kotonoha: the forgotten tongue</p></div>
-  <p>A people once kept the world awake by naming it. Then the Hush came, and took their words one by one.</p><p>You have woken in their last village. Ten houses, all dark. Learn a word, and it is theirs again. Forget it, and the Hush takes it back.</p><p class="dim small">Every word here is real, everyday Japanese.</p><div class="grow"></div>
+  <p>A people once kept the world awake by naming it. Then the Hush came, and took their words one by one.</p><p>You have woken in their last village. Twenty houses, all dark. Learn a word, and it is theirs again. Forget it, and the Hush takes it back.</p><p class="dim small">Every word here is real, everyday Japanese.</p><div class="grow"></div>
   <div class="introMode">${quietButton()}<p class="dim small">Read and type without sound or a microphone.</p></div><button class="btn" id="go">Wake up</button><button class="link small dim" id="restore">Restore a backup</button>`);
   $("#restore").onclick = () => Native.importSave();
   $("#go").onclick = () => { S.intro = true; persist(); lesson(0); };
@@ -221,7 +225,8 @@ function lesson(n) {
       const first = n >= S.learned;
       if (first) { const t = new Date().toDateString(); S.pace = [t, (S.pace && S.pace[0] === t ? S.pace[1] : 0) + 1]; S.learned = n + 1; for (let k = 0; k < 5; k++) S.words[n * 5 + k] = { st: 0, due: Date.now() }; }
       gain((first ? 25 : 5) + xp, "win");
-      show(lesson, village, `<div class="grow"></div><div class="center"><div class="glyph" lang="ja" style="font-size:32px">${ja}</div><h1 class="result" style="margin:16px 0">${first ? "Five words returned" : "Lesson repeated"}</h1><p>${first ? "They are faint, and the Hush has noticed. Pull them from memory now, while it's hard. That is what makes them stay." : "Your words are a little steadier."}</p></div><div class="grow"></div><div class="stack">${first ? '<button class="btn" id="f">Defend them</button>' : ""}<button class="btn alt" id="v">Back to the village</button></div>`);
+      show(lesson, village, `<div class="grow"></div><div class="center"><div class="glyph" lang="ja" style="font-size:32px">${ja}</div><h1 class="result" style="margin:16px 0">${first ? "Five words returned" : "Lesson repeated"}</h1><p>${first ? "They are faint, and the Hush has noticed. Pull them from memory now, while it's hard. That is what makes them stay." : "Your words are a little steadier."}</p></div><div class="grow"></div><div class="stack">${first ? '<button class="btn" id="f">Defend them</button>' : ""}<button class="btn alt" id="useIt">Use it in conversation</button><button class="btn alt" id="v">Back to the village</button></div>`);
+      $("#useIt").onclick = () => scene(n);
       if (first) $("#f").onclick = battle; $("#v").onclick = village;
     };
     const solved = () => {
@@ -258,14 +263,14 @@ function battle() {
   const turn = () => {
     if (!hearts || !queue.length) return end();
     const c = queue[0], w = WORDS[c.i];
-    if (S.words[c.i].st >= 2 && !c.again && Math.random() < .3 && learned().length >= 4) return hear(c, w);
+    if (!S.words[c.i].needsRecall && S.words[c.i].st >= 2 && !c.again && Math.random() < .3 && learned().length >= 4) return hear(c, w);
     let tries = 0, hinted = false;
     show(battle, village, head() + `<div class="center"><p class="dim" style="margin:0">${modeCopy("Say this in Japanese", "Type this in Japanese")}</p><h1>${esc(w.en)}</h1><p id="note" class="dim" aria-live="polite" style="min-height:50px"></p></div><div class="grow"></div>
     <button class="mic" id="mic" aria-label="Speak your answer">${MIC}</button><form class="row" id="f" style="margin-top:16px"><input id="t" placeholder="Kana or romaji" aria-label="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="link">Strike</button></form>
     <div class="row" style="justify-content:space-between;margin-top:6px"><button class="link dim" id="hint">Hint</button><button class="link dim" id="over" hidden>I said it right</button><button class="link dim" id="give">I forgot</button></div>`);
     const note = $("#note");
     const judge = (list, spoken) => {
-      if (list.some(x => spoken ? matches(x, w) : trailMatches(x, w))) return win(c, w, hinted ? 5 : 10);
+      if (list.some(x => spoken ? matches(x, w) : trailMatches(x, w))) return win(c, w, hinted || tries ? 5 : 10, hinted || tries ? "assisted" : "recall");
       tries++;
       if (tries >= (spoken ? 3 : 2)) return lose(c, w, list[0]);
       effects.play("retry");
@@ -278,13 +283,13 @@ function battle() {
     micButton($("#mic"), note, r => judge(r, true));
     $("#f").onsubmit = e => { e.preventDefault(); const v = $("#t").value.trim(); if (v) { $("#t").value = ""; judge([v], false); } };
     $("#hint").onclick = () => { hinted = true; note.textContent = `It starts with ${w.ja[0]} (${w.ro.slice(0, 2)}…), ${[...w.ja].length} glyphs long.`; };
-    $("#over").onclick = () => win(c, w, 5); $("#give").onclick = () => lose(c, w);
+    $("#over").onclick = () => win(c, w, 5, "assisted"); $("#give").onclick = () => lose(c, w);
   };
   const hear = (c, w) => {
     const o = shuffle([c.i, ...shuffle(learned().filter(i => i !== c.i)).slice(0, 3)]);
     show(battle, village, head() + `<div class="center"><p class="dim" style="margin:0">Choose the meaning.</p>${readingCard(w.ja,w.ro)}<button class="link" data-say="${w.ja}">Hear it again</button></div><div class="grow"></div><div class="opts">${o.map(i => `<button class="opt" data-i="${i}">${esc(WORDS[i].en)}</button>`).join("")}</div>`);
     speak(w.ja);
-    app.querySelectorAll(".opt").forEach(b => b.onclick = () => +b.dataset.i === c.i ? win(c, w, 8) : lose(c, w));
+    app.querySelectorAll(".opt").forEach(b => b.onclick = () => +b.dataset.i === c.i ? win(c, w, 8, "choice") : lose(c, w));
   };
   const reveal = (w, title, text, hit) => {
     show(battle, village, head() + `<div class="cloth center"><p style="margin-top:0"><b>${title}</b></p><div class="glyph" lang="ja">${w.ja}</div>${romaji(w.ja, w.ro)}<p>${esc(w.en)}</p><button class="link" data-say="${w.ja}">Hear it</button></div><p class="center">${esc(text)}</p><div class="grow"></div><button class="btn" id="n">Continue</button>`);
@@ -292,21 +297,22 @@ function battle() {
     combatEffect(hit ? "hit" : "hurt");
     speak(w.ja); $("#n").onclick = turn;
   };
-  const win = (c, w, x) => {
-    queue.shift(); hp--; xp += x; let text = "Recall it once more from memory.";
-    if (real && !c.again) { const r = S.words[c.i]; r.st = Math.min(STEPS.length - 1, r.st + 1); r.due = Date.now() + STEPS[r.st]; text = "It will stay bright for " + span(STEPS[r.st]) + "."; }
+  const win = (c, w, x, kind = "recall") => {
+    queue.shift(); hp--; xp += x;
+    const text = real ? scheduleWord(S.words[c.i], c.again || kind === "assisted", kind === "choice")
+      : "Practice only. Your next review stays on schedule.";
     persist(); reveal(w, "Restored", text, true);
   };
   const lose = (c, w, said) => {
     queue.shift(); hearts--; missed.add(c.i);
-    if (real && !c.again) { const r = S.words[c.i]; r.st = Math.max(0, r.st - 2); r.due = Date.now(); }
+    if (real && !c.again) { const r = S.words[c.i]; r.st = Math.max(0, r.st - 2); r.restored = false; r.needsRecall = true; r.due = Date.now(); }
     persist(); queue.push({ i: c.i, again: true });
     reveal(w, "The Hush bites", (said ? `Your answer was “${said}”. ` : "") + "You’ll meet it again soon.");
   };
   const end = () => {
     const won = hearts > 0, houses = LESSONS.filter((_, i) => lit(i)).length;
     gain(xp + (won && real ? 20 : 0), won ? "win" : "retreat");
-    show(battle, village, `<div class="grow"></div>${won ? villageScene() : hushArt(1, 1)}<h1 class="center result" style="margin:18px 0 8px">${won ? (real ? "The Hush retreats" : "Good practice") : "You are driven back"}</h1><p class="center">${won ? `+${xp + (real ? 20 : 0)} XP. ${houses} of 10 houses lit.` : "The words you restored stay restored. Catch your breath and go again."}</p>${missed.size ? `<p class="center dim">Still slippery: ${[...missed].map(i => `<span lang="ja">${WORDS[i].ja}</span> (${esc(WORDS[i].en)})`).join(", ")}</p>` : ""}<div class="grow"></div><div class="stack">${due().length ? '<button class="btn" id="a">Fight on</button>' : ""}<button class="btn ${due().length ? "alt" : ""}" id="v">Back to the village</button></div>`);
+    show(battle, village, `<div class="grow"></div>${won ? villageScene() : hushArt(1, 1)}<h1 class="center result" style="margin:18px 0 8px">${won ? (real ? "The Hush retreats" : "Good practice") : "You are driven back"}</h1><p class="center">${won ? `+${xp + (real ? 20 : 0)} XP. ${houses} of ${LESSONS.length} houses lit.` : "The words you restored stay restored. Catch your breath and go again."}</p>${missed.size ? `<p class="center dim">Still slippery: ${[...missed].map(i => `<span lang="ja">${WORDS[i].ja}</span> (${esc(WORDS[i].en)})`).join(", ")}</p>` : ""}<div class="grow"></div><div class="stack">${due().length ? '<button class="btn" id="a">Fight on</button>' : ""}<button class="btn ${due().length ? "alt" : ""}" id="v">Back to the village</button></div>`);
     if ($("#a")) $("#a").onclick = battle; $("#v").onclick = village;
   };
   turn();
@@ -350,8 +356,8 @@ function ruin(n) {
 // ---------- codex ----------
 function codex() {
   const l = learned().sort((a, b) => a - b), now = Date.now();
-  show(codex, village, header("Codex") + (l.length ? '<div class="dictionary"><p class="quietOnly small dim">Tap a word for a memory tip.</p>' + l.map(i => { const w = WORDS[i], r = S.words[i], p = Math.max(4, Math.min(100, r.st ? (r.due - now) / STEPS[r.st] * 100 : 0));
-    return `<button class="place" data-say="${w.ja}"><span class="grow"><b lang="ja" style="font-size:21px">${w.ja}</b><span class="dim small">${esc(w.ro)} · ${esc(w.en)}</span><span class="wordTip small">${esc(w.tip)}</span></span><span style="width:84px"><span class="dim small">${p > 4 ? "bright" : "fading"}</span><span class="bar" style="display:block"><i style="width:${p}%"></i></span></span></button>`; }).join("") + "</div>" : '<p class="dim">Empty for now. The Elder teaches the first words.</p>'));
+  show(codex, village, header("Codex") + (l.length ? '<div class="dictionary"><p class="quietOnly small dim">Tap a word for a memory tip.</p>' + l.map(i => { const w = WORDS[i], r = S.words[i], p = Math.max(4, Math.min(100, r.st ? (r.due - now) / (r.interval || STEPS[r.st]) * 100 : 0));
+    return `<button class="place" data-say="${w.ja}"><span class="grow"><b lang="ja" style="font-size:21px">${w.ja}</b><span class="dim small">${esc(w.ro)} · ${esc(w.en)}</span><span class="wordTip small">${esc(w.tip)}</span></span><span style="width:84px"><span class="dim small">${dueLabel(r)}</span><span class="bar" style="display:block"><i style="width:${p}%"></i></span></span></button>`; }).join("") + "</div>" : '<p class="dim">Empty for now. The Elder teaches the first words.</p>'));
 }
 
 // ---------- Hana ----------
@@ -369,8 +375,10 @@ function hanaRules(q, trip) {
   return `You are Hana (はな), a warm, curious villager in a gentle fantasy game that teaches real, modern, polite Japanese to an adult beginner. Stay in character. The villagers' "old tongue" is ordinary Japanese; never invent words.
 SCENE: ${trip ? trip.chat : q ? q.scene : "A relaxed chat outside Hana's house about anything the learner brings up."}
 ${q ? "LEARNER'S GOAL: " + q.goal : ""}
-WORDS THE LEARNER KNOWS: ${known}. PHRASES: ${phrases}.
+WORDS THE LEARNER HAS SEEN: ${known}. PHRASES: ${phrases}.
+REVIEW WORDS: ${learned().filter(i => S.words[i].needsRecall || S.words[i].due <= Date.now()).slice(0,5).map(i => WORDS[i].ja).join(", ")}.
 RULES
+- When relevant, prompt the learner to recall one review word in a new situation. Wait for their reply before giving a model. Accept natural alternatives.
 - Reply with one or two very short sentences in です/ます style, mostly from known words. Use at most two new words per reply, only if context makes them guessable. Usually end with an easy question.
 - Write "ja" in hiragana (katakana for loanwords), no kanji, with spaces between phrases.
 - The learner's text comes from speech recognition or typing. It may be kanji, kana, romaji, or slightly misheard. Assume the most sensible meaning.
@@ -436,7 +444,7 @@ function settings(msg) {
   const a = account(), version = Native.appVersion ? Native.appVersion() : "";
   const updates = `<div class="updateRow">
     <div><b>${version ? "Version " + esc(version) : "App updates"}</b></div>
-    ${updateLink("Update on GitHub")}</div>`;
+    ${updateLink()}</div>`;
   const soundSwitch = `<button type="button" class="prefLine" id="effects" aria-pressed="${S.effects}">
     <b>Sound effects</b><i aria-hidden="true"></i></button>`;
   show(settings, village, header("Settings") + `<div class="stack">

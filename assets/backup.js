@@ -10,13 +10,21 @@ function cleanSave(o) {
   if (!o || typeof o !== "object" || o.v !== 1 || typeof o.words !== "object" || !o.words) return null;
   const s = {
     v: 1, intro: true, xp: whole(o.xp, 1e7), learned: whole(o.learned, LESSONS.length),
-    words: {}, halls: {}, quests: {}, trails: {}, model: "",
+    words: {}, scenes: {}, halls: {}, quests: {}, trails: {}, model: "",
     day: isDay(o.day) ? o.day : "", streak: whole(o.streak, 1e5), best: whole(o.best, 1e5),
     effects: o.effects !== false, quiet: o.quiet === true, still: o.still === true
   };
   for (let i = 0; i < s.learned * 5; i++) {
     const w = o.words[i] || {};
     s.words[i] = { st: whole(w.st, STEPS.length - 1), due: Number.isFinite(w.due) ? w.due : 0 };
+    for (const key of ["restored", "needsRecall"]) {
+      if (typeof w[key] === "boolean") s.words[i][key] = w[key];
+    }
+    if (w.interval === SHORT_REVIEW || STEPS.includes(w.interval)) s.words[i].interval = w.interval;
+  }
+  for (let i = 0; i < s.learned; i++) {
+    const r = o.scenes && o.scenes[i];
+    if (r && Number.isFinite(r.due)) s.scenes[i] = {st: whole(r.st, STEPS.length - 1), due: r.due};
   }
   KANA_ROWS.forEach((_, i) => { if (o.halls && o.halls[i]) s.halls[i] = 1; });
   QUESTS.forEach(q => { if (o.quests && o.quests[q.id]) s.quests[q.id] = 1; });

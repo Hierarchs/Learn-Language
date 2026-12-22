@@ -176,8 +176,7 @@ function combatEffect(kind) {
 }
 
 function villageScene() {
-  // Keep every lit window clear of the Update button on small screens.
-  const houses = [[12,119],[56,101],[100,121],[144,101],[188,106],[232,96],[279,103],[76,153],[158,154],[22,151]];
+  const houses = villageLots;
   const count = houses.filter((_,i) => lit(i)).length;
   const homes = houses.map(([x,y],i) => {
     const on = lit(i);
@@ -195,7 +194,7 @@ function villageScene() {
     cy="${6+i*i*17%67}" cx="${(i*71+4)%328}" r="${i%5 ? .8 : 1.45}" fill="#fff4bc"/>`).join("");
   const motes = Array.from({length: 10}, (_, i) => `<circle class="firefly" cx="${13+i*31}" cy="${127+(i*23)%65}"
     style="animation-delay:-${i*.68}s" fill="#ffdb92" r="${i%2 ? 1.4 : 1}"/>`).join("");
-  return `<svg class="villageScene" viewBox="0 0 328 190" role="img" aria-label="The village at night. ${count} of 10 houses are lit.">
+  return `<svg class="villageScene" viewBox="0 0 328 190" role="img" aria-label="The village at night. ${count} of ${LESSONS.length} houses are lit.">
     <defs>
       <linearGradient id="evening" x2="0" y2="1"><stop stop-color="#0e1a3b"/><stop offset=".55" stop-color="#497191"/><stop offset="1" stop-color="#f3a378"/></linearGradient>
       <radialGradient id="light"><stop stop-color="#ffc45f" stop-opacity=".72"/><stop offset="1" stop-color="#ffc45f" stop-opacity="0"/></radialGradient>
@@ -203,7 +202,7 @@ function villageScene() {
     <path fill="url(#evening)" d="M0 0H328V190H0Z"/>${stars}
     <circle cx="266" cy="42" r="40" fill="#ebf8ff" opacity=".07"/>
     <circle cx="266" cy="42" r="30" fill="#ebf8ff" opacity=".11"/>
-    <circle cx="266" cy="42" r="21" fill="#fff3d4" opacity="${.68+count*.032}"/>
+    <circle cx="266" cy="42" r="21" fill="#fff3d4" opacity="${.68+count*.016}"/>
     <path class="cloud" fill="#bacfe4" opacity=".29" d="M174 51Q183 45 198 46Q217 30 238 46Q257 45 269 51ZM250 63Q270 50 291 59Q308 55 324 63Z"/>
     <path fill="#30496a" d="M0 85L30 60 79 95 121 67 152 84 210 44 281 99 319 73 328 85V155H0Z"/>
     <path fill="#6383a2" d="M176 68L210 44 241 68 213 57 205 62 202 56Z"/>

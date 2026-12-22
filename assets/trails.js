@@ -114,13 +114,9 @@ const speechOnly = {
   "きょう":["京","強"], "あした":["足した"], "つき":["付き","突き"]
 };
 function trailMatches(value, answer, spoken = false) {
-  const norm = s => /^[a-zāīūēō\s.,!?'-]+$/i.test(s) ? latin(s) : kana(s);
-  const input = norm(value);
-  if (!spoken && /^ie$/i.test(value.trim()) && answer.ro === "iie") return false;
   const excluded = !spoken && answer.lesson !== undefined && speechOnly[answer.ja];
   const spellings = excluded ? answer.alt.filter(x => !excluded.includes(x)) : answer.alt;
-  if (!input) return false;
-  if ([answer.ja, answer.ro, ...spellings].some(a => norm(a) === input)) return true;
+  if (replyMatches(value, { ...answer, alt: spellings })) return true;
   return !!answer.accept && answer.accept.test(sound(value));
 }
 

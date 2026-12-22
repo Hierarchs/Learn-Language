@@ -2,13 +2,21 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.3)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.5)
 
-**[Kotonoha Trails 1.3 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.3)** · Android 8 or later
+**[Kotonoha Trails 1.5 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.5)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
 
-**The code here is version 1.4. The download is still 1.3** until a signed 1.4 APK replaces it.
+**Trails 1.5** adds 50 words, 10 lessons and five new conversation quests. Take a train, order a meal, check in at an inn or report a missing phone. The original 50 word IDs stay the same so your old save carries over.
+
+**Everyday Japanese** unlocks one offline exchange per lesson. Try a reply from memory in kana, kanji or romaji, or speak it. Tap **Meaning** for the other person’s line. **Show an example** gives a model and a grammar tip. The game accepts a set of written alternatives, so it may miss other valid replies. For open conversations, use Hana.
+
+**Review before learning new words.** Fight the Hush when words are due. Recall without help lengthens the review interval, starting at four hours. A hint or a corrected miss brings a word back in ten minutes. A correct multiple-choice answer leads to recall without choices in four hours. These times are game settings. The Codex shows when words are due.
+
+In Everyday Japanese, an independent reply earns 15 XP when the situation is new or due. Seeing a model or needing a correction on a due prompt schedules another try in ten minutes. Replaying early leaves the schedule alone. Turn off **Settings → Sound effects** to keep Japanese speech, or switch on Quiet mode to practice silently.
+
+Find the download under **Settings → Update on GitHub**. Compare the version in Settings with the download above. If a newer APK is available, download it and install it over Trails to keep your progress.
 
 **New in 1.4:**
 
@@ -20,13 +28,11 @@ Open the downloaded APK to install it. If you already have Trails, choose **Upda
 
 **Trails 1.3** added nine offline sound effects for menus, lessons, battles and rewards. Turn off **Settings → Sound effects** to keep just the Japanese voice. Quiet mode mutes both and disables microphone input.
 
-Tap **Update** in the village or **Update on GitHub** in Settings to open this page. Compare the version in Settings with the download above. If a newer APK is available, download it and install it over Trails to keep your progress.
-
 **Android support** starts at Android 8 and targets Android 17 (API 37). The game handles the system Back gesture, keeps controls clear of camera cutouts and the keyboard, and pauses voice activity when you leave the game. Finish browser sign-in within 10 minutes. If the last page keeps loading, reopen the game to let it catch up, or paste the page's address into Settings.
 
 An Android RPG that teaches real, everyday Japanese. You wake in a silent village whose people have lost their language, and bring it back one word at a time.
 
-- **Elder's house:** 50 words in 10 lessons, each ending with a phrase to speak, type or assemble
+- **Elder's house:** 100 words in 20 lessons, each ending with a phrase to speak, type or assemble
 - **The Hush:** battles where you recall words by voice or typing, on a spaced-repetition schedule
 - **Adventures** — branch through three regions, fight by recalling Japanese, and rescue travellers in short conversations
 - **Glyph ruins:** hiragana, hall by hall
@@ -58,7 +64,7 @@ Bosses use scripted exchanges with accepted variants. They work without signing 
 
 ### Tests
 
-Run `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py` and `python test/fixes.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The tests cover audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py` and `python test/fixes.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The tests cover audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 
@@ -72,6 +78,7 @@ Run `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `
 | `assets/answers.js` | Natural wordings that bosses accept |
 | `assets/backup.js` | Backup, restore and pasted sign-in |
 | `assets/trail-art.js`, `assets/trails.css` | Region scenes, enemy sprites and layouts |
+| `assets/practice.js` | Offline situations and review scheduling |
 | `assets/sound.js` | Offline sound effects |
 | `assets/index.html` | The look |
 | `src/` | Microphone, voice and ChatGPT sign-in |

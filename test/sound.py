@@ -12,7 +12,7 @@ window.Native = {
   save: value => localStorage.save = value,
   speak: text => window.spoken = text,
   stopSpeaking() {}, listen() {}, cancelListening() {},
-  appVersion: () => "1.3",
+  appVersion: () => "1.5",
   account: () => JSON.stringify({connected:false})
 };
 window.clips = [];
@@ -49,10 +49,10 @@ def test_game(page):
         page.get_by_role("link", name="Update on GitHub").click()
         assert js("window.visited") == REPO
 
-    check_link("village")
+    assert not page.locator("a.updateLink").count()
     page.click("#set")
     assert js("clips.length === 1 && S.xp === 45 && S.effects")
-    assert "Version 1.3" in page.inner_text(".updateRow")
+    assert "Version 1.5" in page.inner_text(".updateRow")
     check_link("settings")
     page.click("#effects")
     assert page.get_attribute("#effects", "aria-pressed") == "false"
