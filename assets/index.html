@@ -49,6 +49,15 @@ input::placeholder{color:#93a4c2}select{width:100%;min-height:52px;background:va
 .grid.three{grid-template-columns:repeat(3,1fr)}
 #toast{position:fixed;left:18px;right:18px;top:14px;max-width:524px;margin:auto;background:var(--thread);color:var(--ink);padding:14px 16px;border-radius:10px;display:none;z-index:9}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.updateLink{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 12px;background:#102445eb;color:var(--thread);font-size:15px;font-weight:700;text-decoration:none;border-radius:10px;border:1px solid #ffffff36}
+.updateLink:active{background:#30496a}.updateLink:focus-visible{outline:3px solid var(--fire)}
+.updateLink svg{color:#ffbe89;flex:none}
+.updateRow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--deep)}
+.updateRow .updateLink{background:var(--thread);border:0;color:var(--ink)}
+.updateRow svg{color:inherit}
+.homeSky .updateLink{position:absolute;bottom:10px;right:10px}
+@media(max-width:360px){.homeSky .updateLink{bottom:8px;right:8px;min-height:44px}}
 </style><link rel="stylesheet" href="trails.css"><link rel="stylesheet" href="play.css"></head>
 <body><div id="app"></div><div id="toast" role="status"></div>
-<script src="data.js"></script><script src="trail-art.js"></script><script src="trails.js"></script><script src="play.js"></script><script src="game.js"></script></body></html>
+<script src="data.js"></script><script src="trail-art.js"></script><script src="trails.js"></script><script src="play.js"></script><script src="sound.js"></script><script src="game.js"></script></body></html>

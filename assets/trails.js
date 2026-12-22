@@ -260,6 +260,7 @@ function trailFight(i, node) {
           note.textContent = "Check what the mic heard. Edit it or speak again.";
         } else if (retry) {
           retry = false;
+          effects.play("retry");
           note.textContent = "Try another wording, or use a hint. One free retry.";
         } else resolve(false);
       };
@@ -281,8 +282,9 @@ function trailFight(i, node) {
     const xp = first ? (boss ? 60 : 20) : 0;
     if (first) state.won.push(node);
     state.fight = null;
-    if (xp) gain(xp);
+    if (xp) gain(xp, "win");
     else {
+      effects.play(win ? "win" : "retreat");
       if (win) markPractice();
       persist();
     }

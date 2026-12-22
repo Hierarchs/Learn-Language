@@ -5,6 +5,12 @@ from playwright.sync_api import sync_playwright
 
 APP = (Path(__file__).resolve().parents[1] / "assets/index.html").as_uri()
 MOCK = """
+// Quiet play must never start a Web Audio effect, even on the first tap.
+const startClip = AudioBufferSourceNode.prototype.start;
+AudioBufferSourceNode.prototype.start = function(...args) {
+    localStorage.sound = "yes";
+    return startClip.apply(this, args);
+};
 window.Native = {
  load: () => localStorage.save || "",
  save: s => localStorage.save = s,

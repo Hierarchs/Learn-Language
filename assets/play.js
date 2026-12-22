@@ -93,6 +93,7 @@ function quietButton(compact = false) {
 function toggleQuiet() {
   S.quiet = !S.quiet;
   if (S.quiet) {
+    effects.stop();
     stopEar();
     if (Native.stopSpeaking) Native.stopSpeaking();
     if (document.querySelector("#toast button")) document.getElementById("toast").style.display = "none";
@@ -156,8 +157,9 @@ function phraseTiles(ja, success) {
   });
 }
 
-// These are visual cues only. No game action waits for animation events.
+// Sound and animation are independent of the combat result.
 function combatEffect(kind) {
+  effects.play(kind);
   const art = $(".vista, .hush");
   if (!art) return;
   const x = art.classList.contains("vista") ? 170 : 100;
@@ -174,7 +176,8 @@ function combatEffect(kind) {
 }
 
 function villageScene() {
-  const houses = [[12,126],[56,109],[100,128],[144,105],[188,123],[232,105],[279,126],[76,154],[158,154],[239,154]];
+  // Keep every lit window clear of the Update button on small screens.
+  const houses = [[12,119],[56,101],[100,121],[144,101],[188,106],[232,96],[279,103],[76,153],[158,154],[22,151]];
   const count = houses.filter((_,i) => lit(i)).length;
   const homes = houses.map(([x,y],i) => {
     const on = lit(i);

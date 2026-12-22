@@ -19,9 +19,11 @@ import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
@@ -60,7 +62,22 @@ public class MainActivity extends Activity {
         web.getSettings().setTextZoom(100);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !url.startsWith("file:///android_asset/"); }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                String url = request.getUrl().toString();
+                if (url.startsWith("file:///android_asset/")) return false;
+                // The game keeps its Native bridge. Open only the repository externally.
+                String repo = "https://github.com/Hierarchs/Learn-Language";
+                if (request.isForMainFrame() && request.hasGesture()
+                        && (repo.equals(url) || (repo + "#readme").equals(url))) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()));
+                    } catch (android.content.ActivityNotFoundException e) {
+                        Toast.makeText(MainActivity.this, "Open github.com/Hierarchs/Learn-Language in a browser.",
+                                Toast.LENGTH_LONG).show();
+                    }
+                }
+                return true;
+            }
         });
         web.addJavascriptInterface(new Bridge(), "Native");
         if (Build.VERSION.SDK_INT >= 33) back = new BackNavigation(this);
@@ -116,11 +133,13 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
+        web.evaluateJavascript("window.gameAudioPaused && window.gameAudioPaused(false)", null);
         if (listenRequested && !requestingMic) startEar();
     }
 
     @Override protected void onPause() {
         resumed = false;
+        web.evaluateJavascript("window.gameAudioPaused && window.gameAudioPaused(true)", null);
         if (tts != null) tts.stop();
         if (listenRequested && !requestingMic) {
             cancelEar();
@@ -244,6 +263,11 @@ public class MainActivity extends Activity {
     public class Bridge {
         @JavascriptInterface public void setCanGoBack(final boolean canGoBack) {
             runOnUiThread(() -> { if (!destroyed && back != null) back.enable(canGoBack); });
+        }
+
+        @JavascriptInterface public String appVersion() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+            catch (PackageManager.NameNotFoundException e) { return ""; }
         }
 
         @JavascriptInterface public String load() { return save.getString("game", ""); }
