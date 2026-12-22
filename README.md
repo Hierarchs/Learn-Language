@@ -2,6 +2,12 @@
 
 ## Kotonoha: the forgotten tongue
 
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk)
+
+**[Kotonoha Trails 1.1 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk)** · Android 8 or later
+
+Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
+
 An Android RPG that teaches real, everyday Japanese. You wake in a silent village whose people have lost their language, and bring it back one word at a time.
 
 - **Elder's house:** 50 words in 10 lessons, each ending with a phrase to speak, type or assemble
@@ -42,7 +48,8 @@ Run `python test/trails.py` and `python test/quiet.py` with Python Playwright an
 
 | Path | What it is |
 |---|---|
-| `Kotonoha.apk` | The installable app |
+| `downloads/Kotonoha-Trails.apk` | Current Android preview |
+| `Kotonoha.apk` | Original Android build |
 | `assets/data.js` | Words, lessons, glyph halls and quests |
 | `assets/game.js` | Village, lessons, reviews and Hana |
 | `assets/play.js`, `assets/play.css` | Quiet mode, daily streaks, village art and motion |
