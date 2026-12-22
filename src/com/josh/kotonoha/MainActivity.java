@@ -29,6 +29,7 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private boolean ttsReady;
     private SpeechRecognizer ear;
+    private boolean listenRequested;
     private SharedPreferences save, secret;
     private ChatGpt gpt;
 
@@ -96,6 +97,7 @@ public class MainActivity extends Activity {
     // ---------- microphone ----------
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] g) {
+        if (code != 7 || !listenRequested) return;
         if (g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) startEar();
         else emit("heardError", obj("message", "Kotonoha needs the microphone to hear you. You can allow it in your phone's app settings, or type instead."));
     }
@@ -157,17 +159,20 @@ public class MainActivity extends Activity {
                 tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "k");
             } });
         }
+        @JavascriptInterface public void stopSpeaking() {
+            runOnUiThread(new Runnable() { public void run() { if (tts != null) tts.stop(); } });
+        }
         @JavascriptInterface public void installVoice() {
             runOnUiThread(new Runnable() { public void run() {
                 try { startActivity(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)); } catch (Exception ignored) { }
             } });
         }
-        @JavascriptInterface public void listen() { runOnUiThread(new Runnable() { public void run() { startEar(); } }); }
+        @JavascriptInterface public void listen() { runOnUiThread(new Runnable() { public void run() { listenRequested = true; startEar(); } }); }
         @JavascriptInterface public void stopListening() {
             runOnUiThread(new Runnable() { public void run() { if (ear != null) ear.stopListening(); } });
         }
         @JavascriptInterface public void cancelListening() {
-            runOnUiThread(new Runnable() { public void run() { if (ear != null) ear.cancel(); } });
+            runOnUiThread(new Runnable() { public void run() { listenRequested = false; if (ear != null) ear.cancel(); } });
         }
 
         @JavascriptInterface public String account() { return obj("connected", gpt.connected(), "email", gpt.email()).toString(); }

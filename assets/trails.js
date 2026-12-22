@@ -11,11 +11,11 @@ const TRAILS = [
     after: "The courier finds his voice. He rings the shrine bell twice. An answering bell sounds in the village.",
     chat: "The learner rescued a courier at the shrine. Welcome them home, then offer tea and wait for their answer.",
     turns: [
-      { line: "こんにちは。", prompt: "The courier greets you in the daytime. Greet him back.",
+      { line: "こんにちは。", reading: "Konnichiwa.", prompt: "The courier greets you in the daytime. Greet him back.",
         ja: "こんにちは。", ro: "konnichiwa", en: "Hello.", alt: ["今日は", "konnichiha"] },
-      { line: "だいじょうぶですか。", prompt: "He asks if you’re okay. Tell him yes.",
+      { line: "だいじょうぶですか。", reading: "Daijoubu desu ka?", prompt: "He asks if you’re okay. Tell him yes.",
         ja: "はい。", ro: "hai", en: "Yes.", alt: ["はい大丈夫です", "はいだいじょうぶです", "大丈夫です", "だいじょうぶです", "hai daijoubu desu", "daijoubu desu"] },
-      { line: "どうぞ。", prompt: "He hands you a lantern. Thank him.",
+      { line: "どうぞ。", reading: "Douzo.", prompt: "He hands you a lantern. Thank him.",
         ja: "ありがとうございます。", ro: "arigatou gozaimasu", en: "Thank you.", alt: ["ありがとう", "有難う", "有り難う", "有難うございます", "有り難うございます", "arigatou", "どうもありがとう", "doumo arigatou"] }
     ]
   },
@@ -27,11 +27,11 @@ const TRAILS = [
     after: "The seller pours your tea. One by one, little flames return to the boats on the river.",
     chat: "The learner saved a tea seller. Run a different stall. Offer water or rice, ask how much they want, and quote a simple price in yen.",
     turns: [
-      { line: "いらっしゃいませ。", prompt: "You point to the tea. Ask how much it costs.",
+      { line: "いらっしゃいませ。", reading: "Irasshaimase.", prompt: "You point to the tea. Ask how much it costs.",
         ja: "これはいくらですか。", ro: "kore wa ikura desu ka", en: "How much is this?", alt: ["いくらですか", "ikura desu ka", "これは幾らですか", "お茶はいくらですか", "おちゃはいくらですか", "ocha wa ikura desu ka"] },
-      { line: "ひゃくえんです。", prompt: "It costs ¥100. Ask for tea by name.",
+      { line: "ひゃくえんです。", reading: "Hyaku en desu.", prompt: "It costs ¥100. Ask for tea by name.",
         ja: "お茶をください。", ro: "ocha o kudasai", en: "Tea, please.", alt: ["おちゃをください", "お茶ください", "おちゃください", "お茶を下さい", "お茶をお願いします", "お茶お願いします", "おちゃをおねがいします", "おちゃおねがいします", "ocha kudasai", "ocha wo kudasai", "ocha onegaishimasu", "ocha o onegaishimasu"] },
-      { line: "ほかには？", prompt: "Anything else? Politely say no.",
+      { line: "ほかには？", reading: "Hoka ni wa?", prompt: "Anything else? Politely say no.",
         ja: "いいえ、けっこうです。", ro: "iie, kekkou desu", en: "No, thank you.", alt: ["いいえ", "iie", "いいえ結構です", "結構です", "けっこうです", "kekkou desu", "大丈夫です", "だいじょうぶです", "daijoubu desu"] }
     ]
   },
@@ -43,11 +43,11 @@ const TRAILS = [
     after: "Snow falls from the station sign. The keeper waves as the last train rolls into the light.",
     chat: "The learner freed the station keeper. You are lost. Ask the learner where the station is. Let them give you directions and check what you heard.",
     turns: [
-      { line: "こんにちは。", prompt: "Ask the keeper where the station is.",
+      { line: "こんにちは。", reading: "Konnichiwa.", prompt: "Ask the keeper where the station is.",
         ja: "駅はどこですか。", ro: "eki wa doko desu ka", en: "Where is the station?", alt: ["えきはどこですか", "すみません駅はどこですか", "すみませんえきはどこですか", "sumimasen eki wa doko desu ka", "駅は何処ですか"] },
-      { line: "まっすぐいって、みぎにまがって、それからひだりです。", prompt: "That was fast. Ask to hear it once more.",
+      { line: "まっすぐいって、みぎにまがって、それからひだりです。", reading: "Massugu itte, migi ni magatte, sorekara hidari desu.", prompt: "That was fast. Ask to hear it once more.",
         ja: "もう一度お願いします。", ro: "mou ichido onegaishimasu", en: "Once more, please.", alt: ["もういちどおねがいします", "もう一度おねがいします", "もういちどお願いします", "もう一度", "もういちど", "mou ichido", "もう一回お願いします", "もういっかいおねがいします", "mou ikkai onegaishimasu"] },
-      { line: "まっすぐいって。みぎにまがって。それから、ひだりです。", prompt: "Listen again. Confirm the LAST direction in one word.",
+      { line: "まっすぐいって。みぎにまがって。それから、ひだりです。", reading: "Massugu itte. Migi ni magatte. Sorekara, hidari desu.", prompt: "Listen again. Confirm the LAST direction in one word.",
         ja: "ひだり", ro: "hidari", en: "Left", alt: ["左", "左ですか", "ひだりですか", "hidari desu ka", "左ですね", "ひだりですね", "hidari desu ne"] }
     ]
   }
@@ -97,25 +97,33 @@ function trailLine(t, card) {
   const line = t.turns[card.turn];
   if (!card.mirror) return line;
   const swap = s => s.replace(/みぎ|ひだり/g, k => k === "みぎ" ? "ひだり" : "みぎ");
-  if (card.turn !== 2) return { ...line, line: swap(line.line) };
-  return { ...line, line: swap(line.line), ja: "みぎ", ro: "migi", en: "Right",
+  const reading = line.reading.replace(/migi|hidari/gi, k => k.toLowerCase() === "migi" ? "hidari" : "migi");
+  if (card.turn !== 2) return { ...line, line: swap(line.line), reading };
+  return { ...line, line: swap(line.line), reading, ja: "みぎ", ro: "migi", en: "Right",
     alt: ["右", "右ですか", "みぎですか", "migi desu ka", "右ですね", "みぎですね", "migi desu ne"] };
 }
 
+// A speech recognizer can return the right sound with the wrong meaning.
+// Exclude these spellings only in text input, across lessons and both battle modes.
+const speechOnly = {
+  "はい":["杯","灰","肺"], "いいえ":["家","言え","いえ"], "わたし":["渡し"],
+  "ひと":["一"], "みず":["見ず"], "さかな":["肴"], "ここ":["個々"], "みち":["未知"],
+  "みせ":["見せ"], "えき":["液","易"], "ちかい":["誓い","地下い"],
+  "いち":["市","位置"], "に":["荷"], "さん":["山","さーん"], "よん":["読ん"],
+  "ご":["後","語"], "あつい":["厚い"], "いく":["幾","育"], "いま":["居間"],
+  "きょう":["京","強"], "あした":["足した"], "つき":["付き","突き"]
+};
 function trailMatches(value, answer, spoken = false) {
   const norm = s => /^[a-zāīūēō\s.,!?'-]+$/i.test(s) ? latin(s) : kana(s);
   const input = norm(value);
   if (!spoken && /^ie$/i.test(value.trim()) && answer.ro === "iie") return false;
-  // The lesson data also contains speech recognizer homophones (e.g.
-  // 見ず for 水). Do not teach those as correct spellings when typed.
-  const spellings = !spoken && answer.lesson !== undefined
-    ? answer.alt.filter(x => !["家", "言え", "いえ", "杯", "灰", "肺", "見ず", "液", "易", "地下い"].includes(x))
-    : answer.alt;
+  const excluded = !spoken && answer.lesson !== undefined && speechOnly[answer.ja];
+  const spellings = excluded ? answer.alt.filter(x => !excluded.includes(x)) : answer.alt;
   return !!input && [answer.ja, answer.ro, ...spellings].some(a => norm(a) === input);
 }
 
 const FOES = ["Ink Wisp", "Briar Fox", "Bell Mimic"];
-const ROUTES = ["Recall & listening", "Recall · Cut 1 boss HP", "Listen · Block 1 hit", "Rescue · Short dialogue"];
+const routeTip = n => [modeCopy("Recall & listening", "Recall & reading"), "Recall · Cut 1 boss HP", modeCopy("Listen", "Read") + " · Block 1 hit", "Rescue · Short dialogue"][n];
 
 function expeditions() {
   show(expeditions, village, header("Adventures") + `<div class="stack">
@@ -133,10 +141,10 @@ function expeditions() {
 function trailMap(i) {
   const t = TRAILS[i], state = trailState(i), won = n => state.won.includes(n);
   const fork = won(1) || won(2);
-  const open = n => !won(n) && (state.fight ? state.fight.node === n : n === 0 || (n === 3 ? fork : won(0)));
+  const open = n => state.fight ? state.fight.node === n : !won(n) && (n === 0 || (n === 3 ? fork : won(0)));
   const tile = n => {
     const active = state.fight && state.fight.node === n;
-    const tip = active ? "Resume battle" : won(n) ? "✓ Cleared" : ROUTES[n];
+    const tip = active ? "Resume battle" : won(n) ? "✓ Cleared" : routeTip(n);
     return `<button data-node="${n}" class="waypoint ${won(n) ? "cleared" : ""}" ${open(n) ? "" : "disabled"}>
       <b>${t.places[n]}</b><small>${tip}</small></button>`;
   };
@@ -176,25 +184,31 @@ function trailFight(i, node) {
   const f = state.fight;
   const head = hit => header(t.places[node], `<span class="hearts" aria-label="${f.hearts} hearts">${"♥".repeat(f.hearts)}<span style="opacity:.25">${"♥".repeat(3-f.hearts)}</span></span>`) +
     trailScene(i, node, hit) + `<div class="row foe"><b class="grow">${enemy}</b>${f.shield ? '<small>Shield</small>' : ""}
-      <small>${f.hp}/${f.max} HP</small></div><div class="bar"><i style="width:${f.hp*100/f.max}%"></i></div>`;
+      <small>${f.hp}/${f.max} HP</small></div><div class="bar"><i style="width:${f.hp*100/f.max}%;--from:${(f.hp+1)*100/f.max}%"></i></div>`;
 
   function turn() {
     if (!f.hp || !f.hearts) return finish();
     const card = f.deck[0], scene = card.turn !== undefined;
     const a = scene ? trailLine(t, card) : WORDS[card.word];
     const audio = scene ? a.line : card.options ? a.ja : "";
-    const skill = scene ? "Counter · Reply in Japanese" : audio ? "Guard · Listen for the meaning" : "Strike · Say it in Japanese";
-    const prompt = scene ? a.prompt : audio ? "What did you hear?" : a.en;
+    const skill = scene ? "Counter · Reply in Japanese" : audio
+      ? modeCopy("Guard · Listen for the meaning", "Guard · Read the word")
+      : modeCopy("Strike · Say it in Japanese", "Strike · Type it in Japanese");
+    const prompt = scene ? a.prompt : audio ? "Choose the meaning" : a.en;
+    const quietPrompt = scene && t.id === "pass" && card.turn > 0
+      ? (card.turn === 1 ? "Ask the keeper to repeat the directions." : "Confirm the LAST direction in one word.")
+      : prompt;
     const choices = card.options && card.options.map(k => `<button class="opt" data-choice="${k}">${esc(WORDS[k].en)}</button>`).join("");
     show(trailFight, back, head(false) + `<div class="challenge center">
-      <div class="dim small">${skill}</div><h2>${esc(prompt)}</h2>
-      ${audio ? `<button class="link" data-say="${audio}">Replay</button><button class="link" data-say="${audio}" data-rate="0.55">Slowly</button><button class="link" data-reveal="${audio}">Read</button>` : ""}
+      <div class="dim small">${skill}</div><h2>${modeCopy(esc(prompt), esc(quietPrompt))}</h2>
+      ${audio ? `${readingCard(audio, scene ? a.reading : a.ro)}
+      <div class="voiceOnly"><button class="link" data-say="${audio}">Replay</button><button class="link" data-say="${audio}" data-rate="0.55">Slowly</button><button class="link" data-reveal="${audio}">Read</button></div>` : ""}
       </div>
       ${choices ? `<div class="opts two">${choices}</div>` :
       `<form class="row" id="strike"><button type="button" class="mic sm" id="mic" aria-label="Speak">${MIC}</button>
         <input id="reply" aria-label="Japanese answer" placeholder="Kana or romaji" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button class="link">Send</button></form>
-        <div class="center small dim" id="note" aria-live="polite">Speak or type your answer.</div>
+        <div class="center small dim" id="note" aria-live="polite">${modeCopy("Speak or type your answer.", "Type in kana or romaji.")}</div>
         <div class="row aids"><button id="hint" class="link">Hint</button><button id="skip" class="link">I forgot</button></div>`}`);
 
     // Commit the entire turn before showing feedback, including the reward on
@@ -226,6 +240,8 @@ function trailFight(i, node) {
         <div>${esc(a.en)}</div><button class="link" data-say="${a.ja}">Hear it</button>
         ${!ok && !scene ? `<div class="small">${esc(a.tip)}</div>` : ""}
         </div><button class="btn" id="continue">Continue</button>`);
+      combatEffect(ok ? "hit" : blocked ? "block" : "hurt");
+      if (ok) $(".bar i").classList.add("damage");
       speak(a.ja);
       $("#continue").onclick = turn;
     }
@@ -234,6 +250,7 @@ function trailFight(i, node) {
       app.querySelectorAll("[data-choice]").forEach(b => b.onclick = () => resolve(+b.dataset.choice === card.word));
     } else {
       const note = $("#note"), input = $("#reply");
+      app.onmodechange = () => { note.textContent = S.quiet ? "Type in kana or romaji." : "Speak or type your answer."; };
       let retry = true;
       const check = (list, spoken) => {
         if (list.some(value => trailMatches(value, a, spoken))) return resolve(true);
@@ -264,7 +281,11 @@ function trailFight(i, node) {
     const xp = first ? (boss ? 60 : 20) : 0;
     if (first) state.won.push(node);
     state.fight = null;
-    if (xp) gain(xp); else persist();
+    if (xp) gain(xp);
+    else {
+      if (win) markPractice();
+      persist();
+    }
     const title = win ? enemy + " defeated" : "Back at camp";
     const text = !win ? "Rest and retry with full hearts. Your cleared paths are safe." :
       !first ? "Practice complete." : boss ? t.after : [
@@ -273,10 +294,10 @@ function trailFight(i, node) {
         "The bell gives you a shield. It blocks one missed answer against the boss."
       ][node];
     show(trailFight, back, header(t.title) + trailScene(i, win ? -1 : node) +
-      `<div class="center"><h2 style="margin-top:16px">${title}</h2>
+      `<div class="center"><h2 class="result" style="margin-top:16px">${title}</h2>
         ${xp ? `<p class="reward">+${xp} XP${boss ? " · " + t.crest + " crest" : ""}</p>` : ""}
         <p>${text}</p>
-        ${answer ? `<button class="link" data-say="${answer.ja}">${esc(answer.ja)} · ${esc(answer.en)}</button>` : ""}
+        ${answer ? `<p lang="ja">${esc(answer.ja)}</p><div>${esc(answer.en)}</div><button class="link" data-say="${answer.ja}">Hear it</button>` : ""}
         ${f.missed.length ? `<p class="small dim">Practice again · ${f.missed.map(esc).join(" / ")}</p>` : ""}
       </div><div class="grow"></div><div class="stack">
         ${win ? "" : '<button class="btn" id="retry">Retry fight</button>'}

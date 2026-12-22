@@ -4,15 +4,23 @@
 
 An Android RPG that teaches real, everyday Japanese. You wake in a silent village whose people have lost their language, and bring it back one word at a time.
 
-- **Elder's house:** 50 words in 10 lessons, each ending with a phrase to repeat aloud
+- **Elder's house:** 50 words in 10 lessons, each ending with a phrase to speak, type or assemble
 - **The Hush:** battles where you recall words by voice or typing, on a spaced-repetition schedule
 - **Adventures** — branch through three regions, fight by recalling Japanese, and rescue travellers in short conversations
 - **Glyph ruins:** hiragana, hall by hall
-- **Hana:** a villager you talk to by voice, powered by your own ChatGPT plan
+- **Hana:** a villager you chat with by voice or text using your own ChatGPT plan
+
+### Trails 1.1
+
+Turn on **Quiet mode** before waking up or from the village. The speaker button in a lesson, fight or chat switches modes in place. Quiet mode stops playback and mic input, shows written prompts and accepts typed replies. Tap the phrase pieces in order or type the phrase for the same 15 XP bonus as speaking. Tap glyphs to cover their readings and Codex entries to see their memory tips. The mode is saved on your device.
+
+Tap the flame over the village to see your seven-day history and best streak. Earn XP or win a replay once per local day. A missed day resets your current streak. Previous saves carry forward their recorded streak. Older runs that the previous version never stored cannot be recovered.
+
+**Settings → Reduce motion** stops the animated scenery, combat effects and transitions. The game also respects the system's reduced-motion preference.
 
 ### Play the adventure preview
 
-The checked-in `Kotonoha.apk` is the earlier release. Build the adventure preview with `bash build-preview.sh` on Linux with a JDK, Android SDK Platform 34, Build Tools 34.0.0 and `ANDROID_HOME` set to your SDK directory. Install `out/Kotonoha-Trails.apk` on Android 8 or later. It uses a separate application ID and save. Keep the locally generated `trails-preview.keystore` private to update your test install.
+The checked-in `Kotonoha.apk` is the earlier release. Build the adventure preview with `bash build-preview.sh` on Linux with a JDK, Android SDK Platform 34, Build Tools 34.0.0 and `ANDROID_HOME` set to your SDK directory. Install `out/Kotonoha-Trails.apk` on Android 8 or later. It uses a separate application ID and save from the original Kotonoha. To update an existing Trails install, use the same preview key and install over it. Keep the locally generated `trails-preview.keystore` private to update your test install.
 
 Finish **First Voices**, go back to the village, and choose **Adventures → Cedar Hollow → Moss gate**. A Japanese text-to-speech voice helps with listening. Type kana or romaji, or use the microphone. A missed speech match lets you edit the transcript for free.
 
@@ -28,7 +36,7 @@ Bosses use scripted exchanges with accepted variants. They work without signing 
 
 ### Tests
 
-Run `python test/trails.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The test plays all routes with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/trails.py` and `python test/quiet.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The tests cover the routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 
@@ -37,6 +45,7 @@ Run `python test/trails.py` with Python Playwright and Chromium installed. Set `
 | `Kotonoha.apk` | The installable app |
 | `assets/data.js` | Words, lessons, glyph halls and quests |
 | `assets/game.js` | Village, lessons, reviews and Hana |
+| `assets/play.js`, `assets/play.css` | Quiet mode, daily streaks, village art and motion |
 | `assets/trails.js` | Adventure maps, rescue dialogues and combat |
 | `assets/trail-art.js`, `assets/trails.css` | Region scenes, enemy sprites and layouts |
 | `assets/index.html` | The look |
