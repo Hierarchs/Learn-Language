@@ -1,0 +1,126 @@
+/* Quiet mode swaps equivalent prompts in place, including during combat. */
+html:not(.quiet) .quietOnly,
+.quiet .voiceOnly, .quiet .mic, .quiet .link[data-say], .quiet #over,
+[hidden] { display:none !important }
+.quietSwitch, .gear { display:inline-flex; align-items:center; justify-content:center; flex:none; gap:7px; border-radius:24px }
+.quietSwitch { padding:0 12px; background:#122849; font-size:15px; color:var(--thread); border:1px solid #536e97 }
+.quietSwitch[aria-pressed=true] { background:#d5f0dd; color:#173748; border-color:#d5f0dd }
+.quietSwitch.compact { width:44px; min-height:44px; margin-right:-4px; padding:0 }
+.quietSwitch i, .prefLine i { display:inline-block; position:relative; border-radius:16px; width:32px; height:18px; background:#526585 }
+.quietSwitch i:after, .prefLine i:after { content:""; position:absolute; top:3px; left:3px; border-radius:50%; width:12px; height:12px; background:white; transition:transform .18s }
+[aria-pressed=true] i { background:#277454 }
+[aria-pressed=true] i:after { transform:translateX(14px) }
+.introMode { text-align:center; margin:14px 0 18px }
+.preferences { background:var(--deep); border-radius:12px; padding:12px 16px }
+.prefLine { display:flex; align-items:center; width:100%; justify-content:space-between; text-align:left }
+button.prefLine + p + button.prefLine { border-top:1px dashed #51627f; margin-top:12px; padding-top:10px }
+.preferences p { margin:4px 0 }
+.top { gap:8px }
+.top h2 { overflow-wrap:anywhere }
+.top .back { flex:none; width:40px; margin-left:-10px }
+.top .hearts { flex:none; font-size:16px; letter-spacing:1px }
+.top > span { font-size:15px }
+.homeTop { margin-bottom:14px; gap:8px }
+.homeTop .bar { height:5px; margin-top:5px }
+.homeTop .gear { width:42px; margin-right:-7px }
+.homeTop .quietSwitch { min-height:44px }
+.homeTop .quietSwitch svg { display:none }
+.homeSky { position:relative }
+.villageScene { width:100%; border-radius:14px; display:block; flex:none }
+#streak { display:flex; align-items:center; position:absolute; top:10px; left:10px; gap:9px; border-radius:10px;
+  background:rgba(8,21,42,.85); padding:8px 12px; text-align:left; border:1px solid #ffffff30 }
+#streak b, #streak small { display:block }
+#streak small { font-size:13px; color:#ccdaee }
+#streak.burning b { color:#ffe4a7 }
+.flame { width:28px; transform-origin:center bottom; filter:grayscale(1); opacity:.65 }
+.burning .flame { filter:none; opacity:1; animation:flicker 2s infinite ease-in-out }
+.logFlame { margin:26px 0 16px }
+.logFlame .flame { width:64px; margin-bottom:8px }
+.calendar { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); padding:14px 4px; border-radius:14px; background:var(--deep); margin:16px 0; text-align:center }
+.calendar small { color:var(--dim); font-size:13px }
+.calendar b { display:grid; place-items:center; border-radius:50%; width:32px; height:32px; margin:6px auto 0; color:#b3bfd5; font-size:15px; font-weight:400 }
+.calendar > div:last-child b { outline:2px solid var(--fire); outline-offset:1px }
+.calendar .litDay b { background:var(--fire); color:var(--ink); font-weight:700 }
+.quiet .grid .covered small { color:transparent; background:#405573; border-radius:4px }
+.wordTip { display:none }
+.quiet .showTip .wordTip { display:block; margin-top:4px }
+.reading { margin:12px 0; padding:17px }
+.reading strong { font-size:26px; line-height:1.4 }
+.challenge .reading { margin-bottom:0 }
+.challenge .reading strong { font-size:22px }
+#copy { margin:8px 0 }
+#copyResult { min-height:26px; padding-top:4px }
+.correct { color:var(--good) }
+#built, #tiles { display:flex; flex-wrap:wrap; justify-content:center; gap:6px }
+#built { min-height:42px; align-items:center; border-bottom:1px dashed var(--dim); padding:6px 0 }
+#built span { color:#ffe39a; font-size:18px }
+#tiles { margin:12px 0 }
+#tiles button { border:1px solid #8198b7; padding:6px 12px; background:var(--deep); border-radius:10px }
+#tiles button:disabled { opacity:.35 }
+#tiles button.wrong:not(:disabled) { border-color:var(--bad) }
+.say, #note { overflow-wrap:anywhere }
+#send:disabled { opacity:.56 }
+#toast:not(:has(button)) { pointer-events:none }
+@media(max-width:360px) {
+  .homeTop .small { font-size:13px }
+  .homeTop .quietSwitch { padding:0 9px; gap:5px; font-size:14px }
+  .top h2 { font-size:18px }
+  .top { gap:5px }
+  #streak { padding:6px 10px; top:8px; left:8px }
+  #streak b { font-size:15px }
+  #streak small { font-size:12px }
+  .reading strong { font-size:22px }
+  .glyph { font-size:39px }
+  .calendar small { font-size:12px }
+  .calendar b { width:28px; height:28px }
+}
+
+/* Motion is decorative. Existing input and quiz timings stay independent. */
+@keyframes flicker { 35% { transform:scale(.96,1.04) skewX(-3deg) } 68% { transform:scale(1.03,.97) skewX(2deg) } }
+@keyframes wink { from { opacity:.22 } to { opacity:1 } }
+@keyframes sail { to { transform:translateX(-57px) } }
+@keyframes lift { 0%,100% { opacity:0 } 32% { opacity:.93 } 100% { transform:translate(9px,-57px) } }
+@keyframes enter { from { opacity:0; transform:translateY(7px) scale(.99) } }
+@keyframes ring { 0% { transform:scale(.9); opacity:.4 } 67% { transform:scale(1.045) } 100% { transform:scale(1) } }
+@keyframes nudge { 25%,75% { transform:translateX(-4px) } 50% { transform:translateX(4px) } }
+@keyframes flinch { 42% { transform:scale(1.045) } }
+@keyframes cut { from { opacity:0; transform:translate(-32px,18px) scaleX(.35) } 40% { opacity:1 } to { opacity:0; transform:translate(27px,-12px) } }
+@keyframes scatter { from { transform:translateY(-16px) } 35% { opacity:1 } to { opacity:0; transform:translateY(-78px) scale(.45) } }
+@keyframes drain { from { width:var(--from) } }
+@keyframes dimHeart { 25% { transform:scale(.8); color:#ffe1c2 } }
+@keyframes ward { 0% { transform:scale(.55); opacity:0 } 30% { opacity:1 } 100% { transform:scale(1.12); opacity:0 } }
+@keyframes banner { 0% { opacity:0; transform:translateY(14px) } 70% { transform:translateY(-3px) } }
+@keyframes revealBar { from { transform:scaleX(0) } }
+.star, .glow { animation:wink 2.8s ease-in-out alternate infinite }
+.cloud { animation:sail 26s ease-in-out alternate infinite }
+.firefly { animation:lift 7s infinite ease-in-out }
+.homeTop .bar i { transform-origin:left; animation:revealBar .6s ease-out }
+.cloth, .say, .challenge, #built span, .region, #toast { animation:enter .23s ease-out }
+.say.me { transform-origin:bottom right }
+.say.her { transform-origin:bottom left }
+#toast { animation-duration:.18s }
+.opt.ok, .result, .litDay b, #copyResult.correct { animation:ring .32s ease-out }
+.opt.no, #tiles .wrong:not(:disabled) { animation:nudge .28s ease-in-out }
+.hush:not(.hit):not(.lunge) { animation:float 2.7s infinite ease-in-out }
+.lunge { animation:flinch .29s ease-out }
+.lost { animation:dimHeart .35s ease-out }
+.damage { animation:drain .45s ease-out }
+.slash, .spark, .ward, .firefly { opacity:0 }
+.slash { animation:cut .34s ease-out }
+.spark { animation:scatter .44s .05s ease-out }
+.ward { animation:ward .53s ease-out }
+.reward { animation:banner .48s ease-out }
+.still *, .still *::before, .still *::after { animation:none!important; transition:none!important }
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation:none!important; transition:none!important }
+}
+.skeleton { font-size:19px; letter-spacing:1px; color:var(--thread) }
+#paste { margin-top:12px }
+#paste input { color:var(--thread) }
+.backup { background:var(--deep); border-radius:12px; padding:14px 16px }
+.backup .row { margin-top:10px }
+.backup .btn { padding:12px 8px }
+.compare { width:100%; border-collapse:collapse; margin:14px 0 }
+.compare th, .compare td { padding:9px 6px; text-align:right; border-bottom:1.6px dashed rgba(244,241,232,.22) }
+.compare td { white-space:nowrap }
+.compare th:first-child, .compare td:first-child { text-align:left }

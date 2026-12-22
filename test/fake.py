@@ -7,6 +7,7 @@ class H(http.server.BaseHTTPRequestHandler):
     t=t.encode();s.send_response(c);s.send_header('Content-Type',ct);s.send_header('Content-Length',str(len(t)));s.end_headers();s.wfile.write(t)
   def do_GET(s):
     p=u.urlparse(s.path);q=dict(u.parse_qsl(p.query))
+    if p.path=='/note': st['q']=q; return s.out(200,'ok')
     if p.path.endswith('/authorize'):
       for k in('client_id','ext_agent_host_id','response_type','redirect_uri','scope','resource','state','nonce','code_challenge','code_challenge_method'): assert q.get(k),k
       assert q['redirect_uri'].startswith('http://127.0.0.1:')

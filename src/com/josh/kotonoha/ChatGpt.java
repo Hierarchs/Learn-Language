@@ -42,6 +42,8 @@ public class ChatGpt {
     private final String authBase, apiBase;
     private final SecureRandom random = new SecureRandom();
     private volatile ServerSocket listener;
+    private volatile String awaiting;
+    private volatile Map<String, String> pasted;
 
     public ChatGpt(Store store) { this(store, "https://auth.openai.com", "https://api.openai.com/v1"); }
     public ChatGpt(Store store, String authBase, String apiBase) {
@@ -52,6 +54,21 @@ public class ChatGpt {
     public String email() { String e = store.get("email"); return e == null ? "" : e; }
     public void signOut() { for (String k : new String[]{"access", "refresh", "idtoken", "email", "expires"}) store.put(k, null); }
     public void cancelSignIn() { ServerSocket s = listener; if (s != null) try { s.close(); } catch (IOException ignored) { } }
+
+    /** Finish by hand when the browser could not reach the game: takes the address it got stuck on. */
+    public boolean finishSignIn(String address) {
+        ServerSocket server = listener;
+        String state = awaiting;
+        int at = address == null ? -1 : address.indexOf('?');
+        if (server == null || state == null || at < 0) return false;
+        try {
+            Map<String, String> q = parse(address.substring(at + 1).trim().split("#")[0]);
+            if (!state.equals(q.get("state")) || !(q.containsKey("code") || q.containsKey("error"))) return false;
+            pasted = q;
+            server.close();
+            return true;
+        } catch (IOException | IllegalArgumentException e) { return false; }
+    }
 
     // ---------- sign in ----------
 
@@ -64,6 +81,8 @@ public class ChatGpt {
         boolean fresh = !has(saved);
 
         ServerSocket server = new ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"));
+        pasted = null;
+        awaiting = state;
         listener = server;
         Map<String, String> cb;
         String redirect = "http://127.0.0.1:" + server.getLocalPort() + "/auth/callback";
@@ -85,6 +104,7 @@ public class ChatGpt {
             cb = waitForCallback(server, state, timeoutMs);
         } finally {
             listener = null;
+            awaiting = null;
             try { server.close(); } catch (IOException ignored) { }
         }
 
@@ -137,7 +157,10 @@ public class ChatGpt {
             Socket s;
             try { s = server.accept(); }
             catch (SocketTimeoutException e) { continue; }
-            catch (IOException e) { throw new ApiError("cancelled", "Sign-in was cancelled."); }
+            catch (IOException e) {
+                if (pasted != null) return pasted;
+                throw new ApiError("cancelled", "Sign-in was cancelled.");
+            }
             try {
                 s.setSoTimeout(5000);
                 BufferedReader r = new BufferedReader(new InputStreamReader(s.getInputStream(), "US-ASCII"));

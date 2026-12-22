@@ -32,7 +32,7 @@ case "${1:-}" in
     ;;
   "")
     key=signing.keystore
-    apk=Kotonoha.apk
+    apk=out/Kotonoha.apk
     alias_name=k
     password=kotonoha
     identity=Kotonoha
