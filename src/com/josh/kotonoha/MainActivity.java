@@ -6,17 +6,24 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.graphics.Insets;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -29,6 +36,8 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private boolean ttsReady;
     private SpeechRecognizer ear;
+    private boolean listenRequested, requestingMic, resumed, signingIn, destroyed;
+    private BackNavigation back;
     private SharedPreferences save, secret;
     private ChatGpt gpt;
 
@@ -46,37 +55,105 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(0xFF20375C);
         web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setAllowFileAccess(false);
+        web.getSettings().setAllowContentAccess(false);
         web.getSettings().setTextZoom(100);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !url.startsWith("file:///android_asset/"); }
         });
         web.addJavascriptInterface(new Bridge(), "Native");
-        setContentView(web);
+        if (Build.VERSION.SDK_INT >= 33) back = new BackNavigation(this);
+        if (Build.VERSION.SDK_INT >= 35) installEdgeLayout();
+        else setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             public void onInit(int status) {
-                if (status != TextToSpeech.SUCCESS) return;
+                if (destroyed || status != TextToSpeech.SUCCESS) return;
                 int r = tts.setLanguage(Locale.JAPAN);
                 ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
             }
         });
     }
 
+    // Apply the combined keyboard, cutout and system bar insets once.
+    // The WebView fills the remaining usable area on Android 15 and later.
+    private void installEdgeLayout() {
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackgroundColor(0xFF20375C);
+        frame.addView(web);
+        frame.setOnApplyWindowInsetsListener((view, windowInsets) -> {
+            Insets safe = windowInsets.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+            view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            return WindowInsets.CONSUMED;
+        });
+        setContentView(frame);
+        frame.requestApplyInsets();
+    }
+
+    // Only intercept Back on nested game screens. At the village and the
+    // intro Android owns the gesture, including predictive back-to-home.
+    private static final class BackNavigation {
+        private final OnBackInvokedDispatcher dispatcher;
+        private final OnBackInvokedCallback callback;
+        private boolean enabled;
+        BackNavigation(MainActivity activity) {
+            dispatcher = activity.getOnBackInvokedDispatcher();
+            callback = activity::navigateBack;
+        }
+        void enable(boolean value) {
+            if (enabled == value) return;
+            if (value) dispatcher.registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
+            else dispatcher.unregisterOnBackInvokedCallback(callback);
+            enabled = value;
+        }
+    }
+
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); }
 
-    @Override protected void onPause() { super.onPause(); if (ear != null) ear.cancel(); if (tts != null) tts.stop(); }
+    @Override protected void onResume() {
+        super.onResume();
+        resumed = true;
+        if (listenRequested && !requestingMic) startEar();
+    }
+
+    @Override protected void onPause() {
+        resumed = false;
+        if (tts != null) tts.stop();
+        if (listenRequested && !requestingMic) {
+            cancelEar();
+            emit("heardError", obj("message", "Listening paused. Tap to try again."));
+        }
+        super.onPause();
+    }
+
+    private void cancelEar() {
+        listenRequested = false;
+        if (ear != null) {
+            ear.cancel();
+            ear.destroy();
+            ear = null;
+        }
+    }
 
     @Override protected void onDestroy() {
-        if (ear != null) ear.destroy();
+        destroyed = true;
+        if (back != null) back.enable(false);
+        cancelEar();
         if (tts != null) tts.shutdown();
         gpt.cancelSignIn();
         SignInService.stop(this);
+        if (web.getParent() instanceof ViewGroup) ((ViewGroup) web.getParent()).removeView(web);
         web.destroy();
         super.onDestroy();
     }
 
-    @Override public void onBackPressed() {
+    @Override public void onBackPressed() { navigateBack(); } // Android 8–12
+
+    private void navigateBack() {
+        if (destroyed) return;
         web.evaluateJavascript("window.goBack&&window.goBack()", new ValueCallback<String>() {
             public void onReceiveValue(String v) { if (!"true".equals(v)) moveTaskToBack(true); }
         });
@@ -84,6 +161,7 @@ public class MainActivity extends Activity {
 
     private void emit(final String event, final JSONObject data) {
         runOnUiThread(new Runnable() { public void run() {
+            if (destroyed) return;
             web.evaluateJavascript("window.onNative(" + JSONObject.quote(event) + "," + data + ")", null);
         } });
     }
@@ -96,29 +174,43 @@ public class MainActivity extends Activity {
     // ---------- microphone ----------
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] g) {
-        if (g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) startEar();
-        else emit("heardError", obj("message", "Kotonoha needs the microphone to hear you. You can allow it in your phone's app settings, or type instead."));
+        if (code != 7) return;
+        requestingMic = false;
+        if (!listenRequested || destroyed) return;
+        if (g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) {
+            if (resumed) startEar();
+        } else {
+            listenRequested = false;
+            emit("heardError", obj("message", "Allow microphone access in Settings or type instead."));
+        }
     }
 
     private void startEar() {
+        if (!resumed || destroyed || requestingMic) return;
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestingMic = true;
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7);
             return;
         }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            listenRequested = false;
             emit("heardError", obj("message", "This phone has no speech recognition. Install or update the Google app, or type instead."));
             return;
         }
         tts.stop();
         if (ear != null) ear.destroy();
-        ear = SpeechRecognizer.createSpeechRecognizer(this);
+        final SpeechRecognizer session = SpeechRecognizer.createSpeechRecognizer(this);
+        ear = session;
         ear.setRecognitionListener(new RecognitionListener() {
-            public void onReadyForSpeech(Bundle b) { emit("earOpen", obj()); }
+            private boolean active() { return ear == session && listenRequested && resumed; }
+            public void onReadyForSpeech(Bundle b) { if (active()) emit("earOpen", obj()); }
             public void onBeginningOfSpeech() { }
             public void onRmsChanged(float v) { }
             public void onBufferReceived(byte[] b) { }
-            public void onEndOfSpeech() { emit("earClosed", obj()); }
+            public void onEndOfSpeech() { if (active()) emit("earClosed", obj()); }
             public void onError(int e) {
+                if (!active()) return;
+                listenRequested = false;
                 String m = "Something went wrong with the microphone (code " + e + "). Try again or type instead.";
                 if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) m = "I couldn't hear any words. Tap and try again.";
                 if (e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT) m = "Listening needs an internet connection. Type instead for now.";
@@ -126,10 +218,13 @@ public class MainActivity extends Activity {
                 emit("heardError", obj("message", m));
             }
             public void onResults(Bundle b) {
+                if (!active()) return;
+                listenRequested = false;
                 ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 emit("heard", obj("results", new JSONArray(l == null ? new ArrayList<String>() : l)));
             }
             public void onPartialResults(Bundle b) {
+                if (!active()) return;
                 ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 if (l != null && l.size() > 0) emit("hearing", obj("text", l.get(0)));
             }
@@ -147,46 +242,50 @@ public class MainActivity extends Activity {
     // ---------- what the game can call ----------
 
     public class Bridge {
+        @JavascriptInterface public void setCanGoBack(final boolean canGoBack) {
+            runOnUiThread(() -> { if (!destroyed && back != null) back.enable(canGoBack); });
+        }
+
         @JavascriptInterface public String load() { return save.getString("game", ""); }
         @JavascriptInterface public void save(String json) { save.edit().putString("game", json).apply(); }
 
         @JavascriptInterface public void speak(final String text, final float rate) {
             runOnUiThread(new Runnable() { public void run() {
+                if (!resumed || destroyed) return;
                 if (!ttsReady) { emit("noVoice", obj()); return; }
                 tts.setSpeechRate(rate);
                 tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "k");
             } });
+        }
+        @JavascriptInterface public void stopSpeaking() {
+            runOnUiThread(new Runnable() { public void run() { if (tts != null) tts.stop(); } });
         }
         @JavascriptInterface public void installVoice() {
             runOnUiThread(new Runnable() { public void run() {
                 try { startActivity(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)); } catch (Exception ignored) { }
             } });
         }
-        @JavascriptInterface public void listen() { runOnUiThread(new Runnable() { public void run() { startEar(); } }); }
+        @JavascriptInterface public void listen() {
+            runOnUiThread(() -> {
+                if (!resumed || destroyed) {
+                    emit("heardError", obj("message", "Return to the game and tap the microphone again."));
+                    return;
+                }
+                listenRequested = true;
+                startEar();
+            });
+        }
         @JavascriptInterface public void stopListening() {
             runOnUiThread(new Runnable() { public void run() { if (ear != null) ear.stopListening(); } });
         }
         @JavascriptInterface public void cancelListening() {
-            runOnUiThread(new Runnable() { public void run() { if (ear != null) ear.cancel(); } });
+            runOnUiThread(MainActivity.this::cancelEar);
         }
 
         @JavascriptInterface public String account() { return obj("connected", gpt.connected(), "email", gpt.email()).toString(); }
         @JavascriptInterface public void signOut() { gpt.signOut(); }
-        @JavascriptInterface public void signIn() {
-            SignInService.start(MainActivity.this);
-            new Thread() { public void run() {
-                try {
-                    gpt.signIn(new ChatGpt.Browser() { public void open(final String url) {
-                        runOnUiThread(new Runnable() { public void run() {
-                            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
-                            catch (Exception e) { gpt.cancelSignIn(); }
-                        } });
-                    } }, 10 * 60 * 1000);
-                    emit("signedIn", obj("ok", true));
-                } catch (Exception e) { emit("signedIn", obj("ok", false, "message", say(e))); }
-                SignInService.stop(MainActivity.this);
-            } }.start();
-        }
+        @JavascriptInterface public void signIn() { runOnUiThread(MainActivity.this::beginSignIn); }
+        @JavascriptInterface public void cancelSignIn() { gpt.cancelSignIn(); }
         @JavascriptInterface public void models() {
             new Thread() { public void run() {
                 try { emit("models", obj("list", new JSONArray(gpt.models()))); }
@@ -199,6 +298,33 @@ public class MainActivity extends Activity {
                 catch (Exception e) { emit("chat", obj("id", id, "message", say(e), "connected", gpt.connected())); }
             } }.start();
         }
+    }
+
+    private void beginSignIn() {
+        if (destroyed || signingIn) return;
+        if (!resumed) {
+            emit("signedIn", obj("ok", false, "message", "Return to the game and try again."));
+            return;
+        }
+        signingIn = true;
+        SignInService.start(this);
+        new Thread(() -> {
+            try {
+                gpt.signIn(url -> runOnUiThread(() -> {
+                    if (destroyed || !resumed) { gpt.cancelSignIn(); return; }
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+                    catch (RuntimeException e) { gpt.cancelSignIn(); }
+                }), SignInService.WAIT_MS);
+                emit("signedIn", obj("ok", true));
+            } catch (Exception e) {
+                emit("signedIn", obj("ok", false, "message", say(e)));
+            } finally {
+                runOnUiThread(() -> {
+                    signingIn = false;
+                    if (!destroyed) SignInService.stop(this);
+                });
+            }
+        }, "Kotonoha sign-in").start();
     }
 
     private static String say(Exception e) {

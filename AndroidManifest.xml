@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.josh.kotonoha" android:versionCode="1" android:versionName="1.0">
-    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="33" />
+    package="com.josh.kotonoha" android:versionCode="3" android:versionName="1.2">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="37" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -10,7 +10,7 @@
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <intent><action android:name="android.speech.RecognitionService" /></intent>
     </queries>
-    <application android:label="Kotonoha" android:icon="@drawable/icon" android:allowBackup="false"
+    <application android:enableOnBackInvokedCallback="true" android:label="Kotonoha" android:icon="@drawable/icon" android:allowBackup="false"
         android:theme="@style/App">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
             android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"
@@ -26,6 +26,6 @@
                 <data android:scheme="kotonoha" />
             </intent-filter>
         </activity>
-        <service android:name=".SignInService" android:exported="false" />
+        <service android:name=".SignInService" android:foregroundServiceType="shortService" android:exported="false" />
     </application>
 </manifest>

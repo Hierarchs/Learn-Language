@@ -2,11 +2,13 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.2)
 
-**[Kotonoha Trails 1.1 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk)** · Android 8 or later
+**[Kotonoha Trails 1.2 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.2)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
+
+**Version 1.2** targets Android 17 (API 37). The game handles the system Back gesture, keeps controls clear of camera cutouts and the keyboard, and pauses voice activity when you leave the game. On Android 14 or later, finish browser sign-in within 150 seconds. If it times out, return to Settings and connect again.
 
 An Android RPG that teaches real, everyday Japanese. You wake in a silent village whose people have lost their language, and bring it back one word at a time.
 
@@ -19,7 +21,7 @@ An Android RPG that teaches real, everyday Japanese. You wake in a silent villag
 
 The [Trails preview](https://github.com/Hierarchs/Learn-Language/tree/feature/kotonoha-trails) includes adventures, Quiet mode and a daily streak. Finish **First Voices**, then choose **Adventures** in the village. To chat with Hana, open **Settings → Connect ChatGPT**.
 
-This is an early version. It has not been confirmed on a real phone yet.
+Run `python test/android.py` with Python Playwright and Chromium to check Back navigation, keyboard resizing and sign-in retries with a simulated Android bridge. Voice services, browser sign-in and live replies still need a real-device check.
 
 ### What's where
 
@@ -33,6 +35,10 @@ This is an early version. It has not been confirmed on a real phone yet.
 | `src/` | Microphone, voice and ChatGPT sign-in |
 | `test/` | Automated playthrough and sign-in test |
 | `build.sh` | Builds the app on Ubuntu Linux |
+
+### Android build
+
+Use JDK 17 or 21, zip and the Android SDK on Linux. Set `ANDROID_HOME` and install the packages with `sdkmanager "platforms;android-37.2" "build-tools;37.0.0"`. Use `bash build.sh` for the original app ID. To build the download above, use `bash build-preview.sh` on the [Trails branch](https://github.com/Hierarchs/Learn-Language/tree/feature/kotonoha-trails). The minimum supported Android version is 8.0 (API 26).
 
 ### Signing key
 

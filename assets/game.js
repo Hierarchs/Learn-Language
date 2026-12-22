@@ -58,14 +58,14 @@ window.onNative = (ev, d) => {
   else if (ev === "heardError" && ear) { const e = ear; ear = null; e.end && e.end(); e.fail(d.message); }
   else if (ev === "noVoice" && !voiceWarned) { voiceWarned = true; toast("Your phone has no Japanese voice yet.", ["Install it", () => Native.installVoice()], 9000); }
   else if (ev === "chat" && chatWait[d.id]) { const f = chatWait[d.id]; delete chatWait[d.id]; f(d); }
-  else if (ev === "signedIn") { if (d.ok) { toast("Connected. Hana can hear you now."); S.model = ""; persist(); Native.models(); } else toast(d.message, null, 9000); if (screen === settings) settings(d.ok ? "" : d.message); }
+  else if (ev === "signedIn") { signingIn = false; if (d.ok) { toast("Connected. Hana can hear you now."); S.model = ""; persist(); Native.models(); } else toast(d.message, null, 9000); if (screen === settings) settings(d.ok ? "" : d.message); }
   else if (ev === "models") {
     if (d.list) { models = d.list; if (!models.some(m => m.slug === S.model)) { S.model = pickModel(models); persist(); } }
     if (screen === settings) settings(d.message || "");
     modelWait.splice(0).forEach(f => f(d));
   }
 };
-let models = [], modelWait = [];
+let models = [], modelWait = [], signingIn = false;
 // Hana needs quick, short replies, so prefer the lighter models when the account has them.
 const pickModel = l => (l.find(m => /luna|mini|nano/i.test(m.slug)) || l.find(m => /terra/i.test(m.slug)) || l[0] || {}).slug || "";
 const account = () => JSON.parse(Native.account());
@@ -79,7 +79,11 @@ function toast(msg, act, ms) {
 
 // ---------- screens ----------
 let screen = null, parent = null;
-function show(fn, up, html) { stopEar(); screen = fn; parent = up; app.innerHTML = html; window.scrollTo(0, 0); }
+function show(fn, up, html) {
+  stopEar(); screen = fn; parent = up;
+  if (window.Native && Native.setCanGoBack) Native.setCanGoBack(!!up);
+  app.innerHTML = html; window.scrollTo(0, 0);
+}
 window.goBack = () => { if (!parent) return false; parent(); return true; };
 const header = (t, right) => `<div class="top"><button class="back" data-back aria-label="Back">‹</button><h2>${esc(t)}</h2>${right || ""}</div>`;
 app.addEventListener("click", e => {
@@ -363,7 +367,21 @@ function settings(msg) {
   show(settings, village, header("Settings") + `<div class="stack"><div class="cloth"><b>ChatGPT</b>${a.connected ? `<p>Connected${a.email ? " as " + esc(a.email) : ""}. Talking with Hana uses your plan's allowance.</p>` : `<ol style="padding-left:22px"><li>Tap Connect. Your browser opens.</li><li>Sign in to ChatGPT.</li><li>Allow <b>Use your ChatGPT plan</b>.</li><li>Tap <b>Return to the village</b>.</li></ol><button class="btn" id="c">Connect ChatGPT</button>`}${msg ? `<p style="color:#a5301c;-webkit-user-select:text;user-select:text">${esc(msg)}</p>` : ""}</div>
   ${a.connected ? `<label>Hana's mind<select id="m">${models.length ? models.map(m => `<option value="${esc(m.slug)}" ${m.slug === S.model ? "selected" : ""}>${esc(m.name)}</option>`).join("") : `<option>${esc(S.model || "Loading…")}</option>`}</select></label><p class="dim small" style="margin:0">Lighter models reply faster and use less of your plan.</p><button class="btn alt" id="o">Disconnect</button>` : ""}
   <button class="btn alt" id="v">Test the Japanese voice</button><button class="btn alt" id="i">Install a Japanese voice</button></div>`);
-  if ($("#c")) $("#c").onclick = () => { $("#c").disabled = true; $("#c").textContent = "Waiting for sign-in…"; Native.signIn(); setTimeout(() => { if ($("#c")) { $("#c").disabled = false; $("#c").textContent = "Try again"; } }, 8000); };
+  const connect = $("#c");
+  if (connect) {
+    if (signingIn) connect.textContent = "Cancel sign-in";
+    connect.onclick = () => {
+      if (signingIn) {
+        connect.disabled = true;
+        connect.textContent = "Finishing sign-in…";
+        Native.cancelSignIn();
+        return;
+      }
+      signingIn = true;
+      connect.textContent = "Cancel sign-in";
+      Native.signIn();
+    };
+  }
   if ($("#o")) $("#o").onclick = () => { Native.signOut(); settings(); };
   if ($("#m") && models.length) $("#m").onchange = e => { S.model = e.target.value; persist(); };
   if (a.connected && !models.length && !msg) Native.models();
