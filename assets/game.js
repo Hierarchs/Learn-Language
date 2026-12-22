@@ -63,14 +63,14 @@ window.onNative = (ev, d) => {
   else if (ev === "heardError" && ear) { const e = ear; ear = null; e.end && e.end(); e.fail(d.message); }
   else if (ev === "noVoice" && !S.quiet && !voiceWarned) { voiceWarned = true; toast("Japanese audio is unavailable.", ["Use quiet mode", () => { if (!S.quiet) toggleQuiet(); }], 6500); }
   else if (ev === "chat" && chatWait[d.id]) { const f = chatWait[d.id]; delete chatWait[d.id]; f(d); }
-  else if (ev === "signedIn") { if (d.ok) { toast("Connected. Hana is ready to chat."); S.model = ""; persist(); Native.models(); } else toast(d.message, null, 9000); if (screen === settings) settings(d.ok ? "" : d.message); }
+  else if (ev === "signedIn") { signingIn = false; if (d.ok) { toast("Connected. Hana is ready to chat."); S.model = ""; persist(); Native.models(); } else toast(d.message, null, 9000); if (screen === settings) settings(d.ok ? "" : d.message); }
   else if (ev === "models") {
     if (d.list) { models = d.list; if (!models.some(m => m.slug === S.model)) { S.model = pickModel(models); persist(); } }
     if (screen === settings) settings(d.message || "");
     modelWait.splice(0).forEach(f => f(d));
   }
 };
-let models = [], modelWait = [];
+let models = [], modelWait = [], signingIn = false;
 // Hana needs quick, short replies, so prefer the lighter models when the account has them.
 const pickModel = l => (l.find(m => /luna|mini|nano/i.test(m.slug)) || l.find(m => /terra/i.test(m.slug)) || l[0] || {}).slug || "";
 const account = () => JSON.parse(Native.account());
@@ -88,6 +88,7 @@ function show(fn, up, html) {
   stopEar();
   app.onmodechange = null;
   screen = fn; parent = up;
+  if (window.Native && Native.setCanGoBack) Native.setCanGoBack(!!up);
   app.innerHTML = html;
   if (levelNotice) {
     const title = $(".result, h1");
@@ -426,7 +427,21 @@ function settings(msg) {
     $("#motion").setAttribute("aria-pressed", String(S.still));
     persist();
   };
-  if ($("#c")) $("#c").onclick = () => { $("#c").disabled = true; $("#c").textContent = "Waiting for sign-in…"; Native.signIn(); setTimeout(() => { if ($("#c")) { $("#c").disabled = false; $("#c").textContent = "Try again"; } }, 8000); };
+  const connect = $("#c");
+  if (connect) {
+    if (signingIn) connect.textContent = "Cancel sign-in";
+    connect.onclick = () => {
+      if (signingIn) {
+        connect.disabled = true;
+        connect.textContent = "Finishing sign-in…";
+        Native.cancelSignIn();
+        return;
+      }
+      signingIn = true;
+      connect.textContent = "Cancel sign-in";
+      Native.signIn();
+    };
+  }
   if ($("#o")) $("#o").onclick = () => { Native.signOut(); settings(); };
   if ($("#m") && models.length) $("#m").onchange = e => { S.model = e.target.value; persist(); };
   if (a.connected && !models.length && !msg) Native.models();

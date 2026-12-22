@@ -1,39 +1,57 @@
 package com.josh.kotonoha;
 
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 
-/** Keeps the app awake while you are in the browser signing in, so it can receive the answer. */
+/** Keep the local callback available during a user-initiated browser sign-in. */
 public class SignInService extends Service {
+    private static final String CHANNEL = "signin";
+    // Leave time to close the callback before the Android 14+ short-service limit.
+    static final int WAIT_MS = Build.VERSION.SDK_INT >= 34 ? 150000 : 600000;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override public int onStartCommand(Intent i, int flags, int id) {
-        startForeground(1, build());
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Sign-in",
+                NotificationManager.IMPORTANCE_LOW));
+        Notification notice = new Notification.Builder(this, CHANNEL)
+                .setSmallIcon(android.R.drawable.ic_lock_lock)
+                .setContentTitle(getApplicationInfo().loadLabel(getPackageManager()))
+                .setContentText("Waiting for ChatGPT sign-in").build();
+        try {
+            startForeground(1, notice);
+            // Stop independently of the browser and token exchange, even on a stalled request.
+            handler.postDelayed(() -> stopSelf(id), WAIT_MS + 10000);
+        } catch (IllegalStateException | SecurityException e) {
+            stopSelf(id);
+        }
         return START_NOT_STICKY;
     }
 
-    // Notification channels arrived in Android 8; the build kit here is older, so they are reached by name.
-    private Notification build() {
-        Notification.Builder b;
-        try {
-            Class<?> ch = Class.forName("android.app.NotificationChannel");
-            Object channel = ch.getConstructor(String.class, CharSequence.class, int.class).newInstance("signin", "Sign-in", 2);
-            Object nm = getSystemService(Context.NOTIFICATION_SERVICE);
-            NotificationManager.class.getMethod("createNotificationChannel", ch).invoke(nm, channel);
-            b = Notification.Builder.class.getConstructor(Context.class, String.class).newInstance(this, "signin");
-        } catch (Exception e) { b = new Notification.Builder(this); }
-        return b.setSmallIcon(android.R.drawable.ic_lock_lock).setContentTitle("Kotonoha")
-                .setContentText("Waiting for ChatGPT sign-in").build();
+    @Override public void onTimeout(int startId) { stopSelf(startId); }
+    @Override public void onTimeout(int startId, int type) { stopSelf(startId); }
+
+    @Override public void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 
     static void start(Context c) {
-        Intent i = new Intent(c, SignInService.class);
-        try { Context.class.getMethod("startForegroundService", Intent.class).invoke(c, i); }
-        catch (Exception e) { try { c.startService(i); } catch (Exception ignored) { } }
+        try { c.startForegroundService(new Intent(c, SignInService.class)); }
+        catch (IllegalStateException | SecurityException ignored) {
+            // The sign-in listener can still finish if the process stays alive.
+        }
     }
+
     static void stop(Context c) { c.stopService(new Intent(c, SignInService.class)); }
 }

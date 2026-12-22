@@ -2,11 +2,13 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.2)
 
-**[Kotonoha Trails 1.1 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk)** · Android 8 or later
+**[Kotonoha Trails 1.2 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.2)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
+
+**Version 1.2** targets Android 17 (API 37). The game handles the system Back gesture, keeps controls clear of camera cutouts and the keyboard, and pauses voice activity when you leave the game. On Android 14 or later, finish browser sign-in within 150 seconds. If it times out, return to Settings and connect again.
 
 An Android RPG that teaches real, everyday Japanese. You wake in a silent village whose people have lost their language, and bring it back one word at a time.
 
@@ -16,7 +18,7 @@ An Android RPG that teaches real, everyday Japanese. You wake in a silent villag
 - **Glyph ruins:** hiragana, hall by hall
 - **Hana:** a villager you chat with by voice or text using your own ChatGPT plan
 
-### Trails 1.1
+### Trails features
 
 Turn on **Quiet mode** before waking up or from the village. The speaker button in a lesson, fight or chat switches modes in place. Quiet mode stops playback and mic input, shows written prompts and accepts typed replies. Tap the phrase pieces in order or type the phrase for the same 15 XP bonus as speaking. Tap glyphs to cover their readings and Codex entries to see their memory tips. The mode is saved on your device.
 
@@ -26,7 +28,7 @@ Tap the flame over the village to see your seven-day history and best streak. Ea
 
 ### Play the adventure preview
 
-The checked-in `Kotonoha.apk` is the earlier release. Build the adventure preview with `bash build-preview.sh` on Linux with a JDK, Android SDK Platform 34, Build Tools 34.0.0 and `ANDROID_HOME` set to your SDK directory. Install `out/Kotonoha-Trails.apk` on Android 8 or later. It uses a separate application ID and save from the original Kotonoha. To update an existing Trails install, use the same preview key and install over it. Keep the locally generated `trails-preview.keystore` private to update your test install.
+The checked-in `Kotonoha.apk` is the earlier release. Follow the Android build steps below to build the adventure preview. Install `out/Kotonoha-Trails.apk` on Android 8 or later. It uses a separate application ID and save from the original Kotonoha. To update an existing Trails install, use the same preview key and install over it. Keep the locally generated `trails-preview.keystore` private to update your test install.
 
 Finish **First Voices**, go back to the village, and choose **Adventures → Cedar Hollow → Moss gate**. A Japanese text-to-speech voice helps with listening. Type kana or romaji, or use the microphone. A missed speech match lets you edit the transcript for free.
 
@@ -42,7 +44,7 @@ Bosses use scripted exchanges with accepted variants. They work without signing 
 
 ### Tests
 
-Run `python test/trails.py` and `python test/quiet.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The tests cover the routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/android.py`, `python test/trails.py` and `python test/quiet.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The tests cover Back navigation, keyboard resizing, sign-in retries, routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 
@@ -59,6 +61,10 @@ Run `python test/trails.py` and `python test/quiet.py` with Python Playwright an
 | `src/` | Microphone, voice and ChatGPT sign-in |
 | `test/` | Automated playthrough and sign-in test |
 | `build.sh` | Builds the app on Ubuntu Linux |
+
+### Android build
+
+Use JDK 17 or 21, zip and the Android SDK on Linux. Set `ANDROID_HOME` and install the packages with `sdkmanager "platforms;android-37.2" "build-tools;37.0.0"`. Use `bash build.sh` for the original app ID. To build the download above, use `bash build-preview.sh` on the [Trails branch](https://github.com/Hierarchs/Learn-Language/tree/feature/kotonoha-trails). The minimum supported Android version is 8.0 (API 26).
 
 ### Signing key
 
