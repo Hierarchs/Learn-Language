@@ -2,6 +2,12 @@
 
 ## Kotonoha: the forgotten tongue
 
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk)
+
+**[Kotonoha Trails 1.1 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk)** · Android 8 or later
+
+Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
+
 An Android RPG that teaches real, everyday Japanese. You wake in a silent village whose people have lost their language, and bring it back one word at a time.
 
 - **Elder's house:** 50 words in 10 lessons, each ending with a phrase to repeat aloud
@@ -9,9 +15,9 @@ An Android RPG that teaches real, everyday Japanese. You wake in a silent villag
 - **Glyph ruins:** hiragana, hall by hall
 - **Hana:** a villager you talk to by voice, powered by your own ChatGPT plan
 
-### Install
+### Getting started
 
-Download `Kotonoha.apk` on an Android 8+ phone, open it, and allow the install. To talk with Hana, open Settings in the game and tap Connect ChatGPT.
+The [Trails preview](https://github.com/Hierarchs/Learn-Language/tree/feature/kotonoha-trails) includes adventures, Quiet mode and a daily streak. Finish **First Voices**, then choose **Adventures** in the village. To chat with Hana, open **Settings → Connect ChatGPT**.
 
 This is an early version. It has not been confirmed on a real phone yet.
 
@@ -19,7 +25,8 @@ This is an early version. It has not been confirmed on a real phone yet.
 
 | Path | What it is |
 |---|---|
-| `Kotonoha.apk` | The installable app |
+| `downloads/Kotonoha-Trails.apk` | Current Android preview |
+| `Kotonoha.apk` | Original Android build |
 | `assets/data.js` | Words, lessons, glyph halls and quests |
 | `assets/game.js` | The game |
 | `assets/index.html` | The look |
