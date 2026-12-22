@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="App" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#20375C</item>
+        <item name="android:navigationBarColor">#20375C</item>
+        <item name="android:windowBackground">@color/indigo</item>
+    </style>
+    <color name="indigo">#20375C</color>
+</resources>

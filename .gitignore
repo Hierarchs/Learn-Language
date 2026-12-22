@@ -1,0 +1,5 @@
+# Private signing key: never upload
+*.keystore
+*.jks
+out/
+__pycache__/
