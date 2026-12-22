@@ -108,10 +108,12 @@ function village() {
   show(village, null, `<div class="row" style="margin-bottom:12px"><div class="grow"><b>${esc(rank())}</b> <span class="dim">level ${level()}${S.streak > 1 ? ", " + S.streak + "-day streak" : ""}</span><div class="bar" style="margin-top:6px"><i style="width:${levelPct()}%"></i></div></div><button class="link small" id="set">Settings</button></div>
   ${villageArt()}<button class="btn" id="cta" style="margin:16px 0 8px">${esc(cta)}</button><div>
   ${place("elder", "長", "Elder's house", n >= 10 ? "Every lesson learned" : nextOpen ? "New words are waiting" : "Win a battle with your new words first")}
+  ${place("adventure", "旅", "Adventures", trailSummary(), n > 0, !n)}
   ${place("fight", "闇", "The Hush", d ? d + " fading now" : learned().length ? "All words are bright. Practice is open" : "Learn some words first", d, !learned().length)}
   ${place("ruins", "石", "Glyph ruins", Object.keys(S.halls).length + " of " + KANA_ROWS.length + " halls read")}
   ${place("hana", "花", "Hana", q ? "Quest: " + q.t : "Talk freely, by voice", !!q)}
   ${place("codex", "本", "Codex", learned().length + " of 50 words found")}</div>`);
+  $("#adventure").onclick = expeditions;
   $("#cta").onclick = go; $("#elder").onclick = elder; $("#fight").onclick = battle; $("#ruins").onclick = ruins; $("#hana").onclick = talk; $("#codex").onclick = codex; $("#set").onclick = () => settings();
 }
 const place = (id, m, t, s, hot, off) => `<button class="place ${hot ? "hot" : ""}" id="${id}" ${off ? "disabled" : ""}><span class="mark" lang="ja" aria-hidden="true">${m}</span><span class="grow"><b>${t}</b><span class="dim small">${esc(s)}</span></span></button>`;
@@ -300,11 +302,11 @@ function talk() {
   QUESTS.forEach(q => $("#q" + q.id).onclick = () => chat(q)); $("#free").onclick = () => chat(null);
 }
 
-function hanaRules(q) {
+function hanaRules(q, trip) {
   const known = learned().map(i => WORDS[i].ja + " (" + WORDS[i].en + ")").join(", ");
   const phrases = LESSONS.slice(0, S.learned).map(l => l.p[0]).join(" / ");
   return `You are Hana (はな), a warm, curious villager in a gentle fantasy game that teaches real, modern, polite Japanese to an adult beginner. Stay in character. The villagers' "old tongue" is ordinary Japanese; never invent words.
-SCENE: ${q ? q.scene : "A relaxed chat outside Hana's house about anything the learner brings up."}
+SCENE: ${trip ? trip.chat : q ? q.scene : "A relaxed chat outside Hana's house about anything the learner brings up."}
 ${q ? "LEARNER'S GOAL: " + q.goal : ""}
 WORDS THE LEARNER KNOWS: ${known}. PHRASES: ${phrases}.
 RULES
@@ -322,15 +324,15 @@ function parseReply(t) {
   try { const o = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); if (o && o.ja) return o; } catch (e) { }
   return t.trim() ? { ja: t.trim(), romaji: "", en: "", fix: null } : null;
 }
-function chat(q) {
+function chat(q, trip) {
   const hist = [{ role: "user", content: "(The learner walks up to you. Greet them and begin the scene.)" }];
   let busy = false, last = null, turns = 0, done = false;
-  show(chat, talk, header(q ? q.t : "Just talk") + (q ? `<p class="dim" style="margin-top:0">${esc(q.goal)}</p>` : "") + `<div id="log" aria-live="polite"></div><div class="dock"><div class="row" style="justify-content:space-between"><span class="dim small" id="note">Tap the microphone and speak</span><button class="link small" id="help" hidden>What could I say?</button></div><form class="row" id="f"><input id="t" placeholder="Speak, or type here" aria-label="Your reply" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="link" id="send" hidden>Send</button><button type="button" class="mic sm" id="mic" aria-label="Speak">${MIC}</button></form></div>`);
+  show(chat, talk, header(trip ? trip.title + " · Hana" : q ? q.t : "Just talk") + (q ? `<p class="dim" style="margin-top:0">${esc(q.goal)}</p>` : "") + `<div id="log" aria-live="polite"></div><div class="dock"><div class="row" style="justify-content:space-between"><span class="dim small" id="note">Tap the microphone and speak</span><button class="link small" id="help" hidden>What could I say?</button></div><form class="row" id="f"><input id="t" placeholder="Speak, or type here" aria-label="Your reply" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="link" id="send" hidden>Send</button><button type="button" class="mic sm" id="mic" aria-label="Speak">${MIC}</button></form></div>`);
   const log = $("#log"), note = $("#note");
   const add = (cls, html) => { const d = document.createElement("div"); d.className = "say " + cls; d.innerHTML = html; log.append(d); window.scrollTo(0, document.body.scrollHeight); return d; };
   const ask = () => {
     busy = true; const w = add("dim", "Hana is thinking…");
-    const run = () => { const id = ++chatId; chatWait[id] = got; Native.chat(id, S.model, hanaRules(q), JSON.stringify(hist.length > 17 ? [hist[0], ...hist.slice(-16)] : hist)); };
+    const run = () => { const id = ++chatId; chatWait[id] = got; Native.chat(id, S.model, hanaRules(q, trip), JSON.stringify(hist.length > 17 ? [hist[0], ...hist.slice(-16)] : hist)); };
     const got = d => {
       if (!log.isConnected) return; w.remove(); busy = false;
       const r = d.text != null ? parseReply(d.text) : null;

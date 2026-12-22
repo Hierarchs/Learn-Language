@@ -1,0 +1,30 @@
+.vista { width:100%; border-radius:12px; display:block; flex:none }
+.drift { animation:float 3s ease-in-out infinite }
+@keyframes float { 50% { transform:translateY(-6px) } }
+@media (prefers-reduced-motion:reduce) { .drift { animation:none } }
+.region { position:relative; overflow:hidden; border-radius:12px; text-align:left }
+.region[disabled] .vista { filter:saturate(.4) brightness(.65) }
+.region span { position:absolute; inset:0; padding:16px; display:flex; flex-direction:column;
+  justify-content:end; background:linear-gradient(transparent 24%,#091329ef); text-shadow:0 1px 4px #091329 }
+.region b { font-size:21px }
+.region small { font-size:15px; color:#fff1ca }
+.paths { display:grid; gap:16px; position:relative; margin:8px 0 }
+.paths::before { content:""; position:absolute; top:16%; bottom:16%; left:23%; right:23%;
+  border:2px dashed var(--dim); border-radius:24px; pointer-events:none }
+.fork { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.waypoint { position:relative; padding:11px 5px; background:var(--deep); border-radius:10px; border:1px solid #52678b }
+.paths > .waypoint { justify-self:center; width:72% }
+.waypoint small { display:block; font-size:14px }
+.waypoint:disabled { color:var(--dim) }
+.waypoint.cleared { color:var(--good); border-color:var(--good) }
+.waypoint:enabled { background:var(--fire); color:var(--ink); border-color:var(--fire) }
+.foe { margin:12px 0 6px }
+.challenge { padding:22px 0 16px }
+.challenge h2, .feedback h2 { margin:8px 0 }
+.feedback { margin:18px 0 }
+#strike { gap:6px }
+#strike .link { padding:0 3px }
+#strike + #note { margin:10px 0; overflow-wrap:anywhere }
+.aids { justify-content:space-between }
+.reward { color:var(--good); font-weight:bold }
+@media (max-width:355px) { .region span { padding:10px } .waypoint small { font-size:13px } }

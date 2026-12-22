@@ -6,14 +6,29 @@ An Android RPG that teaches real, everyday Japanese. You wake in a silent villag
 
 - **Elder's house:** 50 words in 10 lessons, each ending with a phrase to repeat aloud
 - **The Hush:** battles where you recall words by voice or typing, on a spaced-repetition schedule
+- **Adventures** — branch through three regions, fight by recalling Japanese, and rescue travellers in short conversations
 - **Glyph ruins:** hiragana, hall by hall
 - **Hana:** a villager you talk to by voice, powered by your own ChatGPT plan
 
-### Install
+### Play the adventure preview
 
-Download `Kotonoha.apk` on an Android 8+ phone, open it, and allow the install. To talk with Hana, open Settings in the game and tap Connect ChatGPT.
+The checked-in `Kotonoha.apk` is the earlier release. Build the adventure preview with `bash build-preview.sh` on Linux with a JDK, Android SDK Platform 34, Build Tools 34.0.0 and `ANDROID_HOME` set to your SDK directory. Install `out/Kotonoha-Trails.apk` on Android 8 or later. It uses a separate application ID and save. Keep the locally generated `trails-preview.keystore` private to update your test install.
 
-This is an early version. It has not been confirmed on a real phone yet.
+Finish **First Voices**, go back to the village, and choose **Adventures → Cedar Hollow → Moss gate**. A Japanese text-to-speech voice helps with listening. Type kana or romaji, or use the microphone. A missed speech match lets you edit the transcript for free.
+
+| Region | Opens after | Rescue |
+|---|---|---|
+| Cedar Hollow | Lesson 1 | Greet a courier and thank him |
+| Lantern Quay | Lesson 4 and the Cedar crest | Ask a price and order tea |
+| Snowbell Pass | Lesson 6 and the Lantern crest | Ask for directions, request a repeat and confirm the last turn |
+
+Clear either fork to reach the boss. The recall fight removes one point of boss HP. The listening fight gives a shield against one miss. Clear both to combine them. Defeat sends you back to camp with cleared paths intact. The game saves each resolved turn, awards XP once per encounter, and keeps village review dates intact.
+
+Bosses use scripted exchanges with accepted variants. They work without signing in. After a rescue, connect ChatGPT in Settings and use the trail map to practice the situation with Hana in open conversation.
+
+### Tests
+
+Run `python test/trails.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The test plays all routes with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 
@@ -21,7 +36,9 @@ This is an early version. It has not been confirmed on a real phone yet.
 |---|---|
 | `Kotonoha.apk` | The installable app |
 | `assets/data.js` | Words, lessons, glyph halls and quests |
-| `assets/game.js` | The game |
+| `assets/game.js` | Village, lessons, reviews and Hana |
+| `assets/trails.js` | Adventure maps, rescue dialogues and combat |
+| `assets/trail-art.js`, `assets/trails.css` | Region scenes, enemy sprites and layouts |
 | `assets/index.html` | The look |
 | `src/` | Microphone, voice and ChatGPT sign-in |
 | `test/` | Automated playthrough and sign-in test |
