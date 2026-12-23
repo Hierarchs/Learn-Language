@@ -2,13 +2,13 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.5)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.6)
 
-**[Kotonoha Trails 1.5 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.5)** · Android 8 or later
+**[Kotonoha Trails 1.6 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.6)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
 
-**New in 1.6** (the code is here, but the download above is still 1.5 until the new app is built):
+**New in 1.6:**
 
 - **Quiet mode** only takes away speaking. You type your answers and still hear the Japanese and the sound effects. For silence, turn your phone's media volume down.
 - **Scrolling text:** the opening story rolls up the screen, and stories, rescues and Hana's replies write themselves out. Tap to finish a line at once.
