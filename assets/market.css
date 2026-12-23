@@ -1,0 +1,115 @@
+/* Night market */
+.stallRow { display:flex; align-items:center; text-align:left; width:100%; min-height:72px; padding:7px 12px 7px 8px; border:1px solid #6d5f9a; border-radius:13px; background:linear-gradient(110deg,#3b2c5c,#1c2a4e 80%) }
+.stallRow:active { filter:brightness(1.2) }
+.stallRow svg { width:58px; height:54px; flex:none; margin-right:12px }
+.stallRow b { display:block; font-size:18px; color:#ffe3b0 }
+.stallRow small { font-size:14px; color:#d3d5ea }
+.stallRow em { font-style:normal; font-weight:700; font-size:13px; color:#2a1c37; background:#ffcb75; padding:3px 9px; border-radius:9px }
+.stallRow.shut { background:#1b2947; border-color:#435777 }
+.stallRow.shut svg { filter:saturate(.15) brightness(.6) }
+.stallRow.shut b { color:#c0cbe0 }
+.keeperEyes { transform-box:fill-box; transform-origin:center; animation:m-blink 5.2s infinite }
+.goods { width:46px; height:46px; flex:none; display:block }
+.wares { display:flex; align-items:center; gap:12px; margin:10px 2px 0 }
+.wares b { font-size:20px; line-height:1.2; display:block }
+.wares small { font-size:14px; color:var(--dim) }
+.wares em { font-style:normal; font-weight:700; font-size:20px; color:#ffcb75 }
+.youSay { margin:6px 2px 0; font-size:15px; color:#d9e2f1 }
+.youSay b { color:#ffe2a7; font-size:17px }
+.wares ~ .listening { margin:9px 0; padding:9px }
+.tray { display:flex; align-items:center; min-height:66px; padding:8px 12px; border-radius:13px; background:#0f1d38; border:2px solid #6f86ab; box-shadow:inset 0 3px 8px #070f22 }
+#tray { flex:1; display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-width:0 }
+#tray small { color:#a9b8d3; font-size:14px; line-height:1.35; padding-right:8px }
+#tray button { min-height:38px; padding:0 }
+#total { font-size:22px; color:#ffe39a; margin-left:10px; white-space:nowrap; font-variant-numeric:tabular-nums }
+#tray + #total { flex:none }
+.tray ~ #note { margin:7px 0; min-height:24px }
+.tray ~ #note b { color:#ffd9a0 }
+.wallet { display:flex; flex-wrap:wrap; justify-content:center; gap:8px }
+.wallet button { min-width:64px; min-height:58px; display:grid; place-items:center; border-radius:12px; background:#1a2d50; border:1px solid #4c6490; padding:4px 7px }
+.wallet button:active { transform:translateY(2px); background:#27406b }
+.wallet.many { flex-wrap:nowrap; gap:5px }
+.wallet.many button { flex:1 1 0; min-width:0; padding:4px 0 }
+.wallet.many .coin { width:40px; height:40px; font-size:14px }
+.wallet.many .note { width:50px; height:32px; font-size:13px }
+.wallet.many .n10000 { width:54px }
+.coin { display:grid; place-items:center; border-radius:50%; width:44px; height:44px; font-size:15px; color:#2b2430; box-shadow:inset 0 0 0 2px #ffffff66, inset 0 0 0 4px #0000001f, 0 2px 0 #0b1428 }
+.c10 { width:42px; height:42px; background:radial-gradient(circle at 35% 30%,#e8a86f,#b16a3a) }
+.c50 { width:40px; height:40px; background:radial-gradient(circle at 35% 30%,#f2f5f8,#a7b1bf) }
+.c100 { background:radial-gradient(circle at 35% 30%,#ffffff,#b9c2ce) }
+.c500 { width:48px; height:48px; background:radial-gradient(circle at 35% 30%,#ffeeb0,#d6a53c) }
+.note { display:grid; place-items:center; width:74px; height:40px; border-radius:5px; font-size:15px; color:#1c2338; box-shadow:inset 0 0 0 2px #ffffff80, inset 0 0 0 5px #0000000f, 0 2px 0 #0b1428 }
+.n1000 { background:linear-gradient(120deg,#cfe3f7,#8fb4dd) }
+.n5000 { background:linear-gradient(120deg,#ead9f5,#b795d6) }
+.n10000 { background:linear-gradient(120deg,#f3e3c4,#cfa66a) }
+#tray .coin { width:36px; height:36px; font-size:13px }
+#tray .note { width:58px; height:32px; font-size:13px }
+.payRow { margin-top:10px }
+.payRow #clear { flex:none; width:96px }
+.dropped { animation:drop .3s ease-out }
+@keyframes drop { from { opacity:0; transform:translateY(34px) scale(1.25) } 70% { transform:translateY(-3px) } }
+.shake { animation:nudge .3s ease-in-out 2 }
+.cheer { transform-box:fill-box; transform-origin:center bottom; animation:m-hop .55s ease-out 2 }
+.priceTag { align-self:center; margin:14px 0 16px; padding:12px 26px 12px 40px; font-size:34px; font-weight:700; color:#3a2030; background:#fff1d6; border-radius:8px 14px 14px 8px; position:relative; box-shadow:0 3px 0 #0d1930; transform:rotate(-2deg) }
+.priceTag:before { content:""; position:absolute; left:15px; top:50%; width:12px; height:12px; margin-top:-6px; border-radius:50%; background:#20375c }
+.receipt { margin-top:12px; padding:16px 14px }
+.receipt .goods { width:64px; height:64px; margin:0 auto 6px }
+.bought .goods { animation:handOver .5s ease-out }
+@keyframes handOver { from { opacity:0; transform:translateY(-54px) scale(.5) } 70% { transform:translateY(4px) scale(1.08) } }
+.receiptLine b { display:block; font-size:18px; margin-top:6px }
+.receiptLine small { color:#51607c; font-size:14px }
+.stepsLabel { text-align:center; margin:12px 0 6px; font-weight:700; color:#ffe2a7 }
+.priceSteps { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px }
+.priceSteps i { font-style:normal; color:var(--dim) }
+.priceSteps button,.numberCell { background:#142a4b; border:1px solid #53709a; border-radius:11px; padding:7px 10px; line-height:1.3 }
+.priceSteps b,.numberCell b { display:block; font-size:18px; color:#ffe39a }
+.priceSteps span,.numberCell span { display:block; font-size:16px }
+.priceSteps small,.numberCell small { display:block; font-size:13px; color:#c0cee4 }
+.priceSteps .odd,.numberCell.odd,.priceRow.odd { border-color:#ff9f5c; background:#45303f }
+.priceSteps .odd b,.numberCell.odd b,.priceRow.odd b { color:#ffb880 }
+.numberCell:active,.priceRow:active,.priceSteps button:active { filter:brightness(1.3) }
+.numberGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+.numberGrid.five { grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px }
+.numberCell { padding:8px 3px; min-width:0; overflow-wrap:anywhere }
+.numberCell span { font-size:15px }
+.figure { font-size:44px; font-weight:700; line-height:1.1; color:#c0573a }
+.ruleLine { margin:10px 0 16px; line-height:1.35 }
+.priceRow { display:flex; align-items:center; gap:14px; text-align:left; background:#142a4b; border:1px solid #53709a; border-radius:12px; padding:10px 14px }
+.priceRow b { font-size:21px; min-width:92px; color:#ffe39a }
+.priceRow small { display:block; font-size:14px; color:#c0cee4 }
+.lookup { margin:4px 0 12px; padding:16px }
+.lookup input { color:var(--thread); font-size:20px }
+.lookup .row { margin-top:8px }
+#lookupResult:not(:empty) { padding-top:10px }
+#lookupResult b { display:block; font-size:21px }
+#lookupResult small { display:block; font-size:15px; color:#51607c }
+#lookupResult .link { padding-left:0; min-height:40px }
+.haul { display:flex; justify-content:center; gap:10px; margin:12px 0 4px }
+.haul .goods { width:42px; height:42px; animation:rise .35s ease-out backwards }
+.haul .goods:nth-child(2) { animation-delay:.1s }
+.haul .goods:nth-child(3) { animation-delay:.2s }
+.haul .goods:nth-child(4) { animation-delay:.3s }
+.haul .goods:nth-child(5) { animation-delay:.4s }
+.marketEnd { margin-top:14px }
+.speechCard + .grow { min-height:12px }
+.shopScene { flex:none }
+.villageGrid .place.wide { grid-column:1/-1; background:linear-gradient(110deg,#46306a,#1b2b50 85%); border-color:#8d74c4 }
+@media(max-width:360px) {
+  .wares .goods { width:38px; height:38px }
+  .wallet button { min-width:58px; min-height:52px }
+  .numberCell span { font-size:14px }
+  .stallRow b { font-size:17px }
+}
+/* Keep the tray, the wallet and Pay on one screen. */
+@media(max-height:790px) { .shopScene .vista { height:118px } }
+@media(max-height:710px) {
+  .shopScene .vista { height:84px }
+  .wares ~ .listening { padding:5px; margin:6px 0 }
+  .wares ~ .listening .play { width:46px; height:46px }
+  .wares ~ .listening .written { margin-top:2px }
+  .wares ~ .listening .written strong { font-size:20px }
+  .tray { min-height:54px; padding:5px 10px }
+  .wallet button { min-height:50px }
+  .payRow .btn { padding:11px }
+}
+@media(max-height:480px) { .shopScene { display:none } }

@@ -1,9 +1,13 @@
 "use strict";
 const app = document.getElementById("app"), $ = s => app.querySelector(s);
 const WORDS = LESSONS.flatMap((l, n) => l.w.map(w => ({ ja: w[0], ro: w[1], en: w[2], alt: w[3], tip: w[4], lesson: n })));
+// See market-data.js for why these sit at negative positions.
+MARKET_WORDS.forEach((w, i) => WORDS[marketWord(i)] = { ja: w[0], ro: w[1], en: w[2], alt: w[3], tip: w[4], price: w[5], lesson: -1 });
 const HOUR = 36e5, STEPS = [0, 4 * HOUR, 24 * HOUR, 72 * HOUR, 168 * HOUR, 384 * HOUR, 840 * HOUR, 2160 * HOUR];
 const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// English text with Japanese inside it. Keep each Japanese word on one line.
+const mixed = s => esc(s).replace(/[ぁ-ヿ一-龯]+/g, m => `<span lang="ja" class="whole">${m}</span>`);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ---------- save ----------
@@ -160,6 +164,7 @@ function village() {
   ${dawnCard()}
   <button class="btn" id="cta">${esc(cta)}</button>
   <h2 class="villageLabel">Explore</h2><div class="villageGrid">
+  ${place("market", "市", "Night market", marketSummary(), n > 0 && (marketBook().trip || marketBook().last < railDay()), !n).replace('class="place', 'class="place wide')}
   ${place("adventure", "旅", "Adventures", trailSummary(), n > 0, !n)}
   ${place("express", "鉄", "Lantern Express", expressSummary(), n>0 && (railBook().trip || railBook().last<railDay()), !n)}
   ${place("equipment", "装", "Equipment", equipmentSummary(), !equippedItems(S.kit).length && (regionWin(0,0) || unlockedGear("charm",0)), !n)}
@@ -170,10 +175,11 @@ function village() {
   ${place("fight", "闇", "The Hush", d ? d + " fading now" : learned().length ? "All words are bright. Practice is open" : "Learn some words first", d, !learned().length)}
   ${place("ruins", "石", "Glyph ruins", Object.keys(S.halls).length + " of " + KANA_ROWS.length + " halls read")}
   ${place("hana", "花", "Hana", q ? "Quest: " + q.t : "Chat by voice or text", !!q)}
-  ${place("codex", "本", "Codex", learned().length + " of " + WORDS.length + " words found")}</div>`);
+  ${place("codex", "本", "Codex", learned().length + " of " + (WORDS.length + MARKET_WORDS.length) + " words found")}</div>`);
   $("#dawn").onclick = dawnMap;
   if ($("#timeOfDay")) $("#timeOfDay").onclick=dawnToggle;
   $("#adventure").onclick = expeditions;
+  $("#market").onclick = nightMarket;
   $("#express").onclick = express;
   $("#equipment").onclick = () => equipment();
   $("#friends").onclick = friends;
@@ -226,6 +232,22 @@ function micButton(btn, note, onHeard) {
   };
 }
 
+// One new word: see it, hear it, then say or type it. Lessons and market stalls share it.
+function wordCard(owner, up, title, badge, w, next, extra = "", praise = "She nods. She understood you.") {
+  show(owner, up, header(title, `<span class="dim">${badge}</span>`) + `<div class="cloth center">${extra}<div class="glyph" lang="ja">${ink(w.ja)}</div>${romaji(w.ja, w.ro)}<p style="font-size:21px"><b>${esc(w.en)}</b></p><button class="link" data-say="${w.ja}">Hear it</button><button class="link" data-say="${w.ja}" data-rate="0.5">Slowly</button></div>
+    <p>${mixed(w.tip)}</p><div class="grow"></div>
+    <div class="quietOnly"><p class="small dim">Practice typing the word, or continue.</p></div>${copyField()}<button class="mic" id="mic" aria-label="Say it aloud">${MIC}</button><p class="center dim voiceOnly" id="note" aria-live="polite">Say it aloud</p><button class="btn alt" id="n">Next word</button>`);
+  speak(w.ja);
+  $("#n").onclick = next;
+  typedPractice(w, () => { $("#n").className = "btn"; });
+  micButton($("#mic"), $("#note"), r => {
+    const ok = r.some(x => matches(x, w));
+    effects.play(ok ? "correct" : "retry");
+    if (ok) { $("#note").textContent = praise; $("#n").className = "btn"; }
+    else $("#note").textContent = `You said "${r[0]}". Listen again and retry, or move on.`;
+  });
+}
+
 function lesson(n) {
   const L = LESSONS[n]; let i = -1;
   const up = n < S.learned ? elder : village;
@@ -236,19 +258,7 @@ function lesson(n) {
   };
   const next = () => {
     if (++i >= 5) return quiz(shuffle([0, 1, 2, 3, 4]));
-    const w = WORDS[n * 5 + i];
-    show(lesson, up, header(L.t, `<span class="dim">${i + 1} of 5</span>`) + `<div class="cloth center"><div class="glyph" lang="ja">${ink(w.ja)}</div>${romaji(w.ja, w.ro)}<p style="font-size:21px"><b>${esc(w.en)}</b></p><button class="link" data-say="${w.ja}">Hear it</button><button class="link" data-say="${w.ja}" data-rate="0.5">Slowly</button></div>
-    <p>${esc(w.tip)}</p><div class="grow"></div>
-    <div class="quietOnly"><p class="small dim">Practice typing the word, or continue.</p></div>${copyField()}<button class="mic" id="mic" aria-label="Say it aloud">${MIC}</button><p class="center dim voiceOnly" id="note" aria-live="polite">Say it aloud</p><button class="btn alt" id="n">Next word</button>`);
-    speak(w.ja);
-    $("#n").onclick = next;
-    typedPractice(w, () => { $("#n").className = "btn"; });
-    micButton($("#mic"), $("#note"), r => {
-      const ok = r.some(x => matches(x, w));
-      effects.play(ok ? "correct" : "retry");
-      if (ok) { $("#note").textContent = "She nods. She understood you."; $("#n").className = "btn"; }
-      else $("#note").textContent = `She heard "${r[0]}". Listen again and retry, or move on.`;
-    });
+    wordCard(lesson, up, L.t, `${i + 1} of 5`, WORDS[n * 5 + i], next);
   };
   const quiz = q => {
     if (!q.length) return phrase();
@@ -424,7 +434,7 @@ function ruin(n) {
 
 // ---------- codex ----------
 function codex() {
-  const l = learned().sort((a, b) => a - b), now = Date.now();
+  const l = learned().sort((a, b) => (a < 0) - (b < 0) || Math.abs(a) - Math.abs(b)), now = Date.now();
   show(codex, village, header("Codex") + (l.length ? '<div class="dictionary"><p class="small dim">Tap a word to hear it and see a memory tip.</p>' + l.map(i => { const w = WORDS[i], r = S.words[i], p = Math.max(4, Math.min(100, r.st ? (r.due - now) / (r.interval || STEPS[r.st]) * 100 : 0));
     return `<button class="place" data-say="${w.ja}"><span class="grow"><b lang="ja" style="font-size:21px">${w.ja}</b><span class="dim small">${esc(w.ro)} · ${esc(w.en)}</span><span class="wordTip small">${esc(w.tip)}</span></span><span style="width:84px"><span class="dim small">${dueLabel(r)}</span><span class="bar" style="display:block"><i style="width:${p}%"></i></span></span></button>`; }).join("") + "</div>" : '<p class="dim">Empty for now. The Elder teaches the first words.</p>'));
 }

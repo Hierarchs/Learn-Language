@@ -66,6 +66,7 @@ function refreshStreak() {
   if (badge) badge.outerHTML = streakBadge();
   if (screen === practiceLog) practiceLog();
   if (screen === express && $("#railStart")) express();
+  if (screen === village && $("#market")) $("#market .small").textContent = marketSummary();
   if (screen === village && $("#express")) {
     $("#express .small").textContent=expressSummary();
     $("#express").classList.toggle("hot",!!S.learned && (!!railBook().trip || railBook().last<railDay()));
@@ -106,10 +107,11 @@ function toggleQuiet() {
 }
 // Listening comes first in both modes. The written line is one tap away, and it
 // shows by itself when the phone has no Japanese voice.
-function listenCard(ja, ro) {
+// "say" is what the voice reads when it differs from the written words.
+function listenCard(ja, ro, say = ja) {
   return `<div class="cloth center listening"><div class="row">
-    <button class="play" data-say="${esc(ja)}" aria-label="Hear it again"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path fill="currentColor" d="M3 9H7L12 5V19L7 15H3Z"/><path d="M16 8Q20 12 16 16M19 5Q25 12 19 19"/></svg></button>
-    <button class="link" data-say="${esc(ja)}" data-rate="0.55">Slowly</button><button class="link" data-written>Show words</button></div>
+    <button class="play" data-say="${esc(say)}" aria-label="Hear it again"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path fill="currentColor" d="M3 9H7L12 5V19L7 15H3Z"/><path d="M16 8Q20 12 16 16M19 5Q25 12 19 19"/></svg></button>
+    <button class="link" data-say="${esc(say)}" data-rate="0.55">Slowly</button><button class="link" data-written>Show words</button></div>
     <div class="written"><strong lang="ja">${esc(ja)}</strong>${romaji(ja, ro)}</div></div>`;
 }
 function typedPractice(answer, success) {

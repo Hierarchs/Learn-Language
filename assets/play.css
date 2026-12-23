@@ -57,6 +57,7 @@ button.prefLine + p + button.prefLine { border-top:1px dashed #51627f; margin-to
 #copy { margin:8px 0 }
 #copyResult { min-height:26px; padding-top:4px }
 .correct { color:var(--good) }
+.whole { white-space:nowrap }
 #built, #tiles { display:flex; flex-wrap:wrap; justify-content:center; gap:6px }
 #built { min-height:42px; align-items:center; border-bottom:1px dashed var(--dim); padding:6px 0 }
 #built span { color:#ffe39a; font-size:18px }

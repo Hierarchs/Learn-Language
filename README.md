@@ -2,11 +2,28 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.1)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.2)
 
-**[Kotonoha Trails 2.1 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.1)** · Android 8 or later
+**[Kotonoha Trails 2.2 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.2)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
+
+**New in 2.2 · The night market**
+
+After **First Voices**, open **Night market** in the village. The Hush has wiped every price tag, so you have to listen.
+
+1. **Learn a stall's words.** Four stalls teach 20 new words, from ろく (six) up to いちまん (10,000), plus words for the till such as おつり (change). They join your normal reviews, Hush battles and train fights.
+2. **Listen and pay.** The keeper says a price. Put the exact coins and notes on the tray. Tap **Slowly** or **Show words** if you need them. After two misses the words appear, and after three the game shows how the price is built. There is no timer and nothing to lose.
+3. **Mind the stall.** Once a visit, read a price tag and say it. Speech, kana, kanji, digits and romaji all count.
+
+| Stall | Prices | Listen for |
+| --- | --- | --- |
+| Sweets | 10 to 90 yen | 6 to 10 |
+| Food | 100 to 990 yen | さんびゃく, ろっぴゃく, はっぴゃく |
+| Crafts | 1,000 to 9,900 yen | さんぜん, はっせん |
+| Antiques | 10,000 yen and up | Counting in ten-thousands |
+
+A stall's first visit earns 40 XP and lights it up. Your first trip each local day earns 15 XP more. Numbers you miss come back in ten minutes. The **Price board** reads out any price up to 999,999 yen, so you can type one you see in a real shop.
 
 **New in 2.1**
 
@@ -98,6 +115,7 @@ In Everyday Japanese, an independent reply earns 15 XP when the situation is new
 
 An Android RPG that teaches real, everyday Japanese. You wake in a silent village whose people have lost their language, and bring it back one word at a time.
 
+- **Night market:** 20 number and money words, taught by paying real prices
 - **Elder's house:** 100 words in 20 lessons, each ending with a phrase to speak, type or assemble
 - **The Hush:** battles where you recall words by voice or typing, on a spaced-repetition schedule
 - **Adventures** — branch through three regions, fight by recalling Japanese, and rescue travellers in short conversations
@@ -130,7 +148,7 @@ Bosses use scripted exchanges with accepted variants. They work without signing 
 
 ### Tests
 
-Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py`, `python test/fixes.py` and `python test/motion.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/combat.js`, `test/friends.js`, `test/equipment.js` `test/express.js` and `test/dawn.js` on isolated saves. The Dawn Bell checks cover every guardian, all three endings, ally rescues, the 16 phrases, switching tactics, resuming mid-reply, backups and replay XP. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, quiet mode, scrolling text, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py`, `python test/fixes.py`, `python test/motion.py` and `python test/market.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/combat.js`, `test/friends.js`, `test/equipment.js` `test/express.js` and `test/dawn.js` on isolated saves. The Dawn Bell checks cover every guardian, all three endings, ally rescues, the 16 phrases, switching tactics, resuming mid-reply, backups and replay XP. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, quiet mode, scrolling text, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 
@@ -141,6 +159,8 @@ Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`,
 | `assets/game.js` | Village, lessons, reviews and Hana |
 | `assets/play.js`, `assets/play.css` | Quiet mode, daily streaks, village art and motion |
 | `assets/motion.js`, `assets/motion.css` | Scrolling text, screen changes, combat and reward animation |
+| `assets/market.js`, `assets/market.css` | Night market, shopping trips and the price board |
+| `assets/market-data.js`, `assets/market-art.js` | Number words, price readings, stalls, keepers and goods |
 | `assets/trails.js` | Adventure maps, rescue dialogues and older saved fights |
 | `assets/combat.js`, `assets/combat.css` | Enemy moves, skill challenges, combos and battle controls |
 | `assets/dawn.js`, `assets/dawn.css` | Chapter map, encounters, endings, village layout and phrasebook |

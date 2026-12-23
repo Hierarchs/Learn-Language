@@ -6,6 +6,12 @@
 const whole = (v, max) => Number.isInteger(v) && v >= 0 && v <= max ? v : 0;
 const isDay = v => typeof v === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(v);
 
+function cleanWord(from) {
+  const w = from || {}, word = { st: whole(w.st, STEPS.length - 1), due: Number.isFinite(w.due) ? w.due : 0 };
+  for (const key of ["restored", "needsRecall"]) if (typeof w[key] === "boolean") word[key] = w[key];
+  if (w.interval === SHORT_REVIEW || STEPS.includes(w.interval)) word.interval = w.interval;
+  return word;
+}
 function cleanSave(o) {
   if (!o || typeof o !== "object" || o.v !== 1 || typeof o.words !== "object" || !o.words) return null;
   const s = {
@@ -15,12 +21,7 @@ function cleanSave(o) {
     effects: o.effects !== false, quiet: o.quiet === true, still: o.still === true
   };
   for (let i = 0; i < s.learned * 5; i++) {
-    const w = o.words[i] || {};
-    s.words[i] = { st: whole(w.st, STEPS.length - 1), due: Number.isFinite(w.due) ? w.due : 0 };
-    for (const key of ["restored", "needsRecall"]) {
-      if (typeof w[key] === "boolean") s.words[i][key] = w[key];
-    }
-    if (w.interval === SHORT_REVIEW || STEPS.includes(w.interval)) s.words[i].interval = w.interval;
+    s.words[i] = cleanWord(o.words[i]);
   }
   for (let i = 0; i < s.learned; i++) {
     const r = o.scenes && o.scenes[i];
@@ -45,6 +46,7 @@ function cleanSave(o) {
   s.kit=validKit(o.kit,s);
   restoreExpress(s,o);
   restoreDawn(s,o);
+  restoreMarket(s,o);
   return s;
 }
 
@@ -65,7 +67,7 @@ function reviewBackup(text) {
   const crests = s => TRAILS.filter(t => ((s.trails || {})[t.id] || { won: [] }).won.includes(3)).length;
   const rows = [
     ["XP", s => s.xp], ["Lessons learned", s => s.learned], ["Glyph halls", s => Object.keys(s.halls).length],
-    ["Dawn notes", s=>dawnCount(s)], ["Station stamps", s=>stampsOwned(s)], ["Crests", crests], ["Night seals", s=>sealCount(s)], ["Friendship hearts", s => FRIENDS.reduce((sum,_,i)=>sum+friendRecord(i,s).done.length,0)], ["Last practiced", s => s.day || "Never"]
+    ["Dawn notes", s=>dawnCount(s)], ["Market stalls", s=>marketCleared(s)], ["Station stamps", s=>stampsOwned(s)], ["Crests", crests], ["Night seals", s=>sealCount(s)], ["Friendship hearts", s => FRIENDS.reduce((sum,_,i)=>sum+friendRecord(i,s).done.length,0)], ["Last practiced", s => s.day || "Never"]
   ];
   show(reviewBackup, settings0, header("Restore backup") + `<p>This replaces the progress on this phone. It can't be undone.</p>
     <table class="compare"><tr><th></th><th>This phone</th><th>Backup</th></tr>
