@@ -44,10 +44,6 @@ function dawnCard() {
     ${dawnBell(n)}<span class="grow"><b>The Dawn Bell</b><small>${dawnStatus()}</small></span>
     ${S.learned?'<span aria-hidden="true" class="gearGo">›</span>':""}</button>`;
 }
-function dawnToggle() {
-  S.dawn.sun=!S.dawn.sun;
-  persist(); effects.play("step"); village();
-}
 function dawnMap() {
   if (!S.learned) return village();
   const b=dawnBook(), n=b.chapters.length, a=b.active;
@@ -202,7 +198,7 @@ function dawnFinish(a,peace) {
   const xp=!old ? 50 : old.seen&bit ? 0 : 20;
   b.chapters[i]={road:a.road,peace,seen:(old?old.seen:0)|bit};
   b.active=null;
-  if (!old && i===3) b.sun=true;
+  if (!old && i===3) b.sun=true;   // versions before 2.3 read this
   if (xp) gain(xp,"chord");
   else {markPractice();persist();effects.play("chord");}
   const line=DAWN_LINES[f.guardian*2+1].reply;
@@ -231,12 +227,12 @@ function dawnEnding() {
       "みんなで鳴らしましょう！|Minna de narashimashou!|Let’s ring it together!"]
   ][path];
   const line=storyLine(ending[2]);
-  show(dawnEnding,dawnMap,header("The Dawn Bell")+villageScene(true)+
+  show(dawnEnding,dawnMap,header("The Dawn Bell")+villageScene(SKIES[0])+
     `<section class="gateStory"><small>Ending ${path+1} of 3 · ${trust}/4 allies</small>
     <h1>${ending[0]}</h1><p>${ending[1]}</p>
     ${companions.length?`<p class="small reward">At the bell · ${companions.join(" · ")}</p>`:""}</section>`+
     speechBubble(line)+
-    `<p class="railIntro">You can now switch between sunrise and night in the village. Revisit any chapter to change its outcome.</p>
+    `<p class="railIntro">The sun is back. The village now has real mornings, blue skies and sunsets, at the same time as you. Revisit any chapter to change its outcome.</p>
     <div class="stack"><button id="dawnHome" class="btn">Return to the village</button>
     <button class="link" data-back>Explore other paths</button></div>`);
   presentLine(line);

@@ -90,7 +90,7 @@ function friends() {
 function friendProfile(i, up=friends) {
   if (!friendOpen(i)) return up();
   const r=friendRecord(i), n=r.done.length, p=FRIENDS[i], stories=friendStories(i,r.done);
-  const revisit = () => friendProfile(i,up);
+  const revisit = () => friendProfile(i,up), arriving = screen===friends || screen===talk;
   const past=r.done.map((pair,j) => {
     const moment=rememberedScene(i,j,r.done);
     return `<details class="memory"><summary>${j+1} · ${esc(stories[j].title)}</summary>
@@ -106,6 +106,7 @@ function friendProfile(i, up=friends) {
     ${n===3 ? '<button id="charmRack" class="link">Manage keepsakes</button>' : ""}
     ${past ? `<h2 class="memoryTitle">Memories</h2>${past}` : ""}
     ${i===0 ? '<button id="toHana" class="link">Open Hana’s live chat</button>' : ""}`);
+  if (arriving) sayHello();
   if ($("#visit")) $("#visit").onclick = () => visitFriend(i,n,revisit,r.pending);
   if ($("#charmRack")) $("#charmRack").onclick=()=>equipment(revisit,"charm");
   if ($("#toHana")) $("#toHana").onclick = talk;
@@ -256,7 +257,7 @@ function festivalNight() {
     "はい、また明日！|Hai, mata ashita!|Yes, see you tomorrow!");
   const choices=[{reply:"thanks"},{reply:"tomorrow"}];
   show(festivalNight,friends,header("Lantern festival") +
-    `<div class="nightArt">${villageScene()}<div>${FRIENDS.map((_,i)=>personArt(i,"happy")).join("")}</div></div>
+    `<div class="nightArt">${villageScene(SKIES[3])}<div>${FRIENDS.map((_,i)=>personArt(i,"happy")).join("")}</div></div>
     <p class="stageText">${esc(details.join(" "))}</p>${speechBubble(line)}
     ${closing ? `<div class="storyEnd"><h2 class="result">Four lights in the dark</h2>
       <p>${closing==="thanks" ? "The last lantern carries your thanks across the river." : "You all make plans for breakfast. Mochi gets his own chair."}</p></div>

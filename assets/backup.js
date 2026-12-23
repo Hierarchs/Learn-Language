@@ -47,6 +47,7 @@ function cleanSave(o) {
   restoreExpress(s,o);
   restoreDawn(s,o);
   restoreMarket(s,o);
+  if (dawnCount(s) === 4 && SKIES.some(k => k.id === o.sky)) s.sky = o.sky;
   return s;
 }
 

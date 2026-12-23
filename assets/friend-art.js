@@ -60,7 +60,7 @@ function friendStage(i,mood,tag) {
   const p=FRIENDS[i];
   return `<div class="friendStage" style="--tint:${p.hue}">${i ? trailScene(i-1) : villageScene()}
     <span class="sceneBadge">${tag || p.home}</span>
-    <div class="actor ${mood}">${personArt(i,mood)}</div>
+    <button class="actor ${mood}" data-poke="f${i}" data-mood="${mood}" aria-label="Say hi to ${p.name}">${personArt(i,mood)}</button>
     <span class="speaker">${p.role}</span></div>`;
 }
 function lantern(i,lit) {
@@ -85,7 +85,7 @@ function villageLanterns() {
       if (friendRecord(i).done.length!==3) return "";
       const x=53+74*i, y=i===0||i===3?75:86;
       return `<g transform="translate(${x} ${y})">
-        <circle class="glow" fill="${p.hue}" r="18" opacity=".3"/>
+        <circle class="glow" fill="${p.hue}" r="18" fill-opacity=".3"/>
         <path fill="${p.hue}" d="M-6 0h12v3h2v11H6v3H-6v-3h-2V3h2Z"/>
         <path fill="#122140" d="M-5 -1h10v3H-5ZM-5 16h10v2H-5Z"/>
         <path stroke="#f78a68" stroke-width="2" d="M0 18v6"/></g>`;

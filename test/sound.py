@@ -92,17 +92,17 @@ def test_game(page):
     }""")
     stats = js("""() => {
       clips.length = 0;
-      for (const name of ["step","correct","retry","hit","block","hurt","retreat","bond","equip","depart","chord","magic","ultimate","coin","till","win"])
+      for (const name of ["step","correct","retry","hit","block","hurt","retreat","bond","equip","depart","chord","magic","ultimate","coin","till","stamp","win"])
         effects.play(name);
       gain(15, "win");
       return clips;
     }""")
-    assert len(stats) == 17 and len({c["energy"] for c in stats}) == 17
+    assert len(stats) == 18 and len({c["energy"] for c in stats}) == 18
     assert all(.04 < c["peak"] < .5 and c["energy"] > 1 for c in stats), stats
     assert stats[-1]["length"] > stats[-2]["length"]
     assert js("S.xp === 60")
     assert not errors, errors
-    print("PASS: 17 distinct audio cues, quiet mode, speech, pause, old saves and GitHub links")
+    print("PASS: 18 distinct audio cues, quiet mode, speech, pause, old saves and GitHub links")
 
 
 with sync_playwright() as p:

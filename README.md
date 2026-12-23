@@ -2,13 +2,21 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.2)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.3)
 
-**[Kotonoha Trails 2.2 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.2)** · Android 8 or later
+**[Kotonoha Trails 2.3 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.3)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
 
-**New in 2.2 · The night market**
+**New in 2.3 · A livelier village**
+
+- **Time of day.** The village keeps the same time as your phone, with lanterns after dark. A friend looks in to say おはよう, こんにちは or こんばんは. Until the Dawn Bell rings, the daytime sky is only mist. Finish that story and the sun comes back: sunrises, blue skies and sunsets.
+- **Tap reactions.** Tap a friend or a stall keeper. The cat says にゃー, the frog says ケロケロ, and everyone has a second reaction.
+- **A stamp for finished work.** Lessons and stalls end with the red cherry blossom stamp Japanese teachers use. がんばりました means you worked hard, よくできました means well done, and たいへん よくできました is the top mark. In a lesson, answer the quiz without a miss and earn the phrase bonus to get it.
+
+Reduce motion in Settings turns the movement off. The greetings, reactions and stamps still show.
+
+**Added in 2.2 · The night market**
 
 After **First Voices**, open **Night market** in the village. The Hush has wiped every price tag, so you have to listen.
 
@@ -40,7 +48,7 @@ The bell has gone silent. After **First Voices**, tap **The Dawn Bell** in the v
 
 1. **Choose your route in Japanese.** Answer Hana at each fork. At Reed Crossing, take the bridge to meet an otter carrying a stack of parcels. You start with a shield. Head into the forest to meet a lost tanuki and start with extra combo instead.
 2. **Fight or make a friend.** Use **Talk** and give two fitting replies to recruit the guardian. An unsuitable choice costs one heart before protection. You can switch between conversation and combat. An ally can save your last heart once in the following chapter. For an Ultimate, recall both replies from memory.
-3. **Collect the four notes.** Each chapter earns 50 XP the first time. Complete its second route for 20 more. The latest outcome at each location shapes one of three endings. Once you ring the bell, switch between sunrise and night in the village.
+3. **Collect the four notes.** Each chapter earns 50 XP the first time. Complete its second route for 20 more. The latest outcome at each location shapes one of three endings. Once you ring the bell, the sun comes back to the village, and a button lets you see any time of day.
 4. **Practice with the phrasebook.** Each of the eight guardians adds two phrases, whichever way you win. Open the phrasebook from the map, try a line in Japanese, then reveal the answer, reading and usage tip. Hear the line at normal or slow speed.
 
 Leaving a chapter saves your current move or conversation. An imported backup keeps completed chapters, allies, phrases and your chosen route, and restarts an unfinished encounter at the guardian. To change routes mid-chapter, use **Return to the fork** on the map.
@@ -148,7 +156,7 @@ Bosses use scripted exchanges with accepted variants. They work without signing 
 
 ### Tests
 
-Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py`, `python test/fixes.py`, `python test/motion.py` and `python test/market.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/combat.js`, `test/friends.js`, `test/equipment.js` `test/express.js` and `test/dawn.js` on isolated saves. The Dawn Bell checks cover every guardian, all three endings, ally rescues, the 16 phrases, switching tactics, resuming mid-reply, backups and replay XP. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, quiet mode, scrolling text, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py`, `python test/fixes.py`, `python test/motion.py`, `python test/market.py` and `python test/life.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/combat.js`, `test/friends.js`, `test/equipment.js` `test/express.js` and `test/dawn.js` on isolated saves. The Dawn Bell checks cover every guardian, all three endings, ally rescues, the 16 phrases, switching tactics, resuming mid-reply, backups and replay XP. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, quiet mode, scrolling text, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 

@@ -60,7 +60,7 @@ const GOODS = {
 };
 const goodsArt = icon => `<svg class="goods" viewBox="0 0 32 32" aria-hidden="true"><g stroke="${MARKET_INK}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${GOODS[icon]}</g></svg>`;
 
-const paperLamp = (x, y, r, color, i = 0) => `<g transform="translate(${x} ${y})"><circle class="glow" style="animation-delay:-${i * .6}s" r="${r * 2.1}" fill="${color}" opacity=".25"/>
+const paperLamp = (x, y, r, color, i = 0) => `<g transform="translate(${x} ${y})"><circle class="glow" style="animation-delay:-${i * .6}s" r="${r * 2.1}" fill="${color}" fill-opacity=".25"/>
   <ellipse rx="${r}" ry="${r * 1.08}" fill="${color}"/><path stroke="#17223a" stroke-width="${r * .34}" d="M${-r * .5} ${-r}H${r * .5}M${-r * .5} ${r}H${r * .5}"/><path fill="none" stroke="#b3512f" stroke-opacity=".55" d="M${-r * .9} ${-r * .35}H${r * .9}M${-r * .9} ${r * .35}H${r * .9}"/></g>`;
 const marketSky = id => `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="#141a45"/><stop offset=".6" stop-color="#51376f"/><stop offset="1" stop-color="#b4606a"/></linearGradient></defs>
   <path fill="url(#${id})" d="M0 0H340V156H0Z"/><g fill="#ffeec2">${Array.from({ length: 26 }, (_, i) => `<circle class="star" style="animation-delay:-${i * .4}s" cx="${(i * 67 + 11) % 338}" cy="${(i * 29 + 5) % 52}" r="${i % 4 ? .8 : 1.4}"/>`).join("")}</g>`;
@@ -74,7 +74,7 @@ function stallScene(k, mood = "drift") {
     <path fill="#241b45" d="M0 96L24 78 58 92 92 74 340 84V156H0Z"/><path fill="#33254f" d="M-6 88H40V156H-6ZM300 84H346V156H300Z"/><path fill="#ffb86b" opacity=".75" d="M4 100H30V126H4ZM310 98H336V124H310Z"/><path stroke="#33254f" stroke-width="2.5" d="M17 98V128M323 96V126M2 113H32M308 111H338"/>
     <path fill="#2b1f3f" d="M58 24H282V120H58Z"/><path fill="#ffb56a" opacity=".22" d="M58 44H282V120H58Z"/>
     <path fill="none" stroke="#171c35" stroke-width="1.6" d="M0 14Q170 34 340 12"/>
-    <g transform="translate(170 84)"><g class="${mood}">${keeperArt(k)}</g></g>
+    <g transform="translate(170 84)"><g class="keeper ${mood}">${keeperArt(k)}</g></g>
     <path fill="#6d3f36" stroke="${MARKET_INK}" stroke-width="2.5" d="M44 117H296V127H44Z"/><path fill="#54302f" d="M50 128H290V156H50Z"/>
     ${shelf}
     <path fill="${dark}" d="M132 129H208V156H132Z"/><text x="170" y="150" text-anchor="middle" lang="ja" font-size="20" font-weight="700" fill="#fff1d8" font-family="'Noto Serif CJK JP','Noto Serif JP',serif">${s.sign}</text>
@@ -91,7 +91,7 @@ function marketScene(cleared, fresh = -1) {
       <g transform="translate(34 32) scale(.5)" opacity="${on ? 1 : .35}">${keeperArt(k)}</g>
       <path fill="#54302f" stroke="${MARKET_INK}" stroke-width="1.6" d="M1 43H67V50H1Z"/>
       ${Array.from({ length: 6 }, (_, i) => `<path fill="${i % 2 ? (on ? "#fff1d8" : "#7f7a95") : on ? color : "#4a4468"}" stroke="${MARKET_INK}" d="M${1 + i * 11} 2h11v11q0 4-5.500 4t-5.500-4Z"/>`).join("")}
-      ${on ? `<circle class="glow" cx="34" cy="30" r="40" fill="#ffb35c" opacity=".16"/>` : ""}${k === fresh ? '<circle class="bloom" cx="34" cy="30" r="34" fill="#ffc46b"/>' : ""}</g>`;
+      ${on ? `<circle class="glow" cx="34" cy="30" r="40" fill="#ffb35c" fill-opacity=".16"/>` : ""}${k === fresh ? '<circle class="bloom" cx="34" cy="30" r="34" fill="#ffc46b"/>' : ""}</g>`;
   };
   return `<svg class="vista" viewBox="0 0 340 156" role="img" aria-label="The night market by the river. ${cleared} of 4 stalls are lit.">${marketSky("marketSky")}
     <circle cx="282" cy="32" r="17" fill="#fff0cc"/><circle cx="282" cy="32" r="28" fill="#fff0cc" opacity=".14"/>

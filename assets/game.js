@@ -159,8 +159,7 @@ function village() {
     <div class="small dim">Level ${level()} · ${S.xp} XP</div>
     <div class="bar"><i style="width:${levelPct()}%"></i></div></div>
     ${quietButton()}<button class="gear" id="set" aria-label="Settings"><svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M10 2h4l.7 2.5 2.4 1.4 2.6-.6 2 3.5-1.8 2v2.5l1.8 2-2 3.5-2.6-.6-2.4 1.4L14 22h-4l-.7-2.4-2.4-1.4-2.6.6-2-3.5 1.8-2v-2.5l-1.8-2 2-3.5 2.6.6 2.4-1.4Z"/><circle cx="12" cy="12" r="3.5"/></svg></button></div>
-  <div class="homeSky">${villageScene(dawnBook().sun)}${streakBadge()}
-    ${dawnCount()===4 ? `<button id="timeOfDay">${S.dawn.sun?"See night":"See sunrise"}</button>` : ""}</div>
+  <div class="homeSky">${villageScene()}${streakBadge()}${sunIsBack() ? skyButton() : ""}</div>
   ${dawnCard()}
   <button class="btn" id="cta">${esc(cta)}</button>
   <h2 class="villageLabel">Explore</h2><div class="villageGrid">
@@ -177,7 +176,8 @@ function village() {
   ${place("hana", "花", "Hana", q ? "Quest: " + q.t : "Chat by voice or text", !!q)}
   ${place("codex", "本", "Codex", learned().length + " of " + (WORDS.length + MARKET_WORDS.length) + " words found")}</div>`);
   $("#dawn").onclick = dawnMap;
-  if ($("#timeOfDay")) $("#timeOfDay").onclick=dawnToggle;
+  if ($("#timeOfDay")) $("#timeOfDay").onclick = changeSky;
+  greetHome();
   $("#adventure").onclick = expeditions;
   $("#market").onclick = nightMarket;
   $("#express").onclick = express;
@@ -249,10 +249,10 @@ function wordCard(owner, up, title, badge, w, next, extra = "", praise = "She no
 }
 
 function lesson(n) {
-  const L = LESSONS[n]; let i = -1;
+  const L = LESSONS[n]; let i = -1, slips = 0;
   const up = n < S.learned ? elder : village;
   const story = () => {
-    show(lesson, up, header(L.t) + `${villageScene(dawnBook().sun)}${tale(L.story, true)}<div class="grow"></div><button class="btn" id="n">Listen to her</button>`);
+    show(lesson, up, header(L.t) + `${villageScene()}${tale(L.story, true)}<div class="grow"></div><button class="btn" id="n">Listen to her</button>`);
     $("#n").onclick = next;
     tellTale(next);
   };
@@ -270,7 +270,7 @@ function lesson(n) {
       app.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (+x.dataset.k === q[0]) x.classList.add("ok"); });
       effects.play(ok ? "correct" : "retry");
       if (!ok) b.classList.add("no");
-      const rest = q.slice(1); if (!ok) rest.push(q[0]);
+      const rest = q.slice(1); if (!ok) { rest.push(q[0]); slips++; }
       setTimeout(() => { if (screen === lesson && b.isConnected) quiz(rest); }, ok ? 700 : 1700);
     });
   };
@@ -286,8 +286,9 @@ function lesson(n) {
       const first = n >= S.learned;
       if (first) { const t = new Date().toDateString(); S.pace = [t, (S.pace && S.pace[0] === t ? S.pace[1] : 0) + 1]; S.learned = n + 1; for (let k = 0; k < 5; k++) S.words[n * 5 + k] = { st: 0, due: Date.now() }; }
       gain((first ? 25 : 5) + xp, "win");
-      show(lesson, village, `<div class="grow"></div><div class="center"><div class="glyph" lang="ja" style="font-size:32px">${ja}</div><h1 class="result" style="margin:16px 0">${first ? "Five words returned" : "Lesson repeated"}</h1><p class="reward">+${rollUp((first ? 25 : 5) + xp)} XP</p><p id="tale">${first ? "They are faint, and the Hush has noticed. Pull them from memory now, while it's hard. That is what makes them stay." : "Your words are a little steadier."}</p></div><div class="grow"></div><div class="stack">${first ? '<button class="btn" id="f">Defend them</button>' : ""}<button class="btn alt" id="useIt">Use it in conversation</button><button class="btn alt" id="v">Back to the village</button></div>`);
+      show(lesson, village, `<div class="grow"></div><div class="cloth center stamped lessonPage"><div class="glyph" lang="ja">${ja}</div>${hanko(xp && !slips ? 3 : 2)}</div><div class="center"><h1 class="result" style="margin:16px 0 8px">${first ? "Five words returned" : "Lesson repeated"}</h1><p class="reward">+${rollUp((first ? 25 : 5) + xp)} XP</p><p id="tale">${first ? "They are faint, and the Hush has noticed. Pull them from memory now, while it's hard. That is what makes them stay." : "Your words are a little steadier."}</p></div><div class="grow"></div><div class="stack">${first ? '<button class="btn" id="f">Defend them</button>' : ""}<button class="btn alt" id="useIt">Use it in conversation</button><button class="btn alt" id="v">Back to the village</button></div>`);
       if (first) { leaves(L.w.map(w => w[0]).join("")); typeOut($("#tale")); }
+      landStamp(true);
       $("#useIt").onclick = () => scene(n);
       if (first) $("#f").onclick = battle; $("#v").onclick = village;
     };
@@ -380,7 +381,7 @@ function battle() {
     const won = hearts > 0, houses = LESSONS.filter((_, i) => lit(i)).length;
     const fresh = won ? dark.filter(lit) : [], total = xp + (won && real ? 20 : 0);
     gain(total, won ? "win" : "retreat");
-    show(battle, village, `<div class="grow"></div>${won ? villageScene(dawnBook().sun, fresh) : hushArt(1, 1)}<h1 class="center result" style="margin:18px 0 8px">${won ? (real ? "The Hush retreats" : "Good practice") : "You are driven back"}</h1><p class="center">${won ? `<span class="reward">+${rollUp(total)} XP</span><br>${houses} of ${LESSONS.length} houses lit.` : `${total ? "+" + total + " XP. " : ""}The words you restored stay restored. Catch your breath and go again.`}</p>${missed.size ? `<p class="center dim">Still slippery: ${[...missed].map(i => `<span lang="ja">${WORDS[i].ja}</span> (${esc(WORDS[i].en)})`).join(", ")}</p>` : ""}<div class="grow"></div><div class="stack">${due().length ? '<button class="btn" id="a">Fight on</button>' : ""}<button class="btn ${due().length ? "alt" : ""}" id="v">Back to the village</button></div>`);
+    show(battle, village, `<div class="grow"></div>${won ? villageScene(skyNow(), fresh) : hushArt(1, 1)}<h1 class="center result" style="margin:18px 0 8px">${won ? (real ? "The Hush retreats" : "Good practice") : "You are driven back"}</h1><p class="center">${won ? `<span class="reward">+${rollUp(total)} XP</span><br>${houses} of ${LESSONS.length} houses lit.` : `${total ? "+" + total + " XP. " : ""}The words you restored stay restored. Catch your breath and go again.`}</p>${missed.size ? `<p class="center dim">Still slippery: ${[...missed].map(i => `<span lang="ja">${WORDS[i].ja}</span> (${esc(WORDS[i].en)})`).join(", ")}</p>` : ""}<div class="grow"></div><div class="stack">${due().length ? '<button class="btn" id="a">Fight on</button>' : ""}<button class="btn ${due().length ? "alt" : ""}" id="v">Back to the village</button></div>`);
     if (won && real) leaves(names);
     if ($("#a")) $("#a").onclick = battle; $("#v").onclick = village;
   };
@@ -457,6 +458,7 @@ function hanaRules(q, trip) {
 SCENE: ${trip ? trip.chat : q ? q.scene : "A relaxed chat outside Hana's house about anything the learner brings up."}
 ${q ? "LEARNER'S GOAL: " + q.goal : ""}
 ${!q ? friendContext() : ""}
+${!q && !trip ? `TIME: It is ${clockSky().id} for the learner. Open with the greeting that fits it.` : ""}
 WORDS THE LEARNER HAS SEEN: ${known}. PHRASES: ${phrases}.
 REVIEW WORDS: ${learned().filter(i => S.words[i].needsRecall || S.words[i].due <= Date.now()).slice(0,5).map(i => WORDS[i].ja).join(", ")}.
 RULES
@@ -585,3 +587,4 @@ function settings(msg) {
 
 S.intro ? village() : intro();
 watchCalendar();
+watchSky();

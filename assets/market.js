@@ -88,7 +88,7 @@ function stallStory(k) {
       enterStall(k);
     };
   }
-  show(stallStory, up, header(s.t) + stallScene(k, "appear") + tale(s.story, true) + `<div class="grow"></div><button class="btn" id="n">Meet ${s.keeper}</button>`);
+  show(stallStory, up, header(s.t) + keeperStage(k, "appear") + tale(s.story, true) + `<div class="grow"></div><button class="btn" id="n">Meet ${s.keeper}</button>`);
   $("#n").onclick = next;
   tellTale(next);
 }
@@ -125,7 +125,7 @@ function priceLine(t, r) {
   if (style === 0 && t.at) return { ja: "ぜんぶで " + a.ja + "です。", ro: "Zenbu de " + a.ro + " desu.", say: "全部で、" + r.price + "円です。" };
   return { ja: a.ja + "です。", ro: cap(a.ro) + " desu.", say: r.price + "円です。" };
 }
-const shopScene = (k, mood) => `<div class="shopScene">${stallScene(k, mood)}</div>`;
+const shopScene = (k, mood) => `<div class="shopScene">${keeperStage(k, mood)}</div>`;
 function shop() {
   const t = marketBook().trip;
   if (!t) return nightMarket();
@@ -253,14 +253,15 @@ function closeStall(t) {
   const spent = t.rounds.filter(r => !r.lost && !r.say).reduce((sum, r) => sum + r.price, 0), more = !old && k < 3;
   show(closeStall, nightMarket, header(s.t) + marketScene(marketCleared(), old ? -1 : k) +
     `<div class="center"><h2 class="result marketEnd">${old ? "Good shopping" : k === 3 ? "The whole lane is lit" : "The stall lights up"}</h2>${railStars(stars)}
-      <div class="haul">${t.rounds.filter(r => !r.lost).map(r => goodsArt(s.items[r.item][3])).join("")}</div>
       ${xp ? `<p class="reward">+${rollUp(xp)} XP${daily ? " · Daily bonus included" : ""}</p>` : ""}
-      ${spent ? `<p>You spent <b>${yen(spent)}</b><br><span lang="ja">${yenReading(spent).ja}</span></p>` : ""}
+      <div class="cloth stamped shoppingPage"><div class="grow"><div class="haul">${t.rounds.filter(r => !r.lost).map(r => goodsArt(s.items[r.item][3])).join("")}</div>
+        ${spent ? `<p>You spent <b>${yen(spent)}</b><br><span lang="ja">${yenReading(spent).ja}</span></p>` : ""}</div>${hanko(stars)}</div>
       ${missed.length ? `<p class="small dim">These numbers will come back soon in Hush battles · ${missed.map(r => yen(r.price)).join(", ")}</p>` : ""}</div>
     ${speechBubble({ ja: "また きてくださいね。", ro: "Mata kite kudasai ne.", en: "Come again!" })}
     <div class="grow"></div><div class="stack">${more ? `<button class="btn" id="nextStall">Next · ${STALLS[k + 1].t}</button>` : ""}
       <button class="btn ${more ? "alt" : ""}" id="again">Shop here again</button><button class="link" id="lane">Back to the market</button></div>`);
   if (!old) leaves(MARKET_WORDS.slice(k * 5, k * 5 + 5).map(w => w[0]).join(""));
+  landStamp();
   presentLine({ ja: "また来てくださいね。" });
   if (more) $("#nextStall").onclick = () => enterStall(k + 1);
   $("#again").onclick = () => enterStall(k);

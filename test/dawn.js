@@ -106,8 +106,11 @@
     start(i,0); befriend(); tap("#dawnNext");
   }
   check(S.xp===200 && dawnTrust()===4 && app.innerText.includes("The morning chorus"),"All allies");
-  tap("#dawnHome"); tap("#timeOfDay"); check(!S.dawn.sun,"Night");
-  tap("#timeOfDay"); check(S.dawn.sun && $(".villageScene").getAttribute("aria-label").includes("sunrise"),"Dawn");
+  tap("#dawnHome");
+  const looks=new Set([$(".villageScene").getAttribute("aria-label")]);
+  for(let i=0;i<3;i++) { tap("#timeOfDay"); looks.add($(".villageScene").getAttribute("aria-label")); }
+  check(looks.size===4 && [...looks].some(t=>t.includes("sunrise")),"Every sky");
+  tap("#timeOfDay"); check(S.sky==="","Back to the clock");
   tap("#dawn");
   for(let i=0;i<4;i++) {
     start(i,1); battleToEnd(); tap("#dawnNext");
