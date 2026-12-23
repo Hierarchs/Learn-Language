@@ -80,31 +80,32 @@ function watchCalendar() {
   sync();
 }
 
-// Both modes use the same progress and event handlers. A mode switch only
-// changes the presentation so a current question, answer or chat is retained.
+// Quiet mode swaps speaking for typing. Listening stays the same in both modes.
+// A mode switch only changes the presentation, so a current question, answer or
+// chat is retained.
 const modeCopy = (voice, quiet) => `<span class="voiceOnly">${voice}</span><span class="quietOnly">${quiet}</span>`;
 function quietButton(compact = false) {
   return `<button type="button" class="quietSwitch${compact ? " compact" : ""}" data-quiet aria-label="Quiet mode" aria-pressed="${!!S.quiet}">
     <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-      <path d="M3 9H7L12 5V19L7 15H3Z"/><path class="voiceOnly" d="M16 8Q20 12 16 16M19 5Q25 12 19 19"/>
-      <path class="quietOnly" d="M16 9L22 15M22 9L16 15"/></svg>
+      <path d="M4 4H20V16H12L7 20.5V16H4Z"/><path class="voiceOnly" d="M8 8.4H16M8 11.8H13"/>
+      <path class="quietOnly" d="M3 2L21 22"/></svg>
     ${compact ? "" : '<span>Quiet mode</span><i aria-hidden="true"></i>'}</button>`;
 }
 function toggleQuiet() {
   S.quiet = !S.quiet;
-  if (S.quiet) {
-    effects.stop();
-    stopEar();
-    if (Native.stopSpeaking) Native.stopSpeaking();
-    if (document.querySelector("#toast button")) document.getElementById("toast").style.display = "none";
-  }
+  if (S.quiet) stopEar();
   persist();
   document.documentElement.classList.toggle("quiet", S.quiet);
   app.querySelectorAll("[data-quiet]").forEach(b => b.setAttribute("aria-pressed", String(S.quiet)));
   if (app.onmodechange) app.onmodechange();
 }
-function readingCard(ja, ro) {
-  return `<div class="quietOnly cloth center reading"><strong lang="ja">${esc(ja)}</strong>${romaji(ja, ro)}</div>`;
+// Listening comes first in both modes. The written line is one tap away, and it
+// shows by itself when the phone has no Japanese voice.
+function listenCard(ja, ro) {
+  return `<div class="cloth center listening"><div class="row">
+    <button class="play" data-say="${esc(ja)}" aria-label="Hear it again"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path fill="currentColor" d="M3 9H7L12 5V19L7 15H3Z"/><path d="M16 8Q20 12 16 16M19 5Q25 12 19 19"/></svg></button>
+    <button class="link" data-say="${esc(ja)}" data-rate="0.55">Slowly</button><button class="link" data-written>Show words</button></div>
+    <div class="written"><strong lang="ja">${esc(ja)}</strong>${romaji(ja, ro)}</div></div>`;
 }
 function typedPractice(answer, success) {
   const form = $("#copy"), field = $("#copyText"), result = $("#copyResult");
@@ -120,7 +121,7 @@ function typedPractice(answer, success) {
   };
 }
 function copyField() {
-  return `<form id="copy" class="quietOnly"><div class="row">
+  return `<form id="copy" class="quietOnly typed"><div class="row">
     <input id="copyText" aria-label="Practice in Japanese" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Kana or romaji">
     <button class="link">Check</button></div><div id="copyResult" role="status" class="small dim"></div></form>`;
 }
@@ -157,37 +158,21 @@ function phraseTiles(ja, success) {
   });
 }
 
-// Sound and animation are independent of the combat result.
-function combatEffect(kind) {
-  effects.play(kind);
-  const art = $(".vista, .hush");
-  if (!art) return;
-  const x = art.classList.contains("vista") ? 170 : 100;
-  const slash = '<path class="slash" d="M-68 39Q-8-8 70-38Q-28 14-68 39" fill="#fffcdf" stroke="#ffdf97" stroke-width="2"/>';
-  const guard = '<path class="ward" d="M0-42L36-28Q40 20 0 45Q-40 20-36-28Z" fill="#50afc6" fill-opacity=".38" stroke="#b4ffff" stroke-width="4"/>';
-  const bits = Array.from({length: 9}, (_, i) => `<g transform="rotate(${40*i})"><path class="spark" d="M-2-2L0-10 2-2 0 3Z"/></g>`).join("");
-  art.insertAdjacentHTML("beforeend", `<g transform="translate(${x} 76)" class="impact" fill="${kind === "block" ? "#aafaff" : "#ffe085"}">
-    ${kind === "hurt" ? "" : (kind === "hit" ? slash : guard) + bits}</g>`);
-  if (kind === "hurt") {
-    const hearts = $(".hearts");
-    if (hearts) hearts.classList.add("lost");
-    art.classList.add("lunge");
-  }
-}
-
-function villageScene() {
+// Houses in "fresh" light up as you watch.
+function villageScene(fresh = []) {
   const houses = villageLots;
   const count = houses.filter((_,i) => lit(i)).length;
   const homes = houses.map(([x,y],i) => {
     const on = lit(i);
-    return `<g transform="translate(${x} ${y})">
+    const order = fresh.indexOf(i);
+    return `<g transform="translate(${x} ${y})" ${order < 0 ? "" : `class="ignite" style="--i:${order}"`}>
       <path fill="#101c36" d="M-3 0H35V22H-3Z"/>
       <path fill="#243753" d="M-1 1H33V18H-1Z"/>
       <path fill="#0e1a31" d="M-10 2Q1 0 16-15Q31 0 42 2L39 5H-7Z"/>
       <path fill="none" stroke="#465575" stroke-width="1.6" d="M-8 2Q2 0 16-14Q30 0 40 2"/>
-      <path fill="${on ? "#ffb666" : "#101f3b"}" d="M5 7H13V16H5ZM16 7H25V16H16Z"/>
+      <path class="${on ? "pane" : ""}" fill="${on ? "#ffb666" : "#101f3b"}" d="M5 7H13V16H5ZM16 7H25V16H16Z"/>
       <path stroke="#16243c" d="M9 6V17M21 6V17M4 11H26"/>
-      ${on ? `<circle class="glow" style="animation-delay:-${i*.7}s" fill="url(#light)" cx="15" cy="11" r="26"/>` : ""}
+      ${on ? `<circle class="glow" style="animation-delay:-${i*.7}s" fill="url(#light)" cx="15" cy="11" r="26"/>` : ""}${order < 0 ? "" : '<circle class="bloom" fill="url(#light)" cx="15" cy="11" r="34"/>'}
     </g>`;
   }).join("");
   const stars = Array.from({length: 42}, (_, i) => `<circle class="star" style="animation-delay:-${i*.31}s"

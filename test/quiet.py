@@ -1,11 +1,11 @@
-"""Exercise a silent playthrough, local calendar boundaries and motion controls."""
+"""Play without speaking but with sound, then check local calendar boundaries and motion controls."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 APP = (Path(__file__).resolve().parents[1] / "assets/index.html").as_uri()
 MOCK = """
-// Quiet play must never start a Web Audio effect, even on the first tap.
+// Quiet play must never open the microphone, and must keep every sound.
 const startClip = AudioBufferSourceNode.prototype.start;
 AudioBufferSourceNode.prototype.start = function(...args) {
     localStorage.sound = "yes";
@@ -28,14 +28,14 @@ window.Native = {
 """
 
 
-def silent_play(g):
+def quiet_play(g):
     js = g.evaluate
     click = g.click
 
     def check(name):
-        assert js("!localStorage.sound && !localStorage.mic"), name
+        assert js("!localStorage.mic"), name
         assert js("document.documentElement.scrollWidth<=innerWidth"), name
-        assert not g.locator(".mic:visible, .link[data-say]:visible").count(), name
+        assert not g.locator(".mic:visible").count(), name
         if os.getenv("SHOTS"):
             g.screenshot(path=f"{os.environ['SHOTS']}/{name}.png", animations="disabled")
 
@@ -48,7 +48,10 @@ def silent_play(g):
     assert js("S.quiet")
     check("intro")
     click("#go")
+    assert js("localStorage.sound === 'yes'"), "effects play in quiet mode"
+    js("delete localStorage.sound")
     click("#n")
+    assert js("localStorage.sound === 'yes'") and g.is_visible(".link[data-say]"), "she speaks in quiet mode"
     check("word")
     enter("#copyText", "wrong")
     assert not g.query_selector("#copyResult.correct")
@@ -58,7 +61,7 @@ def silent_play(g):
         click("#n")
     check("quiz")
     for _ in range(5):
-        k = js("WORDS.findIndex(w=>w.ja===$('.reading strong').textContent)")
+        k = js("WORDS.findIndex(w=>w.ja===$('.written strong').textContent)")
         click(f'[data-k="{k}"]')
         g.wait_for_function("!document.querySelector('.opt:disabled')")
     check("tiles")
@@ -102,11 +105,15 @@ def silent_play(g):
     click("#ruins")
     click("#h0")
     click(".grid button:first-child")
-    assert g.query_selector(".grid .covered")
+    click("#cover")
+    assert js("getComputedStyle($('.grid button:nth-child(2) small')).color") == "rgba(0, 0, 0, 0)"
+    click(".grid button:nth-child(2)")
+    assert js("getComputedStyle($('.grid button:nth-child(2) small')).color") != "rgba(0, 0, 0, 0)"
+    click("#cover")
     click("#n")
     click(".opt:first-child")
     g.wait_for_function("!document.querySelector('.opt:disabled')")
-    assert g.is_visible(".cloth.quietOnly")
+    assert g.is_visible(".cloth[data-say]")
     check("kana")
     g.reload()
 
@@ -115,7 +122,9 @@ def silent_play(g):
         for (const w of Object.values(S.words)) w.st=3;
         const prev=Math.random; Math.random=()=>0; battle(); Math.random=prev;
     }""")
-    assert g.is_visible(".reading strong")
+    assert g.is_visible(".play") and not g.is_visible(".written")
+    click("[data-written]")
+    assert g.is_visible(".written strong")
     check("review")
     click(".back")
     js("S.model='mock'")
@@ -138,7 +147,7 @@ def silent_play(g):
     click("[data-region='2']")
     click("[data-node='2']")
     for j in range(3):
-        assert g.is_visible(".reading strong")
+        assert g.is_visible(".play")
         if j == 0:
             check("guard")
         k = js("trailState(2).fight.deck[0].word")
@@ -150,7 +159,7 @@ def silent_play(g):
     enter("#reply", js("WORDS[trailState(2).fight.deck[0].word].ro"))
     for j in range(3):
         click("#continue")
-        line = g.inner_text(".reading strong")
+        line = g.text_content(".written strong")
         assert line == js("trailLine(TRAILS[2],trailState(2).fight.deck[0]).line")
         check(f"boss{j}")
         enter("#reply", ["eki wa doko desu ka", "もう一度お願いします。",
@@ -164,7 +173,7 @@ def silent_play(g):
     click("#adventure")
     click("[data-region='2']")
     click("[data-node='2']")
-    assert g.is_visible(".reading strong")
+    assert g.is_visible(".play")
     js("S.day=dayKey(dayBack(new Date(),1)); S.streak=1; S.recent=[S.day]")
     xp = js("S.xp")
     for j in range(3):
@@ -183,7 +192,7 @@ def silent_play(g):
         lesson(i);
         for(let j=0;j<6;j++) $("#n").click();
         while ($(".opt")) {
-          const ja = $(".reading strong").textContent;
+          const ja = $(".written strong").textContent;
           const k = LESSONS[i].w.findIndex(w=>w[0]===ja);
           $('[data-k="'+k+'"]').click();
         }
@@ -203,9 +212,9 @@ def silent_play(g):
     click("[data-quiet]")
     click("#mic")
     click("[data-quiet]")
-    assert js("window.stopped && window.cancelled && !ear && S.quiet")
+    assert js("window.cancelled && !window.stopped && !ear && S.quiet")
     assert g.inner_text("#n").endswith("+15 XP")
-    print("PASS: silent lessons, tiles, chat, battles, replays, glyphs, settings and motion")
+    print("PASS: quiet lessons with sound, tiles, chat, battles, replays, glyphs, settings and motion")
 
 
 def calendar(g):
@@ -235,7 +244,7 @@ def calendar(g):
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-    for test in (silent_play, calendar):
+    for test in (quiet_play, calendar):
         page = b.new_page(timezone_id="Asia/Tokyo",
                           viewport={"width": int(os.getenv("WIDTH", 390)), "height": 800})
         errors = []

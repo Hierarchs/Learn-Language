@@ -142,7 +142,7 @@ function scene(i) {
     <h2 lang="ja">${q.ja}</h2>${romaji(q.ja, q.ro)}
     <button class="link" data-say="${q.ja}">Hear it</button><p>${q.tip}</p></div>`;
   show(scene, sceneList, header(q.title) + `<div class="stack">
-    <div class="cloth"><h2 lang="ja">${q.line}</h2>
+    <div class="cloth"><h2 lang="ja" id="line">${q.line}</h2>
       <button class="link" data-say="${q.line}">Hear again</button>
       <button class="link" data-reveal="${esc(q.meaning)}">Meaning</button></div>
     <b>${q.task}</b>
@@ -190,13 +190,15 @@ function scene(i) {
     show(scene, sceneList, header(q.title) + `<div class="stack">
       <div class="say her"><div class="ja" lang="ja">${q.reply}</div>
       <div class="dim">${q.translation}</div><button class="link" data-say="${q.reply}">Hear it</button></div>
-      <b class="result">${xp ? "From memory · +15 XP" : "Practice complete"}</b>
+      <b class="result">${xp ? "From memory · +" + count(15) + " XP" : "Practice complete"}</b>
       ${model}<div class="dim small">Next review · ${dueLabel(S.scenes[i])}</div>
       ${next === undefined ? "" : '<button class="btn" id="more">Next situation</button>'}
       <button class="btn alt" data-back>All situations</button>
       <button class="link" id="home">Back to the village</button></div>`);
     if ($("#more")) $("#more").onclick = () => scene(next);
     $("#home").onclick = village;
+    typeOut($(".her .ja"));
+    if (xp) leaves(q.ja);
     speak(q.reply);
   }
   $("#answer").onsubmit = e => {
@@ -204,5 +206,6 @@ function scene(i) {
     if (input.value.trim()) { stopEar(); check([input.value.trim()], false); }
   };
   micButton($("#mic"), note, r => check(r, true));
+  typeOut($("#line"));
   speak(q.line);
 }

@@ -1,6 +1,6 @@
-/* Quiet mode swaps equivalent prompts in place, including during combat. */
+/* Quiet mode swaps speaking for typing in place, including during combat. */
 html:not(.quiet) .quietOnly,
-.quiet .voiceOnly, .quiet .mic, .quiet .link[data-say], .quiet #over,
+.quiet .voiceOnly, .quiet .mic, .quiet #over,
 [hidden] { display:none !important }
 .quietSwitch, .gear { display:inline-flex; align-items:center; justify-content:center; flex:none; gap:7px; border-radius:24px }
 .quietSwitch { padding:0 12px; background:#122849; font-size:15px; color:var(--thread); border:1px solid #536e97 }
@@ -41,13 +41,19 @@ button.prefLine + p + button.prefLine { border-top:1px dashed #51627f; margin-to
 .calendar b { display:grid; place-items:center; border-radius:50%; width:32px; height:32px; margin:6px auto 0; color:#b3bfd5; font-size:15px; font-weight:400 }
 .calendar > div:last-child b { outline:2px solid var(--fire); outline-offset:1px }
 .calendar .litDay b { background:var(--fire); color:var(--ink); font-weight:700 }
-.quiet .grid .covered small { color:transparent; background:#405573; border-radius:4px }
+.grid.covered button:not(.peek) small { color:transparent; background:#405573; border-radius:4px }
 .wordTip { display:none }
-.quiet .showTip .wordTip { display:block; margin-top:4px }
-.reading { margin:12px 0; padding:17px }
-.reading strong { font-size:26px; line-height:1.4 }
-.challenge .reading { margin-bottom:0 }
-.challenge .reading strong { font-size:22px }
+.showTip .wordTip { display:block; margin-top:4px }
+.listening { margin:12px 0; padding:14px }
+.listening .row { justify-content:center; position:relative }
+.play { display:grid; place-items:center; width:56px; height:56px; border-radius:50%; background:var(--fire); color:var(--ink) }
+.play:active { transform:scale(.94) }
+.written { display:none; margin-top:8px }
+.written strong { font-size:26px; line-height:1.4 }
+.open .written, .novoice .written { display:block }
+.open [data-written], .novoice [data-written] { visibility:hidden }
+.challenge .listening { margin-bottom:0 }
+.challenge .written strong { font-size:22px }
 #copy { margin:8px 0 }
 #copyResult { min-height:26px; padding-top:4px }
 .correct { color:var(--good) }
@@ -69,8 +75,9 @@ button.prefLine + p + button.prefLine { border-top:1px dashed #51627f; margin-to
   #streak { padding:6px 10px; top:8px; left:8px }
   #streak b { font-size:15px }
   #streak small { font-size:12px }
-  .reading strong { font-size:22px }
+  .written strong { font-size:22px }
   .glyph { font-size:39px }
+  .glyph.huge { font-size:84px }
   .calendar small { font-size:12px }
   .calendar b { width:28px; height:28px }
 }

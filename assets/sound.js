@@ -48,7 +48,7 @@ const effects = (() => {
   }
 
   function play(name) {
-    if (paused || !S.effects || S.quiet || ear || document.hidden || !window.AudioContext) return;
+    if (paused || !S.effects || ear || document.hidden || !window.AudioContext) return;
     try {
       if (!context) context = new AudioContext();
       stop();

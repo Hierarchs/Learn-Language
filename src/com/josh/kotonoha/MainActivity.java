@@ -41,7 +41,10 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private WebView web;
     private TextToSpeech tts;
-    private boolean ttsReady;
+    private boolean ttsChecked, ttsReady, voiceMissing;
+    private int voiceRound;
+    private String waitingText;
+    private float waitingRate;
     private SpeechRecognizer ear;
     private boolean listenRequested, requestingMic, resumed, signingIn, destroyed;
     private BackNavigation back;
@@ -89,13 +92,48 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 35) installEdgeLayout();
         else setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+        startVoice();
+    }
+
+    // ---------- voice ----------
+
+    // The phone's voice takes a moment to start. Hold the latest line until it is ready
+    // instead of dropping it, and start over after the player installs a Japanese voice.
+    private void startVoice() {
+        final int round = ++voiceRound;
+        ttsChecked = false;
+        ttsReady = false;
+        if (tts != null) tts.shutdown();
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             public void onInit(int status) {
-                if (destroyed || status != TextToSpeech.SUCCESS) return;
-                int r = tts.setLanguage(Locale.JAPAN);
-                ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
+                if (destroyed || round != voiceRound) return;
+                if (status == TextToSpeech.SUCCESS) {
+                    int r = tts.setLanguage(Locale.JAPAN);
+                    ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
+                }
+                ttsChecked = true;
+                if (ttsReady && voiceMissing) {
+                    voiceMissing = false;
+                    emit("voiceReady", obj());
+                }
+                String line = waitingText;
+                waitingText = null;
+                if (line != null) sayLine(line, waitingRate);
             }
         });
+    }
+
+    private void sayLine(String text, float rate) {
+        if (!resumed || destroyed) return;
+        if (!ttsChecked) { waitingText = text; waitingRate = rate; return; }
+        if (!ttsReady) { voiceMissing = true; emit("noVoice", obj()); return; }
+        tts.setSpeechRate(rate);
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "k");
+    }
+
+    private void hushVoice() {
+        waitingText = null;
+        if (tts != null) tts.stop();
     }
 
     // Apply the combined keyboard, cutout and system bar insets once.
@@ -139,13 +177,14 @@ public class MainActivity extends Activity {
         super.onResume();
         resumed = true;
         web.evaluateJavascript("window.gameAudioPaused && window.gameAudioPaused(false)", null);
+        if (ttsChecked && !ttsReady) startVoice();
         if (listenRequested && !requestingMic) startEar();
     }
 
     @Override protected void onPause() {
         resumed = false;
         web.evaluateJavascript("window.gameAudioPaused && window.gameAudioPaused(true)", null);
-        if (tts != null) tts.stop();
+        hushVoice();
         if (listenRequested && !requestingMic) {
             cancelEar();
             emit("heardError", obj("message", "Listening paused. Tap to try again."));
@@ -269,7 +308,7 @@ public class MainActivity extends Activity {
             emit("heardError", obj("message", "This phone has no speech recognition. Install or update the Google app, or type instead."));
             return;
         }
-        tts.stop();
+        hushVoice();
         if (ear != null) ear.destroy();
         final SpeechRecognizer session = SpeechRecognizer.createSpeechRecognizer(this);
         ear = session;
@@ -340,15 +379,10 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void speak(final String text, final float rate) {
-            runOnUiThread(new Runnable() { public void run() {
-                if (!resumed || destroyed) return;
-                if (!ttsReady) { emit("noVoice", obj()); return; }
-                tts.setSpeechRate(rate);
-                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "k");
-            } });
+            runOnUiThread(() -> sayLine(text, rate));
         }
         @JavascriptInterface public void stopSpeaking() {
-            runOnUiThread(new Runnable() { public void run() { if (tts != null) tts.stop(); } });
+            runOnUiThread(MainActivity.this::hushVoice);
         }
         @JavascriptInterface public void installVoice() {
             runOnUiThread(new Runnable() { public void run() {

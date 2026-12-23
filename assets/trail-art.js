@@ -10,7 +10,8 @@ const TRAIL_MASKS = [
   ["       o","   o  oo","   oo oo","o  ooooo","oo o*oo*"," oo**oo#","  o####*","  *o####","  *#ooo#"," ##*###*"," #o**#*o","##oo**oo","#*##*oo#","**##*##o","*##*#oo#"," ##*o#*#"]
 ];
 
-function trailScene(i, node = -1, hit = false) {
+// mood: "drift" floats, "hit" recoils, "appear" arrives and "fallen" fades away.
+function trailScene(i, node = -1, mood = "drift") {
   const [sky, light, hill, ink, gold] = TRAILS[i].colors;
   const trees = (offset, tone, scale) => Array.from({length: 17}, (_, n) => {
     const size = scale * (0.52 + (n * 17 % 11) / 16);
@@ -59,7 +60,7 @@ function trailScene(i, node = -1, hit = false) {
       if (palette[c]) pixels += `<path fill="${palette[c]}" d="M${x-8} ${y}h1v1h-1ZM${7-x} ${y}h1v1h-1Z"/>`;
     }));
     focus = `<ellipse cx="170" cy="139" rx="54" ry="7" opacity=".4"/>
-      <g class="${hit ? "hit" : "drift"}"><g transform="translate(170 26) scale(6)" shape-rendering="crispEdges">${pixels}</g></g>`;
+      <g class="${mood}"><g transform="translate(170 26) scale(6)" shape-rendering="crispEdges">${pixels}</g></g>`;
   }
   const lights = Array.from({length: 36}, (_, k) => `<circle cx="${(k*61+19)%340}" cy="${(k*k*13+9)%133}" r="${k%3===0?1.4:.7}"/>`).join("");
   return `<svg aria-hidden="true" class="vista" viewBox="0 0 340 156">

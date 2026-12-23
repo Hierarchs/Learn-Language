@@ -57,7 +57,7 @@ with sync_playwright() as p:
       }
     }""")
     assert js("S.xp===1100 && !readyScenes().length")
-    assert js("!window.spoken && !window.listening")
+    assert js("!!window.spoken && !window.listening")
     page.reload()
     assert js("Object.keys(S.scenes).length===20 && S.xp===1100")
     js("S.words[50].due=0; battle()")

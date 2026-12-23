@@ -70,14 +70,13 @@ def test_game(page):
         page.click("#set")
         page.click("#effects")
         page.click("#effects")
-        assert js("S.quiet && S.effects && !clips.length")
+        assert js("S.quiet && S.effects && clips.length === 2")
         page.click(".preferences [data-quiet]")
         assert js("""() => {
-            effects.play("level");
-            const before = stops;
+            const count = clips.length;
             toggleQuiet();
             effects.play("hit");
-            return stops === before + 1 && clips.length === 1;
+            return S.quiet && clips.length === count + 1;
         }""")
         js("toggleQuiet()")
     assert js("""() => {
@@ -103,7 +102,7 @@ def test_game(page):
     assert stats[-1]["length"] > stats[-2]["length"]
     assert js("S.xp === 60")
     assert not errors, errors
-    print("PASS: 9 distinct audio cues, mute, speech, pause, old saves and GitHub links")
+    print("PASS: 9 distinct audio cues, quiet mode, speech, pause, old saves and GitHub links")
 
 
 with sync_playwright() as p:

@@ -71,7 +71,7 @@ with sync_playwright() as p:
     if h in(0,12): shot(f'11hall{h}'); fits('hall')
     g.click('#n')
     while g.locator('.opt').count():
-      q=g.evaluate('''()=>{const s=document.querySelector('.glyph.huge');const all=KANA_ROWS.flatMap(h=>h.k);if(s)return all.find(k=>k[0]===s.textContent)[1];return all.find(k=>k[0]===document.querySelector('.cloth').dataset.say)[1]}''')
+      q=g.evaluate('''()=>{const s=document.querySelector('.glyph.huge');const all=KANA_ROWS.flatMap(h=>h.k);if(s)return all.find(k=>k[0]===s.textContent)[1];return all.find(k=>k[0]===document.querySelector('.cloth[data-say]').dataset.say)[1]}''')
       assert g.locator(f'.opt[data-r="{q}"]').count()==1 and g.locator('.opt').count()==4,(h,q)
       if h==0: shot('12trial')
       g.click(f'.opt[data-r="{q}"]'); g.wait_for_function("!document.querySelector('.opt:disabled')")
