@@ -65,6 +65,11 @@ function refreshStreak() {
   const badge = $("#streak");
   if (badge) badge.outerHTML = streakBadge();
   if (screen === practiceLog) practiceLog();
+  if (screen === express && $("#railStart")) express();
+  if (screen === village && $("#express")) {
+    $("#express .small").textContent=expressSummary();
+    $("#express").classList.toggle("hot",!!S.learned && (!!railBook().trip || railBook().last<railDay()));
+  }
 }
 function watchCalendar() {
   let timer;

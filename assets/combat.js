@@ -25,22 +25,29 @@ const PATTERNS = [
 function newDuel(i, node, state) {
   const boss = node === 3;
   const kit = validKit(S.kit);
-  const max = [6, 8, 8, 13 + i, HUNTS[i].hp][node] - Number(boss && state.won.includes(1));
+  const max = [6, 8, 8, 13 + i, HUNTS[i].hp, 9+Math.min(6,Math.floor(S.learned/3))][node] - Number(boss && state.won.includes(1));
   return { node, max, hp:max, hearts:3, shield:boss && state.won.includes(2), hints:[], missed:[],
     round:0, kit, combo:kit.charm==="ticket" ? 1 : 0, bag:[], healWord:null, healed:false, action:null, curse:"", calls:0,
     mirror:i === 2 && Math.random() < .5 };
 }
 
-function regionWords(i) {
+function encounterState(i,f) {
+  return f.node===TRAIN_NODE ? railBook().trip : trailState(i);
+}
+function regionWords(i,f) {
+  if (f && f.node===TRAIN_NODE) return learned();
+
   const t = TRAILS[i];
   return learned().filter(k => k >= t.start && k < t.lesson * 5);
 }
 
 function drawWord(i, f) {
   if (!f.bag.length) {
-    const weak = trailState(i).weak;
-    f.bag = shuffle(regionWords(i)).sort((a,b) =>
-      Number(weak.includes(b)) - Number(weak.includes(a)) || S.words[a].st - S.words[b].st);
+    const weak=encounterState(i,f).weak, now=Date.now();
+    const priority=k=>weak.includes(k) ? 3 : f.node!==TRAIN_NODE ? 0 :
+      S.words[k].needsRecall ? 2 : S.words[k].due<=now ? 1 : 0;
+    f.bag = shuffle(regionWords(i,f)).sort((a,b) =>
+      priority(b)-priority(a) || S.words[a].st-S.words[b].st);
     if (f.bag[0] === f.previous && f.bag.length > 1) f.bag.push(f.bag.shift());
   }
   f.previous = f.bag.shift();
@@ -49,7 +56,7 @@ function drawWord(i, f) {
 
 function intent(i, f) {
   const hunt=f.node===4, phase=hunt && f.aidRound!==undefined;
-  const pattern = hunt ? HUNTS[i].pattern[phase ? 1 : 0] : PATTERNS[f.node === 3 ? i + 3 : f.node];
+  const pattern = f.node===TRAIN_NODE ? MOTH_PATTERNS[f.route] : hunt ? HUNTS[i].pattern[phase ? 1 : 0] : PATTERNS[f.node === 3 ? i + 3 : f.node];
   const step = phase ? f.round-f.aidRound : f.round;
   const id = pattern[step % pattern.length];
   const [name, damage, tip, voice] = MOVES[id];
@@ -90,10 +97,11 @@ function commitSkill(i, f, key) {
   if (key === "strike" || key === "guard" || key === "heal") {
     a.word = key === "heal" ? f.healWord : drawWord(i, f);
     if (key === "guard") {
-      a.options = shuffle([a.word, ...shuffle(regionWords(i).filter(k => k !== a.word)).slice(0,3)]);
+      a.options = shuffle([a.word, ...shuffle(regionWords(i,f).filter(k => k !== a.word)).slice(0,3)]);
     }
   } else if (key === "magic") {
-    a.lesson = i === 0 ? 0 : 2 * i + Math.floor(Math.random()*2);
+    a.lesson = f.node===TRAIN_NODE ? f.lessons[0] : i === 0 ? 0 : 2 * i + Math.floor(Math.random()*2);
+    if (f.node===TRAIN_NODE) f.lessons.push(f.lessons.shift());
     const chunks = spellPieces(a.lesson);
     a.tiles = shuffle(chunks.map((_,k) => k));
     a.chosen = [];
@@ -101,13 +109,19 @@ function commitSkill(i, f, key) {
     a.turn = key === "ultimate" ? 0 : f.calls++ % 3;
     a.mirror = f.mirror;
     if (f.node===4 && key==="counter") a.hunt=true;
+    if (f.node===TRAIN_NODE) {
+      if (key==="counter") a.echo=f.echoes[(f.calls-1)%f.echoes.length];
+      else a.express=railBook().trip.first;
+    }
   }
   persist();
 }
 
 // The last tile is a distractor. Match the English objective, including order.
 function spellPieces(lesson) {
-  const distractor = ["いいえ", null, "さかな", "なに", "みせは", "ここは"][lesson];
+  const distractor = ["いいえ","あなたは","さかな","なに","みせは","ここは","ろく",
+    "みずは","わかります","きょう","のりばは","いまの","いくらですか","ひとりです",
+    "げんきんは","いります","きっぷを","ひるごはんは","はやく","みつけました"][lesson];
   return [...LESSONS[lesson].p[0].replace(/[、。]/g,"").split(/\s+/), distractor];
 }
 
@@ -141,6 +155,8 @@ function duelAnswer(i, a) {
     const [ja,ro,en,alt,tip] = LESSONS[a.lesson].p;
     return {ja,ro,en,alt,tip};
   }
+  if (a.echo!==undefined) return railEcho(a.echo);
+  if (a.express!==undefined) return railUltimate(a.turn,a.express);
   if (a.hunt) return huntAnswer(i,a.turn);
   if (a.key === "ultimate") return ultimateLine(i,a.turn,a.mirror);
   const line = trailLine(TRAILS[i],a);
@@ -169,7 +185,7 @@ function takeHit(f,incoming,ok) {
 }
 
 function settleDuel(i, f, ok) {
-  const a = f.action, move = intent(i,f), skill = skills(i,f)[a.key], state = trailState(i);
+  const a = f.action, move = intent(i,f), skill = skills(i,f)[a.key], state = encounterState(i,f);
   const answer = duelAnswer(i,a);
   if (!ok && !f.missed.includes(answer.ja)) f.missed.push(answer.ja);
   if (a.word !== undefined) {
@@ -215,13 +231,16 @@ const skillIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 
 function duelView(i, f, hit) {
   const t = TRAILS[i], move = intent(i,f), n = f.node;
-  const enemy = n===4 ? HUNTS[i].enemy : n === 3 ? t.boss : FOES[n];
-  const art = trailScene(i,n,!!(hit && hit.damage));
+  const enemy = n===TRAIN_NODE ? "Ticket Moth" : n===4 ? HUNTS[i].enemy : n === 3 ? t.boss : FOES[n];
+  const subtitle=n===TRAIN_NODE ? "Express" : n===4 ? (f.aid ? "Night Hunt" : "Ally at "+f.max/2+" HP") :
+    ["","Weak to Strike","Weak to Guard",""][n];
+  const struck=!!(hit && hit.damage);
+  const art = n===TRAIN_NODE ? railScene("moth",struck) : trailScene(i,n,struck);
   const combo = [1,2,3].map(k => `<i class="${k<=f.combo ? "charged" : ""}"></i>`).join("");
   const status = {steal:"Strike sealed", veil:"−2 damage", ice:"Guard frozen"}[f.curse];
   const float = hit ? (hit.healing ? "+1" : hit.damage ? "−"+hit.damage : hit.blocked ? "Blocked" : hit.saved ? "Saved" : hit.lost ? "Miss" : "Parry") : "";
   const from = (f.hp + (hit ? hit.damage : 0))*100/f.max;
-  return header(n===4 ? HUNTS[i].site : t.places[n], heartMeter(f)) + `<div class="battlefield">
+  return header(n===TRAIN_NODE ? "Dining car" : n===4 ? HUNTS[i].site : t.places[n], heartMeter(f)) + `<div class="battlefield">
     ${art}${gearBadge(f)}<span class="round">${n===4 ? (f.aid ? "Phase 2 · " : "Phase 1 · ") : ""}Turn ${f.round+1}</span>
     ${f.shield ? '<span class="blessing">Shield</span>' : ""}
     ${float ? `<b class="damagePop" aria-hidden="true">${float}</b>` : ""}
@@ -234,7 +253,7 @@ function duelView(i, f, hit) {
         <small>${move.tip}</small>
       </div>
       <div class="combo"><span>Combo</span>${combo}<b>${f.combo}/3</b>
-        <small>${status || (f.combo===3 ? "Ultimate ready" : (n===4 ? f.aid ? "Night Hunt" : "Ally at "+f.max/2+" HP" : ["","Weak to Strike","Weak to Guard",""][n]))}</small>
+        <small>${status || (f.combo===3 ? "Ultimate ready" : subtitle)}</small>
       </div>
     </div>`;
 }
@@ -287,14 +306,14 @@ function wordSpell(a, answer, resolve) {
     refresh();
   });
   $("#undo").onclick = () => { a.chosen.pop(); refresh(); };
-  $("#cast").onclick = () => resolve(a.chosen.map(k=>parts[k]).join("") === kana(answer.ja));
+  $("#cast").onclick = () => resolve(kana(a.chosen.map(k=>parts[k]).join("")) === kana(answer.ja));
   $("#hint").onclick = () => { $("#note").textContent = answer.ro; };
   $("#skip").onclick = () => resolve(false);
   refresh();
 }
 
 function duel(i, f, finish, rescue, result) {
-  const state = trailState(i), a = f.action, back = () => trailMap(i);
+  const state = encounterState(i,f), a = f.action, back = f.node===TRAIN_NODE ? express : () => trailMap(i);
   if (f.aid==="pending") return huntChoice(i,f,()=>duel(i,f,finish,rescue));
   const top = duelView(i, f, result);
   if (!a) {
@@ -336,7 +355,7 @@ function duel(i, f, finish, rescue, result) {
   function resolve(ok) {
     if (state.fight !== f || f.action !== a) return;
     if (ok && a.key === "ultimate" && a.turn === 0) {
-      f.action = {key:a.key, turn:1, mirror:f.mirror};
+      f.action = {key:a.key, turn:1, mirror:f.mirror, express:a.express};
       persist();
       effects.play("correct");
       return duel(i, f, finish, rescue);

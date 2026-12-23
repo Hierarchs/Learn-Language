@@ -172,7 +172,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": int(os.getenv("WIDTH", 390)), "height": 800})
     page.add_init_script(MOCK)
     play(page)
-    for script in ("combat.js", "friends.js", "equipment.js"):
+    for script in ("combat.js", "friends.js", "equipment.js", "express.js"):
         checks = browser.new_page(viewport={"width": int(os.getenv("WIDTH", 390)), "height": 800})
         checks.add_init_script(MOCK)
         checks.goto((Path(__file__).resolve().parents[1] / "assets/index.html").as_uri())

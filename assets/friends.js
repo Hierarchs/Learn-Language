@@ -155,7 +155,7 @@ function bindResponses(choices, line, choose) {
     $(".responseChoices").hidden=!!S.recallReplies;
     $(".responseFree").hidden=!S.recallReplies;
     $("#replyMode").textContent=S.recallReplies ? "Show choices" : "From memory";
-    note.textContent= S.quiet ? "Type either reply in Japanese." : "Speak or type, then send your reply.";
+    note.textContent= S.quiet ? "Type your reply in Japanese." : "Speak or type, then send your reply.";
   };
   sync();
   app.onmodechange=sync;

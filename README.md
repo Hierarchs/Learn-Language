@@ -2,13 +2,23 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-1.8/downloads/Kotonoha-Trails.apk?v=1.8)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-1.9/downloads/Kotonoha-Trails.apk?v=1.9)
 
-**[Kotonoha Trails 1.8 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-1.8/downloads/Kotonoha-Trails.apk?v=1.8)** · Android 8 or later
+**[Kotonoha Trails 1.9 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-1.9/downloads/Kotonoha-Trails.apk?v=1.9)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
 
-**Trails 1.8 preview** adds equipment and three Night Hunts. Open **Equipment** in the village after First Voices. If you played 1.7, your existing wins and friendships count. A saved battle keeps the gear you started with. Changes apply to your next fight.
+**Trails 1.9 preview** adds the Lantern Express. After **First Voices**, open **Lantern Express** in the village. Tap **Board** for the featured mystery or pick any of six stations. No sign-in is required.
+
+1. Choose a witness. The first gives you a shield or one extra combo. Pick a Japanese question, or use **From memory** to type or speak. Tap **Meaning** if you need help.
+2. Fight the Ticket Moth between cars. Your gear works here too. Strike and Guard draw from all the words you have learned, favoring words that need more practice. Magic uses phrases from your lessons and Counter uses everyday conversations. The fight leaves your regular review dates alone.
+3. Question the second witness. Read or replay both clues in your notebook. Only one passenger matches both. Return the lost item to earn a station stamp.
+
+Every new stamp gives 15 XP. Your first solved case each local day earns another 25 XP. Every two stamps unlock a new train color. Collect a star for solving the case, one for a clean battle and one for finding the owner on the first try. Replays shuffle the clues, questions and seats. Your stamp keeps its highest score.
+
+You can leave a case and resume it from the village, even during a move. Your Adventure progress stays separate. A backup includes stamps, colors, the daily reward date and the case in progress. Restoring a backup restarts an unfinished train fight at the first clue.
+
+**Trails 1.8** added equipment and three Night Hunts. Open **Equipment** in the village after First Voices. If you played 1.7, your existing wins and friendships count. A saved battle keeps the gear you started with. Changes apply to your next fight.
 
 **Get your first weapon.** Win at **Adventures → Cedar Hollow → Moss gate** and tap **Equip now**. With the Cedar blade, land a Strike to build combo, then Strike again for extra damage. Try pairing it with Sora’s Star ticket to start with combo. Each item has a Japanese reading and a Listen button when Quiet mode is off.
 
@@ -100,7 +110,7 @@ Bosses use scripted exchanges with accepted variants. They work without signing 
 
 ### Tests
 
-Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py` and `python test/fixes.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/combat.js`, `test/friends.js` and `test/equipment.js` on isolated saves. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py` and `python test/fixes.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/combat.js`, `test/friends.js`, `test/equipment.js` and `test/express.js` on isolated saves. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 
@@ -112,6 +122,8 @@ Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`,
 | `assets/play.js`, `assets/play.css` | Quiet mode, daily streaks, village art and motion |
 | `assets/trails.js` | Adventure maps, rescue dialogues and older saved fights |
 | `assets/combat.js`, `assets/combat.css` | Enemy moves, skill challenges, combos and battle controls |
+| `assets/express.js`, `assets/express.css` | Train ride, interviews, passengers and stamp book |
+| `assets/rail-cases.js`, `assets/rail-art.js` | Cases, clues, staff, train and Ticket Moth artwork |
 | `assets/equipment.js`, `assets/equipment.css`, `assets/gear-art.js` | Equipment, rewards and item sprites |
 | `assets/hunts.js` | Night Hunts, ally replies and records |
 | `assets/stories.js`, `assets/friends.js`, `assets/friends.css`, `assets/friend-art.js` | Friendship stories, portraits and lantern festival |

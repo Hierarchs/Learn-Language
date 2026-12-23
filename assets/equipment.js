@@ -72,7 +72,7 @@ function gearLink(fight) {
 function equipment(up=village,slot="weapon") {
   if (!S.learned) return up();
   const kit=validKit(S.kit);
-  const active=TRAILS.some(t=>S.trails && S.trails[t.id] && S.trails[t.id].fight);
+  const active=(railBook().trip && railBook().trip.fight) || TRAILS.some(t=>S.trails && S.trails[t.id] && S.trails[t.id].fight);
   const tab=(key,label)=>{
     const g=RACK[key].find(o=>o.id===kit[key]);
     return `<button data-rack="${key}" aria-pressed="${slot===key}">
@@ -95,7 +95,7 @@ function equipment(up=village,slot="weapon") {
   }).join("");
   show(equipment,up,header("Equipment")+
     `<div class="gearRack">${tab("weapon","Weapon")}${tab("charm","Keepsake")}</div>
-    <p class="kitHint" role="status">${active ? "Changes apply to new battles. Saved battles keep their gear." : "Choose one of each for Adventures and Night Hunts."}</p>
+    <p class="kitHint" role="status">${active ? "Changes apply to new battles. Saved battles keep their gear." : "Choose one of each for Adventures and the Lantern Express."}</p>
     <div class="stack gearList">${cards}</div>`);
   app.querySelectorAll("[data-rack]").forEach(b=>b.onclick=()=>equipment(up,b.dataset.rack));
   app.querySelectorAll("[data-item]").forEach(b=>b.onclick=()=>{

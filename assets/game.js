@@ -142,6 +142,7 @@ function village() {
   <div class="homeSky">${villageScene()}${streakBadge()}</div><button class="btn" id="cta" style="margin:16px 0 8px">${esc(cta)}</button><div>
   ${place("elder", "長", "Elder's house", n >= LESSONS.length ? "Every lesson learned" : nextOpen ? "New words are waiting" : "Win a battle with your new words first")}
   ${place("adventure", "旅", "Adventures", trailSummary(), n > 0, !n)}
+  ${place("express", "鉄", "Lantern Express", expressSummary(), n>0 && (railBook().trip || railBook().last<railDay()), !n)}
   ${place("equipment", "装", "Equipment", equipmentSummary(), !equippedItems(S.kit).length && (regionWin(0,0) || unlockedGear("charm",0)), !n)}
   ${place("friends", "縁", "Friendships", friendSummary(), n > 0 && !S.festival, !n)}
   ${place("scenes", "会", "Everyday Japanese", n ? sceneSummary() : "Finish First Voices to start", ready.length, !n)}
@@ -150,6 +151,7 @@ function village() {
   ${place("hana", "花", "Hana", q ? "Quest: " + q.t : "Chat by voice or text", !!q)}
   ${place("codex", "本", "Codex", learned().length + " of " + WORDS.length + " words found")}</div>`);
   $("#adventure").onclick = expeditions;
+  $("#express").onclick = express;
   $("#equipment").onclick = () => equipment();
   $("#friends").onclick = friends;
   $("#scenes").onclick = sceneList;
