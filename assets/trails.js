@@ -157,12 +157,14 @@ function trailMap(i) {
       <div class="fork">${tile(1)}${tile(2)}</div>${tile(3)}</div>
       <p class="small dim center">${hint}</p>
       ${won(3) && !state.fight ? '<button id="practice" class="btn alt">Replay a fight</button>' : ""}
+      ${won(3) ? `<button class="btn alt" id="localVisit">Visit ${FRIENDS[i+1].name} · Offline stories</button>` : ""}
       ${won(3) ? '<button class="link" id="homecoming">Talk to Hana about the trip</button>' : ""}`);
   app.querySelectorAll("[data-node]").forEach(b => b.onclick = () => trailFight(i, +b.dataset.node));
   if ($("#practice")) $("#practice").onclick = () => {
     app.querySelectorAll(".cleared").forEach(b => { b.disabled = false; b.querySelector("small").textContent = "Practice"; });
     $("#practice").remove();
   };
+  if ($("#localVisit")) $("#localVisit").onclick = () => friendProfile(i+1,()=>trailMap(i));
   if ($("#homecoming")) $("#homecoming").onclick = () => trailChat(i);
 }
 
@@ -234,7 +236,7 @@ function trailFight(i, node) {
     const title = header(t.places[node], heartMeter(f));
     if (f.rescue) {
       const speaker = ["Ren · Courier","Tea seller","Station keeper"][i];
-      return title + `<div class="rescue">${trailScene(i)}${i === 0 ? courierPortrait() : ""}</div>
+      return title + friendStage(i+1, hit ? "happy" : "calm", FRIENDS[i+1].name) + `
         <div class="row foe"><b class="grow">${speaker}</b>${f.shield ? "<small>Shield</small>" : ""}
         <small>${f.max-f.hp}/${f.max} replies</small></div>
         <div class="bar"><i style="width:${(f.max-f.hp)*100/f.max}%"></i></div>`;
@@ -346,6 +348,7 @@ function trailFight(i, node) {
       </div><div class="grow"></div><div class="stack">
         ${win ? "" : '<button class="btn" id="retry">Retry fight</button>'}
         <button class="btn ${win ? "" : "alt"}" id="map">Back to trail</button>
+        ${boss && win ? `<button class="btn" id="visitRescued">Visit ${FRIENDS[i+1].name} · Offline stories</button>` : ""}
         ${boss && win ? '<button class="btn alt" id="return">Talk to Hana</button>' : ""}
       </div>`);
     if (win && !f.rescue && f.report && ["magic","ultimate"].includes(f.report.key)) {
@@ -354,6 +357,7 @@ function trailFight(i, node) {
     if (answer) speak(answer.ja);
     $("#map").onclick = back;
     if ($("#retry")) $("#retry").onclick = () => trailFight(i, node);
+    if ($("#visitRescued")) $("#visitRescued").onclick=()=>friendProfile(i+1,back);
     if ($("#return")) $("#return").onclick = () => trailChat(i);
   }
   turn();

@@ -72,12 +72,12 @@ function trailScene(i, node = -1, hit = false) {
 }
 
 // Ren in his travelling cloak, with a red bridge cord and a brass bell.
-function courierPortrait() {
+function courierPortrait(mood="calm") {
   return `<svg aria-hidden="true" class="courier" viewBox="0 0 64 60" shape-rendering="crispEdges">
     <path fill="#13223b" d="M4 60V48H8V44H16V40H21V34H16V28H12V22H3V18H9V14H16V10H23V6H29V3H36V6H42V10H49V14H56V18H61V22H52V28H48V34H44V40H49V44H55V48H59V60Z"/>
     <path fill="#a35939" d="M19 22H46V32H43V36H39V40H25V36H22V32H19Z"/>
     <path fill="#ffcea0" d="M22 21H44V32H40V36H37V38H27V36H24V32H22Z"/>
-    <path fill="#25223a" d="M20 20H45V28H42V24H39V22H35V25H32V23H29V26H24V31H20ZM26 27H29V32H26ZM36 27H39V32H36ZM30 34H35V35H30Z"/>
+    <path fill="#25223a" d="M20 20H45V28H42V24H39V22H35V25H32V23H29V26H24V31H20Z"/>${expression(mood)}
     <path fill="#e49868" d="M23 31H26V33H23ZM39 31H42V33H39Z"/>
     <path fill="#b06037" d="M9 20V18H16V14H23V10H29V6H36V10H42V14H49V18H56V20Z"/>
     <path fill="#f0b75f" d="M13 18H18V15H24V11H30V7H35V11H40V15H47V18ZM6 19H58V21H6Z"/>

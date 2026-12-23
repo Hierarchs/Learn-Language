@@ -142,12 +142,14 @@ function village() {
   <div class="homeSky">${villageScene()}${streakBadge()}</div><button class="btn" id="cta" style="margin:16px 0 8px">${esc(cta)}</button><div>
   ${place("elder", "長", "Elder's house", n >= LESSONS.length ? "Every lesson learned" : nextOpen ? "New words are waiting" : "Win a battle with your new words first")}
   ${place("adventure", "旅", "Adventures", trailSummary(), n > 0, !n)}
+  ${place("friends", "縁", "Friendships", friendSummary(), n > 0 && !S.festival, !n)}
   ${place("scenes", "会", "Everyday Japanese", n ? sceneSummary() : "Finish First Voices to start", ready.length, !n)}
   ${place("fight", "闇", "The Hush", d ? d + " fading now" : learned().length ? "All words are bright. Practice is open" : "Learn some words first", d, !learned().length)}
   ${place("ruins", "石", "Glyph ruins", Object.keys(S.halls).length + " of " + KANA_ROWS.length + " halls read")}
   ${place("hana", "花", "Hana", q ? "Quest: " + q.t : "Chat by voice or text", !!q)}
   ${place("codex", "本", "Codex", learned().length + " of " + WORDS.length + " words found")}</div>`);
   $("#adventure").onclick = expeditions;
+  $("#friends").onclick = friends;
   $("#scenes").onclick = sceneList;
   $("#cta").onclick = go; $("#elder").onclick = elder; $("#fight").onclick = battle; $("#ruins").onclick = ruins; $("#hana").onclick = talk; $("#codex").onclick = codex; $("#set").onclick = () => settings();
 }
@@ -364,8 +366,10 @@ function codex() {
 function talk() {
   const on = account().connected;
   show(talk, village, header("Hana") + `<p>Hana lives at the edge of the village. She welcomes beginners and never minds a mistake.</p>${on ? "" : `<div class="cloth"><b>Chat with Hana</b><p>Connect your ChatGPT account to talk with her. It uses the plan you already have.</p><button class="btn" id="c">Connect ChatGPT</button></div>`}
+  ${friendOpen(0) ? '<button class="btn alt" id="hanaStories">Hana’s offline stories</button>' : ""}
   <div style="margin-top:8px">${QUESTS.map(q => { const o = S.learned >= q.after; return place("q" + q.id, S.quests[q.id] ? "✓" : "?", q.t, o ? q.goal : `Opens after "${LESSONS[q.after - 1].t}"`, o && !S.quests[q.id], !o || !on); }).join("")}${place("free", "話", "Just talk", "Say anything you like", false, !on || !S.learned)}</div>`);
   if (!on) $("#c").onclick = () => settings();
+  if ($("#hanaStories")) $("#hanaStories").onclick=()=>friendProfile(0,talk);
   QUESTS.forEach(q => $("#q" + q.id).onclick = () => chat(q)); $("#free").onclick = () => chat(null);
 }
 
@@ -375,6 +379,7 @@ function hanaRules(q, trip) {
   return `You are Hana (はな), a warm, curious villager in a gentle fantasy game that teaches real, modern, polite Japanese to an adult beginner. Stay in character. The villagers' "old tongue" is ordinary Japanese; never invent words.
 SCENE: ${trip ? trip.chat : q ? q.scene : "A relaxed chat outside Hana's house about anything the learner brings up."}
 ${q ? "LEARNER'S GOAL: " + q.goal : ""}
+${!q ? friendContext() : ""}
 WORDS THE LEARNER HAS SEEN: ${known}. PHRASES: ${phrases}.
 REVIEW WORDS: ${learned().filter(i => S.words[i].needsRecall || S.words[i].due <= Date.now()).slice(0,5).map(i => WORDS[i].ja).join(", ")}.
 RULES

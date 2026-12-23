@@ -2,13 +2,19 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-1.6/downloads/Kotonoha-Trails.apk?v=1.6)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-1.7/downloads/Kotonoha-Trails.apk?v=1.7)
 
-**[Kotonoha Trails 1.6 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-1.6/downloads/Kotonoha-Trails.apk?v=1.6)** · Android 8 or later
+**[Kotonoha Trails 1.7 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-1.7/downloads/Kotonoha-Trails.apk?v=1.7)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
 
-**Trails 1.6 preview** brings turn-based combat to all 12 Adventure encounters. After First Voices, open **Adventures → Cedar Hollow → Moss gate**. If you already have a crest, choose **Replay a fight** on that region’s map. An unfinished 1.5 fight keeps its original rules until it ends.
+**Trails 1.7 preview** adds 12 offline stories with 48 endings. After First Voices, open **Friendships → Hana** to find out what’s nibbling her lanterns. Rescue Ren, Yuki and Sora in Adventures to visit them too. If you already rescued someone in 1.6, their stories are ready.
+
+Choose a Japanese reply or tap **From memory** to type kana, kanji or romaji. With Quiet mode off, you can also speak and edit the transcript before sending. **Meaning** reveals the English. The stories use a fixed set of accepted replies. Speech recognition depends on your device.
+
+Each story earns one heart and 20 XP the first time. Replay it from **Memories** to see another ending while keeping your original choices. Each friend gives you a keepsake after three stories. Light all four lanterns to see how your decisions shape the festival. If you use Hana’s live chat, she can refer to the latest saved story outcome for each friend.
+
+**Trails 1.6** brought turn-based combat to all 12 Adventure encounters. After First Voices, open **Adventures → Cedar Hollow → Moss gate**. If you already have a crest, choose **Replay a fight** on that region’s map. An unfinished 1.5 fight keeps its original rules until it ends.
 
 The enemy reveals its next move before you choose yours. You act first, so a finishing blow stops an incoming attack. A miss resets your combo and costs at least one heart unless a shield absorbs the hit.
 
@@ -79,7 +85,7 @@ Bosses use scripted exchanges with accepted variants. They work without signing 
 
 ### Tests
 
-Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py` and `python test/fixes.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite also runs `test/combat.js` on an isolated save. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py` and `python test/fixes.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/combat.js` and `test/friends.js` on isolated saves. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 

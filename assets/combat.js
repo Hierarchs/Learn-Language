@@ -313,7 +313,7 @@ function duel(i, f, finish, rescue, result) {
       persist();
       effects.play(["ultimate","magic"].includes(a.key) ? a.key : "win");
       rescue();
-      if (a.key === "ultimate" || a.key === "magic") $(".rescue").classList.add("burst");
+      if (a.key === "ultimate" || a.key === "magic") $(".friendStage").classList.add("burst");
       return;
     }
     persist();

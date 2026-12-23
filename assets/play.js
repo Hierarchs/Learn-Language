@@ -211,5 +211,5 @@ function villageScene() {
     <path fill="#324465" d="M116 190Q143 164 127 147L165 120 138 148Q167 176 155 190Z"/>
     ${homes}
     <path fill="#101c33" d="M0 170Q20 162 75 188Q108 177 122 190H0ZM180 190Q225 175 260 183L328 165V190Z"/>
-    ${motes}</svg>`;
+    ${motes}${villageLanterns()}</svg>`;
 }
