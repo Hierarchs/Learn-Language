@@ -140,6 +140,7 @@ def quiet_play(g):
         S.learned=6;
         for(let k=0;k<30;k++) S.words[k]={st:1,due:0};
         trailState(0).won=[0,1,3]; trailState(1).won=[0,2,3];
+        S.storyWords={91:{st:1,due:0}}; // Already recalled "once more".
         trailState(2).won=[0,1];
         persist();
     }""")
@@ -192,6 +193,8 @@ def quiet_play(g):
     js("""() => {
       const schedule = window.setTimeout;
       window.setTimeout = f => f();
+      S.learned=LESSONS.length;
+      for (let k=0;k<S.learned*5;k++) S.words[k]={st:1,due:0};
       for (let i=0; i<LESSONS.length; i++) {
         lesson(i);
         for(let j=0;j<6;j++) $("#n").click();

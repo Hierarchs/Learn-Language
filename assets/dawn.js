@@ -44,6 +44,24 @@ function dawnCard() {
     ${dawnBell(n)}<span class="grow"><b>The Dawn Bell</b><small>${dawnStatus()}</small></span>
     ${S.learned?'<span aria-hidden="true" class="gearGo">›</span>':""}</button>`;
 }
+function forkLesson(i) {
+  return [DAWN[i].site,FORK_WORDS[i],DAWN[i].roads.map((_,j)=>replyData("door"+i+j))];
+}
+function guardianLesson(k) {
+  const lines=[0,1].flatMap(t=>[DAWN_LINES[2*k+t].ask,replyData("dawn"+(2*k+t))]);
+  return [DAWN[k>>1].roads[k%2].name,GUARDIAN_WORDS[k],lines];
+}
+// Players who finished chapters in 2.3 can study them without replaying or
+// losing their ending. Offer only the paths they have actually visited.
+function earlierLesson(book) {
+  for (const [i,c] of book.chapters.entries()) {
+    if (storyMissing(FORK_WORDS[i]).length) return forkLesson(i);
+    for (const j of [0,1]) {
+      const k=2*i+j;
+      if (c.seen & (1<<j) && storyMissing(GUARDIAN_WORDS[k]).length) return guardianLesson(k);
+    }
+  }
+}
 function dawnMap() {
   if (!S.learned) return village();
   const b=dawnBook(), n=b.chapters.length, a=b.active;
@@ -54,17 +72,24 @@ function dawnMap() {
         ${locked?"disabled":""}><span>${j+1}</span>${c.site}</button>`;
   }).join("");
   const label=a ? "Resume · "+dawnRoad(a).name : n===4 ? "See your ending" : "Chapter "+(id+1)+" · "+DAWN[id].title;
+  const catchUp=earlierLesson(b);
+  const pending=a ? GUARDIAN_WORDS[dawnIndex(a)] : FORK_WORDS[n];
+  const seen=a && b.chapters[id] && b.chapters[id].seen & (1<<a.road);
+  const left=pending && !seen ? storyMissing(pending).length : 0;
   show(dawnMap,village,header("The Dawn Bell")+
     `<div class="dawnBar"><span>${n}/4 notes</span><span>${dawnTrust(b)} ${dawnTrust(b)===1?"ally":"allies"}</span></div>
     <div class="dawnMap">${dawnAtlas(n)}${progress}</div>
     <p class="mapHint">${a ? "Your place is saved. Resume here or return to the fork to change paths." :
       n===4 ? "Tap any location to try a different path. Your latest outcome in each chapter shapes the ending." :
       "The village has forgotten morning. Find four stolen notes and ring the bell. Win each encounter through conversation or combat."}</p>
+    ${left?`<p class="small reward">${left} ${left===1?"word":"words"} to recall · Learn here or test yourself.</p>`:""}
     <button class="btn" id="chapterStart">${label}</button>
+    ${catchUp?`<button class="link small" id="catchUp">Learn earlier words · ${esc(catchUp[0])}</button>`:""}
     <button id="phraseBook" class="bookButton">${dawnBell(n)}<span class="grow"><b>Traveller’s phrasebook</b><small>${dawnPhrases(b).length}/16 phrases · ${dawnPhrases(b).length?"Review your lines":"Win an encounter to begin"}</small></span><span class="gearGo">›</span></button>
     ${a ? '<button class="link small" id="leaveDawn">Return to the fork</button>' : ""}`);
   app.querySelectorAll("[data-chapter]").forEach(btn=>btn.onclick=()=>a ? resumeDawn(a) : dawnFork(+btn.dataset.chapter));
   $("#chapterStart").onclick=()=>a ? resumeDawn(a) : n===4 ? dawnEnding() : dawnFork(id);
+  if (catchUp) $("#catchUp").onclick=()=>storyCheck(...catchUp,dawnMap,dawnMap);
   $("#phraseBook").onclick=phraseBook;
   if (a) $("#leaveDawn").onclick=()=>{
     show(dawnMap,dawnMap,header("Change paths?")+guardianScene(a)+
@@ -78,6 +103,7 @@ function dawnMap() {
 function dawnFork(i) {
   if (!S.learned || i>dawnCount() || !DAWN[i]) return dawnMap();
   const b=dawnBook(), c=DAWN[i], prev=b.chapters[i-1], past=b.chapters[i];
+  if (!past && storyCheck(...forkLesson(i),()=>dawnFork(i),dawnMap)) return;
   const earlier=prev && DAWN[i-1].roads[prev.road].name;
   const lead=prev ? (prev.peace ? "The "+earlier+" joins you at the next gate. " :
     "The "+earlier+" watches you leave from a distance. ") : "";
@@ -99,6 +125,8 @@ function dawnFork(i) {
 }
 function resumeDawn(a) {
   if (dawnBook().active!==a) return dawnMap();
+  const guardian=dawnIndex(a), past=dawnBook().chapters[a.chapter];
+  if (!(past && past.seen & (1<<a.road)) && storyCheck(...guardianLesson(guardian),()=>resumeDawn(a),dawnMap)) return;
   if (a.fight) return duel(0,a.fight,()=>dawnFinish(a,false));
   const r=dawnRoad(a), lost=a.stage==="lost";
   const previous=dawnBook().chapters[a.chapter-1];

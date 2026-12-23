@@ -18,13 +18,16 @@ window.Native = {
 }
 """
 
+MOCK += Path(__file__).with_name("checkpoint.js").read_text()
 
 def play(g):
     g.set_default_timeout(2500)
     g.goto((Path(__file__).resolve().parents[1] / "assets/index.html").as_uri())
     js = g.evaluate
     click = lambda s: g.locator(s).click()
-    node = lambda n: click(f'[data-node="{n}"]')
+    def node(n):
+        click(f'[data-node="{n}"]')
+        js("passWords()")
     region = lambda i: click(f'[data-region="{i}"]')
     errors = []
     g.on("pageerror", lambda e: errors.append(str(e)))
@@ -172,7 +175,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": int(os.getenv("WIDTH", 390)), "height": 800})
     page.add_init_script(MOCK)
     play(page)
-    for script in ("combat.js", "friends.js", "equipment.js", "express.js", "dawn.js"):
+    for script in ("story-words.js", "combat.js", "friends.js", "equipment.js", "express.js", "dawn.js"):
         checks = browser.new_page(viewport={"width": int(os.getenv("WIDTH", 390)), "height": 800})
         checks.add_init_script(MOCK)
         checks.goto((Path(__file__).resolve().parents[1] / "assets/index.html").as_uri())

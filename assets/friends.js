@@ -199,6 +199,8 @@ function visitFriend(i,n,up,pick) {
   const scene=friendStories(i,r.done)[n];
   const path=scene.paths[pick], line=path ? path.line : scene.line;
   const options=path ? path.ends : scene.paths;
+  if (!replay && storyCheck(scene.title,options.map(c=>FRIEND_WORDS[c.reply]),
+    options.map(c=>replyData(c.reply)),()=>visitFriend(i,n,up,pick),up)) return;
   const last=path ? replyData(path.reply) : null;
   show(visitFriend,up,header(p.name,friendHearts(r.done.length)) +
     friendStage(i,path ? "curious" : "calm",replay ? "Replay" : "Story "+(n+1)+" of 3") +
@@ -256,6 +258,7 @@ function festivalNight() {
     closing==="thanks" ? "こちらこそ、ありがとう！|Kochira koso, arigatou!|We should be thanking you!" :
     "はい、また明日！|Hai, mata ashita!|Yes, see you tomorrow!");
   const choices=[{reply:"thanks"},{reply:"tomorrow"}];
+  if (!closing && storyCheck("Lantern festival",[1,47],choices.map(c=>replyData(c.reply)),festivalNight,friends)) return;
   show(festivalNight,friends,header("Lantern festival") +
     `<div class="nightArt">${villageScene(SKIES[3])}<div>${FRIENDS.map((_,i)=>personArt(i,"happy")).join("")}</div></div>
     <p class="stageText">${esc(details.join(" "))}</p>${speechBubble(line)}

@@ -239,6 +239,11 @@ function trailFight(i, node) {
   const enemy = boss ? t.boss : FOES[node];
   const back = () => trailMap(i);
   if (!state.fight) {
+    if (node===4 && !state.bestHunt) {
+      const h=HUNTS[i], replies=[...h.routes.map(r=>r[0]),...h.calls.map(c=>c[2])];
+      if (storyCheck(h.enemy, replies.map(k=>FRIEND_WORDS[k]),replies.map(replyData),()=>trailFight(i,node),back)) return;
+    } else if (node!==4 && !state.won.includes(3) &&
+        storyCheck(t.title,REGION_WORDS[i],t.turns,()=>trailFight(i,node),back)) return;
     state.fight = newDuel(i, node, state);
     persist();
   }

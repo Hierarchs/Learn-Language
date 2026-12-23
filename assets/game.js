@@ -146,10 +146,11 @@ function updateLink() {
 }
 
 function village() {
-  const ready = readyScenes();
+  const ready = readyScenes(), reviews=storyDue(), storyCount=Object.keys(S.storyWords || {}).length;
   const d = due().length, n = S.learned, nextOpen = canLearn(n), hall = KANA_ROWS.findIndex((_, i) => !S.halls[i]);
   let cta, go;
   if (d) { cta = `Fight the Hush: ${d} fading ${d === 1 ? "word" : "words"}`; go = battle; }
+  else if (reviews.length) { cta = "Review story words · " + Math.min(5,reviews.length); go = () => reviewStory(); }
   else if (ready.length) { cta = "Everyday Japanese · " + SCENES[ready[0]].title; go = () => scene(ready[0]); }
   else if (nextOpen && !(S.pace && S.pace[0] === new Date().toDateString() && S.pace[1] >= 2 && hall >= 0)) { cta = `Learn: ${LESSONS[n].t}`; go = () => lesson(n); }
   else if (hall >= 0) { cta = `Read the ruins: ${KANA_ROWS[hall].t}`; go = () => ruin(hall); }
@@ -169,12 +170,14 @@ function village() {
   ${place("equipment", "装", "Equipment", equipmentSummary(), !equippedItems(S.kit).length && (regionWin(0,0) || unlockedGear("charm",0)), !n)}
   ${place("friends", "縁", "Friendships", friendSummary(), n > 0 && !S.festival, !n)}
   </div><h2 class="villageLabel">Practice</h2><div class="villageGrid">
+  ${storyCount ? place("storyShelf","言","Story words",reviews.length ? reviews.length+" due · Review up to five" : "Listen or practice anytime",reviews.length) : ""}
   ${place("elder", "長", "Elder's house", n >= LESSONS.length ? "Every lesson learned" : nextOpen ? "New words are waiting" : "Win a battle with your new words first")}
   ${place("scenes", "会", "Everyday Japanese", n ? sceneSummary() : "Finish First Voices to start", ready.length, !n)}
   ${place("fight", "闇", "The Hush", d ? d + " fading now" : learned().length ? "All words are bright. Practice is open" : "Learn some words first", d, !learned().length)}
   ${place("ruins", "石", "Glyph ruins", Object.keys(S.halls).length + " of " + KANA_ROWS.length + " halls read")}
   ${place("hana", "花", "Hana", q ? "Quest: " + q.t : "Chat by voice or text", !!q)}
   ${place("codex", "本", "Codex", learned().length + " of " + (WORDS.length + MARKET_WORDS.length) + " words found")}</div>`);
+  if ($("#storyShelf")) $("#storyShelf").onclick=storyShelf;
   $("#dawn").onclick = dawnMap;
   if ($("#timeOfDay")) $("#timeOfDay").onclick = changeSky;
   greetHome();
@@ -249,6 +252,10 @@ function wordCard(owner, up, title, badge, w, next, extra = "", praise = "She no
 }
 
 function lesson(n) {
+  if (!canLearn(n)) return elder();
+  // The Hush can restore a house with hints. Check only words that the player
+  // has never produced independently before starting the next new lesson.
+  if (n && n===S.learned && storyCheck(LESSONS[n-1].t,lessonWords(n-1),[],()=>lesson(n),elder)) return;
   const L = LESSONS[n]; let i = -1, slips = 0;
   const up = n < S.learned ? elder : village;
   const story = () => {
@@ -284,7 +291,7 @@ function lesson(n) {
     speak(ja);
     const finish = xp => {
       const first = n >= S.learned;
-      if (first) { const t = new Date().toDateString(); S.pace = [t, (S.pace && S.pace[0] === t ? S.pace[1] : 0) + 1]; S.learned = n + 1; for (let k = 0; k < 5; k++) S.words[n * 5 + k] = { st: 0, due: Date.now() }; }
+      if (first) { const t = new Date().toDateString(); S.pace = [t, (S.pace && S.pace[0] === t ? S.pace[1] : 0) + 1]; S.learned = n + 1; addLessonWords(n); }
       gain((first ? 25 : 5) + xp, "win");
       show(lesson, village, `<div class="grow"></div><div class="cloth center stamped lessonPage"><div class="glyph" lang="ja">${ja}</div>${hanko(xp && !slips ? 3 : 2)}</div><div class="center"><h1 class="result" style="margin:16px 0 8px">${first ? "Five words returned" : "Lesson repeated"}</h1><p class="reward">+${rollUp((first ? 25 : 5) + xp)} XP</p><p id="tale">${first ? "They are faint, and the Hush has noticed. Pull them from memory now, while it's hard. That is what makes them stay." : "Your words are a little steadier."}</p></div><div class="grow"></div><div class="stack">${first ? '<button class="btn" id="f">Defend them</button>' : ""}<button class="btn alt" id="useIt">Use it in conversation</button><button class="btn alt" id="v">Back to the village</button></div>`);
       if (first) { leaves(L.w.map(w => w[0]).join("")); typeOut($("#tale")); }
@@ -452,18 +459,21 @@ function talk() {
 }
 
 function hanaRules(q, trip) {
-  const known = learned().map(i => WORDS[i].ja + " (" + WORDS[i].en + ")").join(", ");
+  const known = [...learned().filter(i=>recalled(S.words[i])).map(i=>WORDS[i]),
+    ...Object.keys(S.storyWords || {}).filter(id=>recalled(storyRecord(id))).map(storyWord)]
+    .map(w=>w.ja+" ("+w.en+")").join(", ");
   const phrases = LESSONS.slice(0, S.learned).map(l => l.p[0]).join(" / ");
   return `You are Hana (はな), a warm, curious villager in a gentle fantasy game that teaches real, modern, polite Japanese to an adult beginner. Stay in character. The villagers' "old tongue" is ordinary Japanese; never invent words.
 SCENE: ${trip ? trip.chat : q ? q.scene : "A relaxed chat outside Hana's house about anything the learner brings up."}
 ${q ? "LEARNER'S GOAL: " + q.goal : ""}
 ${!q ? friendContext() : ""}
 ${!q && !trip ? `TIME: It is ${clockSky().id} for the learner. Open with the greeting that fits it.` : ""}
-WORDS THE LEARNER HAS SEEN: ${known}. PHRASES: ${phrases}.
-REVIEW WORDS: ${learned().filter(i => S.words[i].needsRecall || S.words[i].due <= Date.now()).slice(0,5).map(i => WORDS[i].ja).join(", ")}.
+WORDS RECALLED AT LEAST ONCE: ${known || 'None yet'}. PHRASES SEEN, NOT NECESSARILY KNOWN: ${phrases}.
+REVIEW WORDS: ${[...storyDue().filter(id=>recalled(storyRecord(id))).map(id=>storyWord(id).ja),
+  ...learned().filter(i=>recalled(S.words[i]) && (S.words[i].needsRecall || S.words[i].due<=Date.now())).map(i=>WORDS[i].ja)].slice(0,5).join(", ")}.
 RULES
 - When relevant, prompt the learner to recall one review word in a new situation. Wait for their reply before giving a model. Accept natural alternatives.
-- Reply with one or two very short sentences in です/ます style, mostly from known words. Use at most two new words per reply, only if context makes them guessable. Usually end with an easy question.
+- Use one short, natural sentence at a time in です/ます style. Prefer recalled words. If a new word is necessary, introduce only one, explain it in "en" and model its use in "suggest" before expecting it in a reply. When the learner struggles, simplify and reuse the same words. Usually end with an easy question.
 - Write "ja" in hiragana (katakana for loanwords), no kanji, with spaces between phrases.
 - The learner's text comes from speech recognition or typing. It may be kanji, kana, romaji, or slightly misheard. Assume the most sensible meaning.
 - If they make a mistake, first respond naturally to what they meant, repeating the correct form in your own reply. Also fill "fix" for one important mistake only. Do not fix spelling, script choice, spacing or missing punctuation.

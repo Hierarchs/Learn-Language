@@ -9,7 +9,7 @@
   const tap=s=>{
     const b=$(s);
     check(b && !b.disabled && b.getClientRects().length,"Missing control "+s);
-    b.click();
+    b.click(); passWords();
     fits(s);
   };
   const item=k=>tap('[data-item="'+k+'"]');
@@ -96,7 +96,7 @@
   check(fight(0).hearts===2,"Rabbit only once");
   trailState(0).fight=null;
   S.kit={weapon:"bow",charm:"bell"};
-  trailFight(0,4);
+  trailFight(0,4); passWords();
   skill("counter"); solve(0);
   check(fight(0).hp===13 && fight(0).combo===2,"Bow and bell synergy");
   trailState(0).fight=null;

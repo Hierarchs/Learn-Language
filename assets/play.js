@@ -58,7 +58,7 @@ function practiceLog() {
       <p class="dim">Personal best · ${S.best} day${S.best === 1 ? "" : "s"}</p></div>
     <div class="calendar">${row}</div>
     <p>${status}</p>
-    <p class="dim small">Earn XP or win a replay to mark the day. Each day counts once and ends at local midnight. Missing a full day resets your streak. Your best stays with you.</p>
+    <p class="dim small">Recall a story word, earn XP or win a replay to mark the day. Each day counts once and ends at local midnight. Missing a full day resets your streak. Your best stays with you.</p>
     <div class="grow"></div><button class="btn" data-back>Back to the village</button>`);
 }
 function refreshStreak() {

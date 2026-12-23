@@ -20,6 +20,10 @@ window.reply = JSON.stringify({ja: "こんにちは。 おげんきですか。"
 SEED = """() => {
   S.intro = true; S.learned = 6; S.model = "m";
   for (let k = 0; k < 30; k++) S.words[k] = {st: 2, due: Date.now() + 9e8};
+  // This suite times the narrator after the vocabulary check.
+  S.storyWords={};
+  for (const id of [...FORK_WORDS[0], ...GUARDIAN_WORDS[0], ...WITNESS_WORDS[0]])
+    if (!S.words[id]) S.storyWords[id]={st:1,due:Date.now()+9e8};
   persist(); village();
 }"""
 

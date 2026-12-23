@@ -1,0 +1,28 @@
+.studyBar { margin:0 1px 16px; flex:none }
+.studyBar i { background:#8fd3a5 }
+.studyIntro b { font-size:21px }
+.studyIntro p { font-size:16px }
+.studyIntro ul { list-style:none; padding:0; margin:12px 0 0; line-height:1.25 }
+.studyIntro li { padding:8px 0; border-top:1px dashed #20375c44 }
+.studyIntro li:before { content:"◆"; font-size:13px; color:#a24f28; margin-right:10px }
+.studyCard h1,.studyPrompt h1 { margin:11px 0; font-size:clamp(25px,8vw,36px) }
+.studyCard h2 { margin:14px 0 2px }
+.studyCard small,.studyPrompt small { color:#465979; font-size:15px; font-weight:bold }
+.studyActions,.studyTip,#wordForm { margin:16px 0 0 }
+.studyTip { margin-bottom:18px; line-height:1.55 }
+.studyTools { justify-content:center; margin:12px auto 0 }
+#wordNote { min-height:16px; margin:6px 0 12px }
+.storyLines { margin:5px 0 0 }
+.storyExample { width:100%; background:#152a4b; text-align:left; border-radius:10px; padding:12px 14px; margin:0 0 7px }
+.storyExample b,.storyExample small { display:block }
+.storyExample b { color:#ffe4a4; font-size:19px }
+.storyExample small { font-size:15px; margin:1px 0 4px; color:#c4d6ee }
+.storyExample:active,.soundGrid button:active { background:#375685 }
+#sounds { text-align:center; margin-bottom:6px }
+.soundGrid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px }
+.soundGrid button { background:var(--deep); border:1px solid #587497; border-radius:10px; min-height:58px }
+.soundGrid b,.soundGrid small { display:block; font-size:21px }
+.soundGrid small { font-size:13px; color:#ffd794 }
+#storyShelf { grid-column:1/-1; display:flex; flex-direction:row; align-items:center; gap:11px }
+#storyShelf .mark { flex:none; margin:0 }
+@media(max-width:360px) { .soundGrid { grid-template-columns:repeat(4,minmax(0,1fr)) } }

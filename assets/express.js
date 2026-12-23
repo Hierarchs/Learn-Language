@@ -134,6 +134,8 @@ function railInterview(t,wrong=0) {
   const second=t.stage.endsWith("2"), got=t.stage.startsWith("clue");
   const slot=second ? 1-t.first : t.first;
   const index=RAIL_CASES[t.id].pair[slot], p=RAIL_CLUES[index], puzzle=railPuzzle(t.roll);
+  if (!got && !wrong && storyCheck(p.topic,WITNESS_WORDS[index],
+    [replyData("rail"+index+"0")],()=>railInterview(t),express)) return;
   const options=puzzle.prompts[slot].map(k=>({reply:"rail"+index+k,number:k}));
   const mistake=p.questions[wrong];
   const line=storyLine(got ? p.answers[puzzle.facts[slot]][0] : wrong ? mistake[4] : p.intro);

@@ -4,7 +4,7 @@
   const tap = s => {
     const b = $(s);
     assert(b && !b.disabled && b.getClientRects().length, "Missing or hidden " + s);
-    b.click();
+    b.click(); passWords();
     assert(document.documentElement.scrollWidth <= innerWidth, "Overflow after " + s);
   };
   const reply = s => { $("#friendReply").value=s; tap("#sayToFriend button.link"); };

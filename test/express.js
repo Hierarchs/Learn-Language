@@ -4,7 +4,7 @@
   const tap=selector=>{
     const b=$(selector);
     check(b && !b.disabled && b.getClientRects().length,"Missing control "+selector);
-    b.click();
+    b.click(); passWords();
     check(!/undefined|NaN/.test(app.innerText),"Bad label after "+selector);
     check(document.documentElement.scrollWidth<=innerWidth,"Overflow after "+selector);
   };

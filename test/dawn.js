@@ -5,7 +5,7 @@
   const tap=sel=>{
     const el=$(sel);
     check(el && !el.disabled && el.getClientRects().length,"Missing control "+sel);
-    el.click();
+    el.click(); passWords();
     check(!/undefined|NaN/.test(app.innerText),"Bad copy after "+sel);
     check(document.documentElement.scrollWidth<=innerWidth,"Overflow after "+sel);
   };

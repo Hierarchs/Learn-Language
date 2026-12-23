@@ -2,13 +2,23 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.3)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.4/downloads/Kotonoha-Trails.apk?v=2.4)
 
-**[Kotonoha Trails 2.3 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.3)** · Android 8 or later
+**[Kotonoha Trails 2.4 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.4/downloads/Kotonoha-Trails.apk?v=2.4)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
 
-**New in 2.3 · A livelier village**
+**New in 2.4 · Story words**
+
+At Reed Crossing, Hana asks whether to cross a bridge or go through the forest. Learn 橋 (*hashi*, bridge) and 森 (*mori*, forest) along with the verbs you’ll hear. Then choose your path. Meet the otter and you’ll practice offering to carry something. Follow the tanuki and you’ll learn how to give directions.
+
+- **Learn what you need now.** New story scenes check up to five words or short expressions at a time. Each card has a reading, an English meaning, audio at two speeds and a usage tip. Tap the example lines to hear them. The update adds 53 words and expressions alongside the existing lessons.
+- **Already know it?** Choose **Test me first**. Recall each word in Japanese by speaking, typing kana, kanji or romaji, or tapping sounds. If you miss one, the game teaches it and asks again. You keep every correct answer and lose no hearts. You can continue as soon as you get them all right.
+- **Pick up where you left off.** Open **The Dawn Bell → Learn earlier words** to catch up on visited routes from version 2.3. Completed chapters, friendships and rewards stay intact. New conversations, guardian fights, train interviews, Adventures and Night Hunts use the same word checks. When you start another Elder lesson, the game checks any words from the previous house you restored with help but haven’t recalled yet.
+- **Review in short rounds.** Look under **Practice → Story words** in the village. A corrected miss returns in ten minutes. A first correct answer returns in four hours, with longer intervals for later independent recalls. A word you meet early moves into the regular Codex and Hush schedule when you reach its lesson.
+- **Use the words aloud.** Try an Everyday Japanese exchange from memory, then change one detail and say it again. In live chat, Hana is asked to keep turns short and introduce at most one new word at a time.
+
+**Added in 2.3 · A livelier village**
 
 - **Time of day.** The village keeps the same time as your phone, with lanterns after dark. A friend looks in to say おはよう, こんにちは or こんばんは. Until the Dawn Bell rings, the daytime sky is only mist. Finish that story and the sun comes back: sunrises, blue skies and sunsets.
 - **Tap reactions.** Tap a friend or a stall keeper. The cat says にゃー, the frog says ケロケロ, and everyone has a second reaction.
@@ -107,7 +117,7 @@ Strike, Guard, Heal and Counter each add one combo. Watch for the Hollow Stag se
 
 In Everyday Japanese, an independent reply earns 15 XP when the situation is new or due. Seeing a model or needing a correction on a due prompt schedules another try in ten minutes. Replaying early leaves the schedule alone. Turn off **Settings → Sound effects** to keep only the Japanese speech, or switch on Quiet mode to type your replies.
 
-**Settings → Update on GitHub** opens this page. Install an update only when its version is newer than the one shown in Settings.
+**Settings → Update on GitHub** opens the main branch. The 2.4 preview is available from the link at the top of this branch. Install an update only when its version is newer than the one shown in Settings.
 
 **New in 1.4:**
 
@@ -156,7 +166,7 @@ Bosses use scripted exchanges with accepted variants. They work without signing 
 
 ### Tests
 
-Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py`, `python test/fixes.py`, `python test/motion.py`, `python test/market.py` and `python test/life.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/combat.js`, `test/friends.js`, `test/equipment.js` `test/express.js` and `test/dawn.js` on isolated saves. The Dawn Bell checks cover every guardian, all three endings, ally rescues, the 16 phrases, switching tactics, resuming mid-reply, backups and replay XP. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, quiet mode, scrolling text, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py`, `python test/fixes.py`, `python test/motion.py`, `python test/market.py` and `python test/life.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/story-words.js` for vocabulary checks, retries, review schedules, 2.3 saves and catch-up. It also runs `test/combat.js`, `test/friends.js`, `test/equipment.js` `test/express.js` and `test/dawn.js` on isolated saves. The Dawn Bell checks cover every guardian, all three endings, ally rescues, the 16 phrases, switching tactics, resuming mid-reply, backups and replay XP. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, quiet mode, scrolling text, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 
@@ -164,6 +174,7 @@ Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`,
 |---|---|
 | `downloads/Kotonoha-Trails.apk` | Current Android preview |
 | `assets/data.js` | Words, lessons, glyph halls and quests |
+| `assets/story-vocab.js`, `assets/story-words.js`, `assets/story-words.css` | Scene vocabulary, recall checks and review sessions |
 | `assets/game.js` | Village, lessons, reviews and Hana |
 | `assets/play.js`, `assets/play.css` | Quiet mode, daily streaks, village art and motion |
 | `assets/motion.js`, `assets/motion.css` | Scrolling text, screen changes, combat and reward animation |

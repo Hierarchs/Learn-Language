@@ -5,7 +5,7 @@
   function tap(selector) {
     const button = $(selector);
     assert(button && !button.disabled, "Missing or disabled " + selector);
-    button.click();
+    button.click(); passWords();
     assert(document.documentElement.scrollWidth <= innerWidth, "Overflow after " + selector);
   }
   function reply(text) {
