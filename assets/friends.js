@@ -103,9 +103,11 @@ function friendProfile(i, up=friends) {
     <p>${esc(p.bio)}</p></section>
     ${n<3 ? `<button id="visit" class="btn">${r.pending!==undefined ? "Continue" : "Start"} · ${esc(stories[n].title)}</button>` :
       `<div class="keepsake">${lantern(i,true)}<span><b>${p.keepsake}</b><br>${p.name}’s lantern is glowing in the village.</span></div>`}
+    ${n===3 ? '<button id="charmRack" class="link">Manage keepsakes</button>' : ""}
     ${past ? `<h2 class="memoryTitle">Memories</h2>${past}` : ""}
     ${i===0 ? '<button id="toHana" class="link">Open Hana’s live chat</button>' : ""}`);
   if ($("#visit")) $("#visit").onclick = () => visitFriend(i,n,revisit,r.pending);
+  if ($("#charmRack")) $("#charmRack").onclick=()=>equipment(revisit,"charm");
   if ($("#toHana")) $("#toHana").onclick = talk;
   app.querySelectorAll("[data-revisit]").forEach(b => b.onclick = () => visitFriend(i,+b.dataset.revisit,revisit));
 }
@@ -138,8 +140,9 @@ function responsePanel(choices) {
     <button id="replyMode" class="link small"></button></div>
     <div class="responseChoices">${options.map((a,j)=>`<button class="answerLine" data-response="${j}">
       <span lang="ja">${esc(a.ja)}</span><small>${esc(a.ro)}</small><span class="translation" hidden>${esc(a.en)}</span>
+      ${choices[j].bonus ? `<small class="aidEffect">${esc(choices[j].bonus)}</small>` : ""}
     </button>`).join("")}</div>
-    <div class="responseFree"><div class="small dim cue">${options.map(a=>esc(a.en)).join("  /  ")}</div>
+    <div class="responseFree"><div class="small dim cue">${options.map((a,j)=>esc(a.en)+(choices[j].bonus ? " · "+esc(choices[j].bonus) : "")).join("  /  ")}</div>
       <form id="sayToFriend" class="row"><button class="mic sm" type="button" id="mic" aria-label="Speak your reply">${MIC}</button>
       <input id="friendReply" aria-label="Reply in Japanese" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" placeholder="Kana or romaji">
       <button class="link">Send</button></form>
@@ -217,10 +220,11 @@ function visitFriend(i,n,up,pick) {
       `<div class="storyEnd"><h2 class="result">${esc(scene.title)}</h2>
       <p>${esc(result.memory)}</p>
       <div class="reward">${replay ? "Replay · Original memory kept" : "+20 XP · "+friendRank[r.done.length]}</div></div>
-      ${gift ? `<div class="keepsake">${lantern(i,true)}<span>${p.name} gave you a <b>${p.keepsake}</b>.<br>${lanternCount()}/4 lanterns lit</span></div>` : ""}
+      ${gift ? `<p class="center small">${p.name} lit a lantern · ${lanternCount()}/4 lit</p>${itemDrop("charm",i)}` : ""}
       <div class="stack"><button class="btn" id="storyNext">${gift && lanternCount()===4 ? "Visit the festival" : "Back to "+p.name}</button>
       <button id="allFriends" class="link">All friends</button></div>`);
     presentLine(result.line);
+    bindDrop();
     $("#storyNext").onclick=gift && lanternCount()===4 ? festivalNight : up;
     $("#allFriends").onclick=friends;
   });

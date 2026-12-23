@@ -67,7 +67,7 @@ function trailState(i) {
 function trailSummary() {
   const count = TRAILS.filter((_, i) => trailState(i).won.includes(3)).length;
   if (!S.learned) return "Finish First Voices to set out";
-  if (count === TRAILS.length) return "All three crests recovered";
+  if (count === TRAILS.length) return "3 crests · " + sealCount() + "/3 night seals";
   return count + "/3 crests · " + (trailOpen(count) ? TRAILS[count].title : "Learn " + LESSONS[TRAILS[count].lesson - 1].t);
 }
 
@@ -129,8 +129,8 @@ function expeditions() {
     ${TRAILS.map((t, i) => {
       const state = trailState(i), open = trailOpen(i);
       const status = !open ? (S.learned < t.lesson ? "Finish “" + LESSONS[t.lesson - 1].t + "”" : "Clear " + TRAILS[i-1].title)
-        : state.fight ? "Resume · " + t.places[state.fight.node]
-        : state.won.includes(3) ? t.crest + " crest earned" : state.won.length ? "Continue the trail" : "Set out";
+        : state.fight ? "Resume · " + (state.fight.node===4 ? HUNTS[i].enemy : t.places[state.fight.node])
+        : state.won.includes(3) ? t.crest + " crest · " + (state.bestHunt ? HUNTS[i].seal+" seal" : "Night Hunt ready") : state.won.length ? "Continue the trail" : "Set out";
       return `<button class="region" data-region="${i}" ${open ? "" : "disabled"}>${trailScene(i)}
         <span><b>${t.title}</b><small>${status}</small></span></button>`;
     }).join("")}</div>`);
@@ -153,13 +153,17 @@ function trailMap(i) {
     won(3) ? "Your crest is safe. Replay any cleared fight for practice." :
     "The way is open." + (won(1) ? " The boss starts wounded." : "") + (won(2) ? " Your shield blocks one hit." : "");
   show(trailMap, expeditions, header(t.title) + trailScene(i) +
-    `<p>${won(3) ? homeStory(i) : t.goal}</p><div class="paths">${tile(0)}
+    `<p>${won(3) ? homeStory(i) : t.goal}</p>
+      ${won(3) ? huntMarker(i) : ""}
+      ${gearLink(state.fight)}<div class="paths">${tile(0)}
       <div class="fork">${tile(1)}${tile(2)}</div>${tile(3)}</div>
       <p class="small dim center">${hint}</p>
       ${won(3) && !state.fight ? '<button id="practice" class="btn alt">Replay a fight</button>' : ""}
       ${won(3) ? `<button class="btn alt" id="localVisit">Visit ${FRIENDS[i+1].name} · Offline stories</button>` : ""}
       ${won(3) ? '<button class="link" id="homecoming">Talk to Hana about the trip</button>' : ""}`);
   app.querySelectorAll("[data-node]").forEach(b => b.onclick = () => trailFight(i, +b.dataset.node));
+  $("#loadout").onclick=()=>equipment(()=>trailMap(i));
+  if ($("#openHunt")) $("#openHunt").onclick=()=>huntBrief(i);
   if ($("#practice")) $("#practice").onclick = () => {
     app.querySelectorAll(".cleared").forEach(b => { b.disabled = false; b.querySelector("small").textContent = "Practice"; });
     $("#practice").remove();
@@ -223,6 +227,8 @@ function bindReply(card, answer, resolve, hint) {
 
 function trailFight(i, node) {
   const t = TRAILS[i], state = trailState(i), boss = node === 3;
+  if (state.fight && state.fight.node!==node) return trailMap(i);
+  if (node===4 && (!state.won.includes(3) || !trailOpen(i))) return trailMap(i);
   const enemy = boss ? t.boss : FOES[node];
   const back = () => trailMap(i);
   if (!state.fight) {
@@ -270,11 +276,9 @@ function trailFight(i, node) {
         f.ending = ending;
         a = WORDS[ending === "bell" ? 2 : 3];
       }
-      const blocked = !ok && f.shield;
+      const {blocked,saved}=takeHit(f,ok ? 0 : 1,ok);
       if (ok) f.hp--;
       else {
-        if (blocked) f.shield = false;
-        else f.hearts--;
         if (!f.missed.includes(a.ja)) f.missed.push(a.ja);
       }
       if (!scene) {
@@ -289,7 +293,7 @@ function trailFight(i, node) {
       }
       if (!f.hp || !f.hearts) return finish(a);
       persist();
-      let title = blocked ? "Shield held" : "Hit taken · −1 heart";
+      let title = saved ? "Paper rabbit saved 1 heart" : blocked ? "Shield held" : "Hit taken · −1 heart";
       if (ok) {
         title = card.options ? "Parry! −1 HP" : "Hit! −1 HP";
         if (f.rescue) title = i === 0 ? "Ren steps into the light." : "The spell weakens.";
@@ -301,7 +305,7 @@ function trailFight(i, node) {
         ${!ok && !scene ? `<div class="small">${esc(a.tip)}</div>` : ""}
         </div><button class="btn" id="continue">Continue</button>`);
       if (f.rescue && ok) effects.play("correct");
-      else combatEffect(ok ? "hit" : blocked ? "block" : "hurt");
+      else combatEffect(ok ? "hit" : blocked || saved ? "block" : "hurt");
       if (ok && !f.rescue) $(".bar i").classList.add("damage");
       speak(a.ja);
       $("#continue").onclick = turn;
@@ -320,6 +324,8 @@ function trailFight(i, node) {
   }
 
   function finish(answer) {
+    if (f!==state.fight) return;
+    if (node===4) return finishHunt(i,f);
     const win = f.hp === 0, first = win && !state.won.includes(node);
     const xp = first ? (boss ? bossReward(f) : 20) : 0;
     if (first) state.won.push(node);
@@ -342,6 +348,8 @@ function trailFight(i, node) {
       `<div class="center"><h2 class="result" style="margin-top:16px">${title}</h2>
         ${xp ? `<p class="reward">+${xp} XP${boss ? " · " + t.crest + " crest" : ""}</p>` : ""}
         <p>${text}</p>
+        ${first && node===0 ? itemDrop("weapon",i) : ""}
+        ${first && boss ? `<p class="reward">Night Hunt unlocked · ${HUNTS[i].enemy}</p>` : ""}
         ${f.report && !f.rescue ? `<div class="duelEnd">${duelReport(f)}</div>` : ""}
         ${answer && (!f.report || f.rescue) ? `<p lang="ja">${esc(answer.ja)}</p><div>${esc(answer.en)}</div><button class="link" data-say="${answer.ja}">Hear it</button>` : ""}
         ${f.missed.length ? `<p class="small dim">Practice again · ${f.missed.map(esc).join(" / ")}</p>` : ""}
@@ -355,6 +363,7 @@ function trailFight(i, node) {
       $(".vista").classList.add("finisher");
     }
     if (answer) speak(answer.ja);
+    bindDrop();
     $("#map").onclick = back;
     if ($("#retry")) $("#retry").onclick = () => trailFight(i, node);
     if ($("#visitRescued")) $("#visitRescued").onclick=()=>friendProfile(i+1,back);

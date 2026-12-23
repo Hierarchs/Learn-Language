@@ -52,13 +52,13 @@ function trailScene(i, node = -1, hit = false) {
   ];
   let focus = "";
   if (node >= 0) {
-    const rows = TRAIL_MASKS[node === 3 ? 3+i : node];
+    const rows = node===4 ? HUNT_MASKS[i] : TRAIL_MASKS[node === 3 ? 3+i : node];
     const palette = {"#":"#0c1429", "*":light, "o":gold, "+":"#fff6d9"};
     let pixels = "";
     rows.forEach((line, y) => [...line].forEach((c, x) => {
       if (palette[c]) pixels += `<path fill="${palette[c]}" d="M${x-8} ${y}h1v1h-1ZM${7-x} ${y}h1v1h-1Z"/>`;
     }));
-    focus = `<ellipse cx="170" cy="139" rx="54" ry="7" opacity=".4"/>
+    focus = `${node===4 ? `<circle cx="170" cy="73" r="61" fill="#080e28" opacity=".72"/><circle cx="170" cy="73" r="58" fill="none" stroke="${gold}" stroke-width="1" stroke-dasharray="1 5"/>` : ""}<ellipse cx="170" cy="139" rx="54" ry="7" opacity=".4"/>
       <g class="${hit ? "hit" : "drift"}"><g transform="translate(170 26) scale(6)" shape-rendering="crispEdges">${pixels}</g></g>`;
   }
   const lights = Array.from({length: 36}, (_, k) => `<circle cx="${(k*61+19)%340}" cy="${(k*k*13+9)%133}" r="${k%3===0?1.4:.7}"/>`).join("");
@@ -67,7 +67,7 @@ function trailScene(i, node = -1, hit = false) {
     <path fill="url(#dusk${i})" d="M0 0H340V156H0Z"/>
     <circle cx="246" cy="40" r="33" fill="${gold}" opacity=".15"/><circle cx="246" cy="40" r="24" fill="${gold}"/>
     <path fill="${hill}" opacity=".66" d="M0 26L80 79 115 46 176 82 214 54 235 70 321 30 340 42V149H0Z"/>
-    ${landmarks[i]}
+    ${landmarks[i]}${node===4 ? '<path fill="#100f35" opacity=".48" d="M0 0H340V156H0Z"/>' : ""}
     <g fill="${gold}">${lights}</g>${focus}</svg>`;
 }
 

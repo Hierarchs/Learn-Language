@@ -24,9 +24,10 @@ const PATTERNS = [
 
 function newDuel(i, node, state) {
   const boss = node === 3;
-  const max = [6, 8, 8, 13 + i][node] - Number(boss && state.won.includes(1));
+  const kit = validKit(S.kit);
+  const max = [6, 8, 8, 13 + i, HUNTS[i].hp][node] - Number(boss && state.won.includes(1));
   return { node, max, hp:max, hearts:3, shield:boss && state.won.includes(2), hints:[], missed:[],
-    round:0, combo:0, bag:[], healWord:null, healed:false, action:null, curse:"", calls:0,
+    round:0, kit, combo:kit.charm==="ticket" ? 1 : 0, bag:[], healWord:null, healed:false, action:null, curse:"", calls:0,
     mirror:i === 2 && Math.random() < .5 };
 }
 
@@ -47,8 +48,10 @@ function drawWord(i, f) {
 }
 
 function intent(i, f) {
-  const pattern = PATTERNS[f.node === 3 ? i + 3 : f.node];
-  const id = pattern[f.round % pattern.length];
+  const hunt=f.node===4, phase=hunt && f.aidRound!==undefined;
+  const pattern = hunt ? HUNTS[i].pattern[phase ? 1 : 0] : PATTERNS[f.node === 3 ? i + 3 : f.node];
+  const step = phase ? f.round-f.aidRound : f.round;
+  const id = pattern[step % pattern.length];
   const [name, damage, tip, voice] = MOVES[id];
   return {id, name, damage, tip, voice};
 }
@@ -56,16 +59,28 @@ function intent(i, f) {
 // The menu and the resolver use the same damage, cost and availability.
 function skills(i, f) {
   const move = intent(i, f);
-  const dmg = n => Math.max(0, n - (f.curse === "veil" ? 2 : 0));
+  const weapon=(f.kit || {}).weapon;
+  const bonus={
+    strike: weapon==="blade" && f.combo>0 ? 1 : 0,
+    guard: weapon==="brush" ? 1 : 0,
+    magic: weapon==="fan" && move.damage ? 2 : 0,
+    counter: weapon==="bow" ? 2 : 0,
+    ultimate: weapon==="brush" ? 2 : 0
+  };
+  const damage=(k,n)=>{
+    const penalty=f.curse==="veil" ? 2 : 0;
+    const base=Math.max(0,n-penalty), power=Math.max(0,n+bonus[k]-penalty);
+    return {power, bonus:power-base};
+  };
   const fox = f.node === 1, bell = f.node === 2;
   return {
-    strike: {name:"Strike", power:dmg(fox ? 3 : 2), task:"Recall", lock:f.curse === "steal" && "Word stolen"},
-    guard: {name:"Guard", power:dmg(bell ? 2 : move.damage ? 1 : 0), task:"Block", block:true, lock:f.curse === "ice" && "Frozen"},
-    magic: {name:"Magic", power:dmg(4), task:"Phrase", cost:1, lock:f.combo < 1 && "Needs 1 combo"},
+    strike: {name:"Strike", ...damage("strike",fox ? 3 : 2), task:"Recall", lock:f.curse === "steal" && "Word stolen"},
+    guard: {name:"Guard", ...damage("guard",bell ? 2 : move.damage ? 1 : 0), task:"Block", block:true, lock:f.curse === "ice" && "Frozen"},
+    magic: {name:"Magic", ...damage("magic",4), task:"Phrase", cost:1, lock:f.combo < 1 && "Needs 1 combo"},
     heal: {name:"Heal", power:0, task:"Recall · +1 heart", block:true,
       lock:f.healed ? "Already used" : f.hearts === 3 ? "Full health" : f.healWord === null && "Miss a word first"},
-    counter: {name:"Counter", power:dmg(3), task:"Interrupt", block:true, lock:!move.voice && "Voice only"},
-    ultimate: {name:"Ultimate", power:dmg(7), task:"2 replies", block:true, cost:3, lock:f.combo < 3 && "Needs 3 combo"}
+    counter: {name:"Counter", ...damage("counter",3), task:"Interrupt", block:true, lock:!move.voice && "Voice only"},
+    ultimate: {name:"Ultimate", ...damage("ultimate",7), task:"2 replies", block:true, cost:3, lock:f.combo < 3 && "Needs 3 combo"}
   };
 }
 
@@ -85,6 +100,7 @@ function commitSkill(i, f, key) {
   } else {
     a.turn = key === "ultimate" ? 0 : f.calls++ % 3;
     a.mirror = f.mirror;
+    if (f.node===4 && key==="counter") a.hunt=true;
   }
   persist();
 }
@@ -125,6 +141,7 @@ function duelAnswer(i, a) {
     const [ja,ro,en,alt,tip] = LESSONS[a.lesson].p;
     return {ja,ro,en,alt,tip};
   }
+  if (a.hunt) return huntAnswer(i,a.turn);
   if (a.key === "ultimate") return ultimateLine(i,a.turn,a.mirror);
   const line = trailLine(TRAILS[i],a);
   // The Hush copies voices. Adapt the objective to the encounter.
@@ -137,6 +154,18 @@ function duelAnswer(i, a) {
     return {...line,prompt:orders[i][a.turn]};
   }
   return line;
+}
+
+// Shields absorb the entire hit first. A missed answer can then spend
+// the paper rabbit once, even if the mistake happens during a rescue.
+function takeHit(f,incoming,ok) {
+  const blocked = incoming>0 && f.shield;
+  if (blocked) f.shield=false;
+  const saved = !ok && !blocked && incoming>0 && (f.kit || {}).charm==="rabbit" && !f.spent;
+  if (saved) f.spent="rabbit";
+  const lost = blocked ? 0 : Math.min(incoming-Number(saved), f.hearts);
+  f.hearts-=lost;
+  return {blocked,lost,saved};
 }
 
 function settleDuel(i, f, ok) {
@@ -153,18 +182,25 @@ function settleDuel(i, f, ok) {
   const damage = ok ? Math.min(f.hp, skill.power) : 0;
   const healing = ok && a.key === "heal";
   if (healing) { f.hearts++; f.healed = true; }
+  const charm=(f.kit || {}).charm;
+  const cup=ok && a.key==="magic" && charm==="cup" && !f.spent && f.hearts<3;
+  if (cup) { f.hearts++; f.spent="cup"; }
   f.hp -= damage;
   const interrupt = ok && (a.key === "counter" || a.key === "ultimate");
   f.curse = !interrupt && ["steal","veil","ice"].includes(move.id) ? move.id : "";
   const incoming = !f.hp || (ok && skill.block) ? 0 : ok ? move.damage : Math.max(1, move.damage);
-  const blocked = incoming > 0 && f.shield;
-  if (blocked) f.shield = false;
-  const lost = blocked ? 0 : Math.min(incoming, f.hearts);
-  f.hearts -= lost;
-  f.combo = !ok ? 0 : skill.cost ? f.combo - skill.cost : Math.min(3, f.combo + 1);
+  const {blocked,lost,saved}=takeHit(f,incoming,ok);
+  const bell=ok && charm==="bell" && a.key==="counter" && f.combo<2;
+  f.combo = !ok ? 0 : skill.cost ? f.combo - skill.cost : Math.min(3, f.combo + (bell ? 2 : 1));
   f.round++;
   f.action = null;
-  return {damage, lost, blocked, healing, interrupt, ok, key:a.key, name:skill.name};
+  if (f.node===4 && f.hp && f.hearts && !f.aid && f.hp<=f.max/2) {
+    f.aid="pending";
+    f.aidRound=f.round;
+  }
+  const perk=saved ? "Paper rabbit saved 1 heart" : cup ? "Painted cup +1 heart" : bell ? "Brass bell +1 combo" : "";
+  return {damage, lost, blocked, saved, healing, interrupt, ok, key:a.key, name:skill.name, perk,
+    boosted:!!(skill.bonus && damage>skill.power-skill.bonus)};
 }
 
 const GLYPHS = {
@@ -179,14 +215,14 @@ const skillIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 
 function duelView(i, f, hit) {
   const t = TRAILS[i], move = intent(i,f), n = f.node;
-  const enemy = n === 3 ? t.boss : FOES[n];
+  const enemy = n===4 ? HUNTS[i].enemy : n === 3 ? t.boss : FOES[n];
   const art = trailScene(i,n,!!(hit && hit.damage));
   const combo = [1,2,3].map(k => `<i class="${k<=f.combo ? "charged" : ""}"></i>`).join("");
   const status = {steal:"Strike sealed", veil:"−2 damage", ice:"Guard frozen"}[f.curse];
-  const float = hit ? (hit.healing ? "+1" : hit.damage ? "−"+hit.damage : hit.blocked ? "Blocked" : hit.lost ? "Miss" : "Parry") : "";
+  const float = hit ? (hit.healing ? "+1" : hit.damage ? "−"+hit.damage : hit.blocked ? "Blocked" : hit.saved ? "Saved" : hit.lost ? "Miss" : "Parry") : "";
   const from = (f.hp + (hit ? hit.damage : 0))*100/f.max;
-  return header(t.places[n], heartMeter(f)) + `<div class="battlefield">
-    ${art}<span class="round">Turn ${f.round+1}</span>
+  return header(n===4 ? HUNTS[i].site : t.places[n], heartMeter(f)) + `<div class="battlefield">
+    ${art}${gearBadge(f)}<span class="round">${n===4 ? (f.aid ? "Phase 2 · " : "Phase 1 · ") : ""}Turn ${f.round+1}</span>
     ${f.shield ? '<span class="blessing">Shield</span>' : ""}
     ${float ? `<b class="damagePop" aria-hidden="true">${float}</b>` : ""}
     </div>
@@ -198,7 +234,7 @@ function duelView(i, f, hit) {
         <small>${move.tip}</small>
       </div>
       <div class="combo"><span>Combo</span>${combo}<b>${f.combo}/3</b>
-        <small>${status || (f.combo===3 ? "Ultimate ready" : ["","Weak to Strike","Weak to Guard",""][n])}</small>
+        <small>${status || (f.combo===3 ? "Ultimate ready" : (n===4 ? f.aid ? "Night Hunt" : "Ally at "+f.max/2+" HP" : ["","Weak to Strike","Weak to Guard",""][n]))}</small>
       </div>
     </div>`;
 }
@@ -207,13 +243,14 @@ function duelMenu(i, f) {
   const actions = Object.entries(skills(i,f)).map(([key,skill]) => {
     const desc = skill.lock || (key === "guard" && !skill.power ? "Block · 0 dmg" :
       skill.task + (key === "heal" ? "" : " · " + skill.power + " dmg"));
-    return `<button class="move ${key}" data-skill="${key}" ${skill.lock ? "disabled" : ""}>
-        ${skillIcon(key)}<span><b>${skill.name}</b>${skill.cost && !skill.lock ? `<em aria-label="Costs ${skill.cost} combo">−${skill.cost}</em>` : ""}<small>${desc}</small></span>
+    return `<button class="move ${key}${skill.bonus && !skill.lock ? " powered" : ""}" data-skill="${key}" ${skill.lock ? "disabled" : ""}>
+        ${skillIcon(key)}<span><b>${skill.name}</b>${skill.cost && !skill.lock ? `<em aria-label="Costs ${skill.cost} combo">-${skill.cost}</em>` : ""}<small>${desc}</small></span>
       </button>`;
   }).join("");
   return `<div class="moves">${actions}</div>
     <details class="fieldGuide"><summary>How to battle</summary>
-    <p>Pick a move, then answer in Japanese. You act first. Finish the enemy and it can’t hit back. Miss and lose at least one heart.</p>
+    ${gearGuide(f)}
+    <p>Pick a move, then answer in Japanese. You act first. Finish the enemy and it can’t hit back. A miss costs at least one heart before shields or gear.</p>
     <p>Strike from memory. Guard blocks damage if you ${modeCopy("hear","read")} the word correctly. It deals damage against attacks and Bell Mimics. Counter a voice move to stop both its damage and its curse.</p>
     <p>Strike, Guard, Heal and Counter build one combo each. Magic spends one to assemble a phrase. Ultimate spends three on two replies and stops the enemy’s move. A miss resets your combo.</p>
     <p>Once per battle, Heal lets you recall a missed word to recover a heart and block damage. Your shield, if earned, absorbs one hit.</p></details>`;
@@ -223,6 +260,8 @@ function duelReport(f) {
   const h = f.report;
   if (!h) return "";
   const parts = [!h.ok ? "Miss" : h.healing ? "+1 heart" : h.name + " · " + h.damage + " dmg"];
+  if (h.boosted) parts.push("Weapon boost");
+  if (h.perk) parts.push(h.perk);
   if (h.blocked) parts.push("Shield held");
   if (h.lost) parts.push("Lost " + h.lost + (h.lost === 1 ? " heart" : " hearts"));
   if (h.interrupt) parts.push("Interrupted");
@@ -256,11 +295,12 @@ function wordSpell(a, answer, resolve) {
 
 function duel(i, f, finish, rescue, result) {
   const state = trailState(i), a = f.action, back = () => trailMap(i);
+  if (f.aid==="pending") return huntChoice(i,f,()=>duel(i,f,finish,rescue));
   const top = duelView(i, f, result);
   if (!a) {
-    show(duel, back, top + duelReport(f) + duelMenu(i, f));
+    show(duel, back, top + huntSupport(i,f) + duelReport(f) + duelMenu(i, f));
     if (result) {
-      combatEffect(result.blocked || result.healing || result.key === "guard" && result.ok ? "block" : result.ok ? "hit" : "hurt");
+      combatEffect(result.blocked || result.saved || result.healing || result.key === "guard" && result.ok ? "block" : result.ok ? "hit" : "hurt");
       if (result.lost) $(".hearts").classList.add("lost");
       if (result.ok && ["magic","ultimate"].includes(result.key)) {
         $(".battlefield").classList.add("burst");

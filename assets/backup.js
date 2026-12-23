@@ -36,10 +36,13 @@ function cleanSave(o) {
     if (!from) return;
     const list = (a, max) => Array.isArray(a) ? [...new Set(a.filter(n => Number.isInteger(n) && n >= 0 && n < max))] : [];
     s.trails[t.id] = { won: list(from.won, 4), weak: list(from.weak, s.learned * 5), fight: null };
+    const best=whole(from.bestHunt,1e6);
+    if (best && s.learned>=t.lesson && s.trails[t.id].won.includes(3)) s.trails[t.id].bestHunt=best;
     if (t.id === "cedar" && ["bell","lantern"].includes(from.ending) && s.trails[t.id].won.includes(3))
       s.trails[t.id].ending = from.ending;
   });
   restoreFriends(s,o);
+  s.kit=validKit(o.kit,s);
   return s;
 }
 
@@ -60,7 +63,7 @@ function reviewBackup(text) {
   const crests = s => TRAILS.filter(t => ((s.trails || {})[t.id] || { won: [] }).won.includes(3)).length;
   const rows = [
     ["XP", s => s.xp], ["Lessons learned", s => s.learned], ["Glyph halls", s => Object.keys(s.halls).length],
-    ["Crests", crests], ["Friendship hearts", s => FRIENDS.reduce((sum,_,i)=>sum+friendRecord(i,s).done.length,0)], ["Last practiced", s => s.day || "Never"]
+    ["Crests", crests], ["Night seals", s=>sealCount(s)], ["Friendship hearts", s => FRIENDS.reduce((sum,_,i)=>sum+friendRecord(i,s).done.length,0)], ["Last practiced", s => s.day || "Never"]
   ];
   show(reviewBackup, settings0, header("Restore backup") + `<p>This replaces the progress on this phone. It can't be undone.</p>
     <table class="compare"><tr><th></th><th>This phone</th><th>Backup</th></tr>

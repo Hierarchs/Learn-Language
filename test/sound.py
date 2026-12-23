@@ -12,7 +12,7 @@ window.Native = {
   save: value => localStorage.save = value,
   speak: text => window.spoken = text,
   stopSpeaking() {}, listen() {}, cancelListening() {},
-  appVersion: () => "1.7",
+  appVersion: () => "1.8",
   account: () => JSON.stringify({connected:false})
 };
 window.clips = [];
@@ -52,7 +52,7 @@ def test_game(page):
     assert not page.locator("a.updateLink").count()
     page.click("#set")
     assert js("clips.length === 1 && S.xp === 45 && S.effects")
-    assert "Version 1.7" in page.inner_text(".updateRow")
+    assert "Version 1.8" in page.inner_text(".updateRow")
     check_link("settings")
     page.click("#effects")
     assert page.get_attribute("#effects", "aria-pressed") == "false"
@@ -93,17 +93,17 @@ def test_game(page):
     }""")
     stats = js("""() => {
       clips.length = 0;
-      for (const name of ["step","correct","retry","hit","block","hurt","retreat","bond","magic","ultimate","win"])
+      for (const name of ["step","correct","retry","hit","block","hurt","retreat","bond","equip","magic","ultimate","win"])
         effects.play(name);
       gain(15, "win");
       return clips;
     }""")
-    assert len(stats) == 12 and len({c["energy"] for c in stats}) == 12
+    assert len(stats) == 13 and len({c["energy"] for c in stats}) == 13
     assert all(.04 < c["peak"] < .5 and c["energy"] > 1 for c in stats), stats
     assert stats[-1]["length"] > stats[-2]["length"]
     assert js("S.xp === 60")
     assert not errors, errors
-    print("PASS: 12 distinct audio cues, mute, speech, pause, old saves and GitHub links")
+    print("PASS: 13 distinct audio cues, mute, speech, pause, old saves and GitHub links")
 
 
 with sync_playwright() as p:
