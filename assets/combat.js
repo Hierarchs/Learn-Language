@@ -25,17 +25,21 @@ const PATTERNS = [
 function newDuel(i, node, state) {
   const boss = node === 3;
   const kit = validKit(S.kit);
-  const max = [6, 8, 8, 13 + i, HUNTS[i].hp, 9+Math.min(6,Math.floor(S.learned/3))][node] - Number(boss && state.won.includes(1));
+  const max = node===DAWN_NODE ? dawnHealth(state) : [6, 8, 8, 13 + i, HUNTS[i].hp, 9+Math.min(6,Math.floor(S.learned/3))][node] - Number(boss && state.won.includes(1));
   return { node, max, hp:max, hearts:3, shield:boss && state.won.includes(2), hints:[], missed:[],
     round:0, kit, combo:kit.charm==="ticket" ? 1 : 0, bag:[], healWord:null, healed:false, action:null, curse:"", calls:0,
     mirror:i === 2 && Math.random() < .5 };
 }
 
 function encounterState(i,f) {
+  if (f.node===DAWN_NODE) return dawnBook().active;
   return f.node===TRAIN_NODE ? railBook().trip : trailState(i);
 }
+function fullDeck(f) {
+  return f && (f.node===TRAIN_NODE || f.node===DAWN_NODE);
+}
 function regionWords(i,f) {
-  if (f && f.node===TRAIN_NODE) return learned();
+  if (fullDeck(f)) return learned();
 
   const t = TRAILS[i];
   return learned().filter(k => k >= t.start && k < t.lesson * 5);
@@ -44,7 +48,7 @@ function regionWords(i,f) {
 function drawWord(i, f) {
   if (!f.bag.length) {
     const weak=encounterState(i,f).weak, now=Date.now();
-    const priority=k=>weak.includes(k) ? 3 : f.node!==TRAIN_NODE ? 0 :
+    const priority=k=>weak.includes(k) ? 3 : !fullDeck(f) ? 0 :
       S.words[k].needsRecall ? 2 : S.words[k].due<=now ? 1 : 0;
     f.bag = shuffle(regionWords(i,f)).sort((a,b) =>
       priority(b)-priority(a) || S.words[a].st-S.words[b].st);
@@ -56,7 +60,8 @@ function drawWord(i, f) {
 
 function intent(i, f) {
   const hunt=f.node===4, phase=hunt && f.aidRound!==undefined;
-  const pattern = f.node===TRAIN_NODE ? MOTH_PATTERNS[f.route] : hunt ? HUNTS[i].pattern[phase ? 1 : 0] : PATTERNS[f.node === 3 ? i + 3 : f.node];
+  const pattern = f.node===DAWN_NODE ? dawnRoad(dawnBook().active).moves :
+    f.node===TRAIN_NODE ? MOTH_PATTERNS[f.route] : hunt ? HUNTS[i].pattern[phase ? 1 : 0] : PATTERNS[f.node === 3 ? i + 3 : f.node];
   const step = phase ? f.round-f.aidRound : f.round;
   const id = pattern[step % pattern.length];
   const [name, damage, tip, voice] = MOVES[id];
@@ -100,8 +105,8 @@ function commitSkill(i, f, key) {
       a.options = shuffle([a.word, ...shuffle(regionWords(i,f).filter(k => k !== a.word)).slice(0,3)]);
     }
   } else if (key === "magic") {
-    a.lesson = f.node===TRAIN_NODE ? f.lessons[0] : i === 0 ? 0 : 2 * i + Math.floor(Math.random()*2);
-    if (f.node===TRAIN_NODE) f.lessons.push(f.lessons.shift());
+    a.lesson = fullDeck(f) ? f.lessons[0] : i === 0 ? 0 : 2 * i + Math.floor(Math.random()*2);
+    if (fullDeck(f)) f.lessons.push(f.lessons.shift());
     const chunks = spellPieces(a.lesson);
     a.tiles = shuffle(chunks.map((_,k) => k));
     a.chosen = [];
@@ -109,8 +114,9 @@ function commitSkill(i, f, key) {
     a.turn = key === "ultimate" ? 0 : f.calls++ % 3;
     a.mirror = f.mirror;
     if (f.node===4 && key==="counter") a.hunt=true;
-    if (f.node===TRAIN_NODE) {
+    if (fullDeck(f)) {
       if (key==="counter") a.echo=f.echoes[(f.calls-1)%f.echoes.length];
+      else if (f.node===DAWN_NODE) a.guardian=f.guardian;
       else a.express=railBook().trip.first;
     }
   }
@@ -155,6 +161,7 @@ function duelAnswer(i, a) {
     const [ja,ro,en,alt,tip] = LESSONS[a.lesson].p;
     return {ja,ro,en,alt,tip};
   }
+  if (a.guardian!==undefined) return dawnUltimate(a.guardian,a.turn);
   if (a.echo!==undefined) return railEcho(a.echo);
   if (a.express!==undefined) return railUltimate(a.turn,a.express);
   if (a.hunt) return huntAnswer(i,a.turn);
@@ -179,9 +186,12 @@ function takeHit(f,incoming,ok) {
   if (blocked) f.shield=false;
   const saved = !ok && !blocked && incoming>0 && (f.kit || {}).charm==="rabbit" && !f.spent;
   if (saved) f.spent="rabbit";
-  const lost = blocked ? 0 : Math.min(incoming-Number(saved), f.hearts);
+  let lost = blocked ? 0 : Math.min(incoming-Number(saved), f.hearts);
+  // An ally from the previous chapter intervenes only on a lethal hit.
+  const rescued = !!(f.node===DAWN_NODE && f.escort && !f.helped && lost>0 && lost===f.hearts);
+  if (rescued) { f.helped=true; lost--; }
   f.hearts-=lost;
-  return {blocked,lost,saved};
+  return {blocked,lost,saved,rescued};
 }
 
 function settleDuel(i, f, ok) {
@@ -205,7 +215,7 @@ function settleDuel(i, f, ok) {
   const interrupt = ok && (a.key === "counter" || a.key === "ultimate");
   f.curse = !interrupt && ["steal","veil","ice"].includes(move.id) ? move.id : "";
   const incoming = !f.hp || (ok && skill.block) ? 0 : ok ? move.damage : Math.max(1, move.damage);
-  const {blocked,lost,saved}=takeHit(f,incoming,ok);
+  const {blocked,lost,saved,rescued}=takeHit(f,incoming,ok);
   const bell=ok && charm==="bell" && a.key==="counter" && f.combo<2;
   f.combo = !ok ? 0 : skill.cost ? f.combo - skill.cost : Math.min(3, f.combo + (bell ? 2 : 1));
   f.round++;
@@ -214,8 +224,8 @@ function settleDuel(i, f, ok) {
     f.aid="pending";
     f.aidRound=f.round;
   }
-  const perk=saved ? "Paper rabbit saved 1 heart" : cup ? "Painted cup +1 heart" : bell ? "Brass bell +1 combo" : "";
-  return {damage, lost, blocked, saved, healing, interrupt, ok, key:a.key, name:skill.name, perk,
+  const perk=rescued ? f.escort+" saved your last heart" : saved ? "Paper rabbit saved 1 heart" : cup ? "Painted cup +1 heart" : bell ? "Brass bell +1 combo" : "";
+  return {damage, lost, blocked, saved:saved || rescued, healing, interrupt, ok, key:a.key, name:skill.name, perk,
     boosted:!!(skill.bonus && damage>skill.power-skill.bonus)};
 }
 
@@ -231,16 +241,17 @@ const skillIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 
 function duelView(i, f, hit) {
   const t = TRAILS[i], move = intent(i,f), n = f.node;
-  const enemy = n===TRAIN_NODE ? "Ticket Moth" : n===4 ? HUNTS[i].enemy : n === 3 ? t.boss : FOES[n];
-  const subtitle=n===TRAIN_NODE ? "Express" : n===4 ? (f.aid ? "Night Hunt" : "Ally at "+f.max/2+" HP") :
+  const story=n===DAWN_NODE ? dawnBook().active : null;
+  const enemy = story ? dawnRoad(story).name : n===TRAIN_NODE ? "Ticket Moth" : n===4 ? HUNTS[i].enemy : n === 3 ? t.boss : FOES[n];
+  const subtitle=story ? "Trust "+f.trust+"/2" : n===TRAIN_NODE ? "Express" : n===4 ? (f.aid ? "Night Hunt" : "Ally at "+f.max/2+" HP") :
     ["","Weak to Strike","Weak to Guard",""][n];
   const struck=!!(hit && hit.damage);
-  const art = n===TRAIN_NODE ? railScene("moth",struck) : trailScene(i,n,struck);
+  const art = story ? guardianScene(story,struck) : n===TRAIN_NODE ? railScene("moth",struck) : trailScene(i,n,struck);
   const combo = [1,2,3].map(k => `<i class="${k<=f.combo ? "charged" : ""}"></i>`).join("");
   const status = {steal:"Strike sealed", veil:"−2 damage", ice:"Guard frozen"}[f.curse];
   const float = hit ? (hit.healing ? "+1" : hit.damage ? "−"+hit.damage : hit.blocked ? "Blocked" : hit.saved ? "Saved" : hit.lost ? "Miss" : "Parry") : "";
   const from = (f.hp + (hit ? hit.damage : 0))*100/f.max;
-  return header(n===TRAIN_NODE ? "Dining car" : n===4 ? HUNTS[i].site : t.places[n], heartMeter(f)) + `<div class="battlefield">
+  return header(story ? DAWN[story.chapter].site : n===TRAIN_NODE ? "Dining car" : n===4 ? HUNTS[i].site : t.places[n], heartMeter(f)) + `<div class="battlefield">
     ${art}${gearBadge(f)}<span class="round">${n===4 ? (f.aid ? "Phase 2 · " : "Phase 1 · ") : ""}Turn ${f.round+1}</span>
     ${f.shield ? '<span class="blessing">Shield</span>' : ""}
     ${float ? `<b class="damagePop" aria-hidden="true">${float}</b>` : ""}
@@ -313,11 +324,14 @@ function wordSpell(a, answer, resolve) {
 }
 
 function duel(i, f, finish, rescue, result) {
-  const state = encounterState(i,f), a = f.action, back = f.node===TRAIN_NODE ? express : () => trailMap(i);
+  const state = encounterState(i,f), a = f.action, back = f.node===DAWN_NODE ? dawnMap : f.node===TRAIN_NODE ? express : () => trailMap(i);
+  if (f.node===DAWN_NODE && f.talk) return dawnTalk(state);
   if (f.aid==="pending") return huntChoice(i,f,()=>duel(i,f,finish,rescue));
   const top = duelView(i, f, result);
   if (!a) {
-    show(duel, back, top + huntSupport(i,f) + duelReport(f) + duelMenu(i, f));
+    show(duel, back, top + huntSupport(i,f) + duelReport(f) +
+      (f.node===DAWN_NODE ? dawnTalkButton(f) : "") + duelMenu(i, f));
+    if ($("#talkMove")) $("#talkMove").onclick=()=>startDawnTalk(f);
     if (result) {
       combatEffect(result.blocked || result.saved || result.healing || result.key === "guard" && result.ok ? "block" : result.ok ? "hit" : "hurt");
       if (result.lost) $(".hearts").classList.add("lost");
@@ -355,7 +369,7 @@ function duel(i, f, finish, rescue, result) {
   function resolve(ok) {
     if (state.fight !== f || f.action !== a) return;
     if (ok && a.key === "ultimate" && a.turn === 0) {
-      f.action = {key:a.key, turn:1, mirror:f.mirror, express:a.express};
+      f.action = {key:a.key, turn:1, mirror:f.mirror, express:a.express, guardian:a.guardian};
       persist();
       effects.play("correct");
       return duel(i, f, finish, rescue);

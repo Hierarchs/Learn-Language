@@ -180,7 +180,7 @@ function combatEffect(kind) {
   }
 }
 
-function villageScene() {
+function villageScene(day=false) {
   const houses = villageLots;
   const count = houses.filter((_,i) => lit(i)).length;
   const homes = houses.map(([x,y],i) => {
@@ -199,20 +199,22 @@ function villageScene() {
     cy="${6+i*i*17%67}" cx="${(i*71+4)%328}" r="${i%5 ? .8 : 1.45}" fill="#fff4bc"/>`).join("");
   const motes = Array.from({length: 10}, (_, i) => `<circle class="firefly" cx="${13+i*31}" cy="${127+(i*23)%65}"
     style="animation-delay:-${i*.68}s" fill="#ffdb92" r="${i%2 ? 1.4 : 1}"/>`).join("");
-  return `<svg class="villageScene" viewBox="0 0 328 190" role="img" aria-label="The village at night. ${count} of ${LESSONS.length} houses are lit.">
+  return `<svg class="villageScene" viewBox="0 0 328 190" role="img" aria-label="The village at ${day?"sunrise":"night"}. ${count} of ${LESSONS.length} houses are lit.">
     <defs>
-      <linearGradient id="evening" x2="0" y2="1"><stop stop-color="#0e1a3b"/><stop offset=".55" stop-color="#497191"/><stop offset="1" stop-color="#f3a378"/></linearGradient>
+      <linearGradient id="evening" x2="0" y2="1">${day ?
+        '<stop stop-color="#76a6c8"/><stop offset=".3" stop-color="#ffc4ab"/><stop offset=".58" stop-color="#fff1b1"/><stop offset="1" stop-color="#ec926f"/>' :
+        '<stop stop-color="#0e1a3b"/><stop offset=".55" stop-color="#497191"/><stop offset="1" stop-color="#f3a378"/>'}</linearGradient>
       <radialGradient id="light"><stop stop-color="#ffc45f" stop-opacity=".72"/><stop offset="1" stop-color="#ffc45f" stop-opacity="0"/></radialGradient>
     </defs>
-    <path fill="url(#evening)" d="M0 0H328V190H0Z"/>${stars}
+    <path fill="url(#evening)" d="M0 0H328V190H0Z"/>${day ? '<path fill="none" stroke="#6c5470" stroke-width="1.7" d="M175 30q6-1 9 4q2-6 8-6m-31 15q5-1 7 3q1-5 7-6"/>' : stars}
     <circle cx="266" cy="42" r="40" fill="#ebf8ff" opacity=".07"/>
     <circle cx="266" cy="42" r="30" fill="#ebf8ff" opacity=".11"/>
-    <circle cx="266" cy="42" r="21" fill="#fff3d4" opacity="${.68+count*.016}"/>
+    <circle cx="266" cy="42" r="21" fill="${day?"#fffccc":"#fff3d4"}" opacity="${day ? 1 : .68+count*.016}"/>
     <path class="cloud" fill="#bacfe4" opacity=".29" d="M174 51Q183 45 198 46Q217 30 238 46Q257 45 269 51ZM250 63Q270 50 291 59Q308 55 324 63Z"/>
-    <path fill="#30496a" d="M0 85L30 60 79 95 121 67 152 84 210 44 281 99 319 73 328 85V155H0Z"/>
-    <path fill="#6383a2" d="M176 68L210 44 241 68 213 57 205 62 202 56Z"/>
-    <path fill="#1a3450" d="M0 82Q61 114 129 95T259 98L328 77V190H0Z"/>
-    <path fill="#10253b" d="M0 126Q89 103 171 133T328 118V190H0Z"/>
+    <path fill="${day?"#98768a":"#30496a"}" d="M0 85L30 60 79 95 121 67 152 84 210 44 281 99 319 73 328 85V155H0Z"/>
+    <path fill="${day?"#ffdebf":"#6383a2"}" d="M176 68L210 44 241 68 213 57 205 62 202 56Z"/>
+    <path fill="${day?"#516784":"#1a3450"}" d="M0 82Q61 114 129 95T259 98L328 77V190H0Z"/>
+    <path fill="${day?"#315867":"#10253b"}" d="M0 126Q89 103 171 133T328 118V190H0Z"/>
     <path fill="#324465" d="M116 190Q143 164 127 147L165 120 138 148Q167 176 155 190Z"/>
     ${homes}
     <path fill="#101c33" d="M0 170Q20 162 75 188Q108 177 122 190H0ZM180 190Q225 175 260 183L328 165V190Z"/>

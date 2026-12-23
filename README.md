@@ -2,13 +2,24 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-1.9/downloads/Kotonoha-Trails.apk?v=1.9)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.0/downloads/Kotonoha-Trails.apk?v=2.0)
 
-**[Kotonoha Trails 1.9 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-1.9/downloads/Kotonoha-Trails.apk?v=1.9)** · Android 8 or later
+**[Kotonoha Trails 2.0 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.0/downloads/Kotonoha-Trails.apk?v=2.0)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
 
-**Trails 1.9 preview** adds the Lantern Express. After **First Voices**, open **Lantern Express** in the village. Tap **Board** for the featured mystery or pick any of six stations. No sign-in is required.
+**Trails 2.0 preview · The Dawn Bell**
+
+The bell has gone silent. After **First Voices**, tap **The Dawn Bell** in the village to travel with Hana through four chapters. The campaign works offline without sign-in. In Quiet mode you can tap or type every reply.
+
+1. **Choose your route in Japanese.** Answer Hana at each fork. At Reed Crossing, take the bridge to meet an otter carrying a stack of parcels. You start with a shield. Head into the forest to meet a lost tanuki and start with extra combo instead.
+2. **Fight or make a friend.** Use **Talk** and give two fitting replies to recruit the guardian. An unsuitable choice costs one heart before protection. You can switch between conversation and combat. An ally can save your last heart once in the following chapter. For an Ultimate, recall both replies from memory.
+3. **Collect the four notes.** Each chapter earns 50 XP the first time. Complete its second route for 20 more. The latest outcome at each location shapes one of three endings. Once you ring the bell, switch between sunrise and night in the village.
+4. **Practice with the phrasebook.** Each of the eight guardians adds two phrases, whichever way you win. Open the phrasebook from the map, try a line in Japanese, then reveal the answer, reading and usage tip. Turn off Quiet mode to hear the line at normal or slow speed.
+
+Leaving a chapter saves your current move or conversation. An imported backup keeps completed chapters, allies, phrases and your chosen route, and restarts an unfinished encounter at the guardian. To change routes mid-chapter, use **Return to the fork** on the map.
+
+**Trails 1.9** added the Lantern Express. After **First Voices**, open **Lantern Express** in the village. Tap **Board** for the featured mystery or pick any of six stations. No sign-in is required.
 
 1. Choose a witness. The first gives you a shield or one extra combo. Pick a Japanese question, or use **From memory** to type or speak. Tap **Meaning** if you need help.
 2. Fight the Ticket Moth between cars. Your gear works here too. Strike and Guard draw from all the words you have learned, favoring words that need more practice. Magic uses phrases from your lessons and Counter uses everyday conversations. The fight leaves your regular review dates alone.
@@ -110,7 +121,7 @@ Bosses use scripted exchanges with accepted variants. They work without signing 
 
 ### Tests
 
-Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py` and `python test/fixes.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/combat.js`, `test/friends.js`, `test/equipment.js` and `test/express.js` on isolated saves. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py` and `python test/fixes.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/combat.js`, `test/friends.js`, `test/equipment.js` `test/express.js` and `test/dawn.js` on isolated saves. The Dawn Bell checks cover every guardian, all three endings, ally rescues, the 16 phrases, switching tactics, resuming mid-reply, backups and replay XP. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 
@@ -122,6 +133,8 @@ Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`,
 | `assets/play.js`, `assets/play.css` | Quiet mode, daily streaks, village art and motion |
 | `assets/trails.js` | Adventure maps, rescue dialogues and older saved fights |
 | `assets/combat.js`, `assets/combat.css` | Enemy moves, skill challenges, combos and battle controls |
+| `assets/dawn.js`, `assets/dawn.css` | Chapter map, encounters, endings, village layout and phrasebook |
+| `assets/dawn-story.js`, `assets/dawn-art.js` | Japanese dialogue, accepted replies, landscapes and guardians |
 | `assets/express.js`, `assets/express.css` | Train ride, interviews, passengers and stamp book |
 | `assets/rail-cases.js`, `assets/rail-art.js` | Cases, clues, staff, train and Ticket Moth artwork |
 | `assets/equipment.js`, `assets/equipment.css`, `assets/gear-art.js` | Equipment, rewards and item sprites |

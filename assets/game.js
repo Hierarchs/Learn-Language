@@ -107,7 +107,7 @@ app.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if ("quiet" in b.dataset) return toggleQuiet();
   if (b.id === "streak") return practiceLog();
-  if (b.matches(".place, .region, .waypoint, [data-back], #go, #set, #streak, #cta")) effects.play("step");
+  if (b.matches(".place, .region, .waypoint, [data-back], #go, #set, #streak, #cta, #dawn, #chapterStart, [data-chapter]")) effects.play("step");
   if ("back" in b.dataset) return goBack();
   if (b.dataset.say && S.quiet) {
     if (b.closest(".grid")) b.classList.toggle("covered");
@@ -139,17 +139,24 @@ function village() {
     <div class="small dim">Level ${level()} · ${S.xp} XP</div>
     <div class="bar"><i style="width:${levelPct()}%"></i></div></div>
     ${quietButton()}<button class="gear" id="set" aria-label="Settings"><svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M10 2h4l.7 2.5 2.4 1.4 2.6-.6 2 3.5-1.8 2v2.5l1.8 2-2 3.5-2.6-.6-2.4 1.4L14 22h-4l-.7-2.4-2.4-1.4-2.6.6-2-3.5 1.8-2v-2.5l-1.8-2 2-3.5 2.6.6 2.4-1.4Z"/><circle cx="12" cy="12" r="3.5"/></svg></button></div>
-  <div class="homeSky">${villageScene()}${streakBadge()}</div><button class="btn" id="cta" style="margin:16px 0 8px">${esc(cta)}</button><div>
-  ${place("elder", "長", "Elder's house", n >= LESSONS.length ? "Every lesson learned" : nextOpen ? "New words are waiting" : "Win a battle with your new words first")}
+  <div class="homeSky">${villageScene(dawnBook().sun)}${streakBadge()}
+    ${dawnCount()===4 ? `<button id="timeOfDay">${S.dawn.sun?"See night":"See sunrise"}</button>` : ""}</div>
+  ${dawnCard()}
+  <button class="btn" id="cta">${esc(cta)}</button>
+  <h2 class="villageLabel">Explore</h2><div class="villageGrid">
   ${place("adventure", "旅", "Adventures", trailSummary(), n > 0, !n)}
   ${place("express", "鉄", "Lantern Express", expressSummary(), n>0 && (railBook().trip || railBook().last<railDay()), !n)}
   ${place("equipment", "装", "Equipment", equipmentSummary(), !equippedItems(S.kit).length && (regionWin(0,0) || unlockedGear("charm",0)), !n)}
   ${place("friends", "縁", "Friendships", friendSummary(), n > 0 && !S.festival, !n)}
+  </div><h2 class="villageLabel">Practice</h2><div class="villageGrid">
+  ${place("elder", "長", "Elder's house", n >= LESSONS.length ? "Every lesson learned" : nextOpen ? "New words are waiting" : "Win a battle with your new words first")}
   ${place("scenes", "会", "Everyday Japanese", n ? sceneSummary() : "Finish First Voices to start", ready.length, !n)}
   ${place("fight", "闇", "The Hush", d ? d + " fading now" : learned().length ? "All words are bright. Practice is open" : "Learn some words first", d, !learned().length)}
   ${place("ruins", "石", "Glyph ruins", Object.keys(S.halls).length + " of " + KANA_ROWS.length + " halls read")}
   ${place("hana", "花", "Hana", q ? "Quest: " + q.t : "Chat by voice or text", !!q)}
   ${place("codex", "本", "Codex", learned().length + " of " + WORDS.length + " words found")}</div>`);
+  $("#dawn").onclick = dawnMap;
+  if ($("#timeOfDay")) $("#timeOfDay").onclick=dawnToggle;
   $("#adventure").onclick = expeditions;
   $("#express").onclick = express;
   $("#equipment").onclick = () => equipment();
@@ -160,8 +167,8 @@ function village() {
 const place = (id, m, t, s, hot, off) => `<button class="place ${hot ? "hot" : ""}" id="${id}" ${off ? "disabled" : ""}><span class="mark" lang="ja" aria-hidden="true">${m}</span><span class="grow"><b>${t}</b><span class="dim small">${esc(s)}</span></span></button>`;
 
 function intro() {
-  show(intro, null, `<div class="grow"></div><div class="center"><div class="glyph" lang="ja" style="font-size:62px">言の葉</div><p class="dim">Kotonoha: the forgotten tongue</p></div>
-  <p>A people once kept the world awake by naming it. Then the Hush came, and took their words one by one.</p><p>You have woken in their last village. Twenty houses, all dark. Learn a word, and it is theirs again. Forget it, and the Hush takes it back.</p><p class="dim small">Every word here is real, everyday Japanese.</p><div class="grow"></div>
+  show(intro, null, `<div class="grow"></div><div class="titleVista">${dawnLand(3)}<div class="center"><b lang="ja">言の葉</b><h1>Kotonoha Trails</h1></div></div>
+  <p>The Hush has stolen the words from the last village. Twenty houses stand dark. Even the bell has forgotten how to ring.</p><p>Learn Japanese with Hana to bring light back to the houses. Use what you remember to fight the Hush and find the four notes of the Dawn Bell.</p><div class="grow"></div>
   <div class="introMode">${quietButton()}<p class="dim small">Read and type without sound or a microphone.</p></div><button class="btn" id="go">Wake up</button><button class="link small dim" id="restore">Restore a backup</button>`);
   $("#restore").onclick = () => Native.importSave();
   $("#go").onclick = () => { S.intro = true; persist(); lesson(0); };
