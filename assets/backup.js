@@ -36,6 +36,8 @@ function cleanSave(o) {
     if (!from) return;
     const list = (a, max) => Array.isArray(a) ? [...new Set(a.filter(n => Number.isInteger(n) && n >= 0 && n < max))] : [];
     s.trails[t.id] = { won: list(from.won, 4), weak: list(from.weak, s.learned * 5), fight: null };
+    if (t.id === "cedar" && ["bell","lantern"].includes(from.ending) && s.trails[t.id].won.includes(3))
+      s.trails[t.id].ending = from.ending;
   });
   return s;
 }

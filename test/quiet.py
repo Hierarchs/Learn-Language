@@ -137,19 +137,22 @@ def silent_play(g):
     click("#adventure")
     click("[data-region='2']")
     click("[data-node='2']")
-    for j in range(3):
+    for j in range(4):
+        click(".move.guard")
         assert g.is_visible(".reading strong")
         if j == 0:
             check("guard")
-        k = js("trailState(2).fight.deck[0].word")
+        k = js("trailState(2).fight.action.word")
         click(f"[data-choice='{k}']")
-        if j != 2:
-            click("#continue")
     click("#map")
     click("[data-node='3']")
-    enter("#reply", js("WORDS[trailState(2).fight.deck[0].word].ro"))
+    for key in ("counter", "strike", "strike", "ultimate"):
+        click(".move." + key)
+        for _ in range(2 if key == "ultimate" else 1):
+            enter("#reply", js("duelAnswer(2,trailState(2).fight.action).ro"))
     for j in range(3):
-        click("#continue")
+        if j:
+            click("#continue")
         line = g.inner_text(".reading strong")
         assert line == js("trailLine(TRAILS[2],trailState(2).fight.deck[0]).line")
         check(f"boss{j}")
@@ -160,6 +163,7 @@ def silent_play(g):
     click("#map")
     click("#practice")
     click("[data-node='2']")
+    click(".move.guard")
     g.reload()
     click("#adventure")
     click("[data-region='2']")
@@ -167,11 +171,11 @@ def silent_play(g):
     assert g.is_visible(".reading strong")
     js("S.day=dayKey(dayBack(new Date(),1)); S.streak=1; S.recent=[S.day]")
     xp = js("S.xp")
-    for j in range(3):
-        k = js("trailState(2).fight.deck[0].word")
+    for j in range(4):
+        if j:
+            click(".move.guard")
+        k = js("trailState(2).fight.action.word")
         click(f"[data-choice='{k}']")
-        if j != 2:
-            click("#continue")
     assert js("S.xp") == xp and js("S.streak") == 2
     check("replay")
 

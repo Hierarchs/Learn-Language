@@ -1,0 +1,330 @@
+"use strict";
+
+// These patterns are public to the player one move ahead. There is no clock.
+// On a miss even a resting foe gets one hit. A finishing blow lands first.
+const MOVES = {
+  drift: ["Gathering mist", 0, "Open for a hit"],
+  nip:   ["Ink bite", 1, "Guard or finish it"],
+  leap:  ["Briar pounce", 2, "Guard or finish it"],
+  chime: ["False chime", 1, "Counter its voice", true],
+  steal: ["Word thief", 1, "Counter or lose Strike next turn", true],
+  veil:  ["Mirror flame", 1, "Counter or lose 2 damage next turn", true],
+  ice:   ["Frost breath", 1, "Counter or lose Guard next turn", true],
+  rush:  ["Wild charge", 2, "Guard or finish it"],
+  wind:  ["Winding up", 0, "Heavy hit next turn"]
+};
+const PATTERNS = [
+  ["drift", "nip", "drift", "chime"],
+  ["wind", "leap", "drift", "chime"],
+  ["chime", "drift", "nip", "drift"],
+  ["steal", "drift", "wind", "rush", "drift"],
+  ["drift", "veil", "nip", "wind", "rush"],
+  ["ice", "nip", "drift", "wind", "rush"]
+];
+
+function newDuel(i, node, state) {
+  const boss = node === 3;
+  const max = [6, 8, 8, 13 + i][node] - Number(boss && state.won.includes(1));
+  return { node, max, hp:max, hearts:3, shield:boss && state.won.includes(2), hints:[], missed:[],
+    round:0, combo:0, bag:[], healWord:null, healed:false, action:null, curse:"", calls:0,
+    mirror:i === 2 && Math.random() < .5 };
+}
+
+function regionWords(i) {
+  const t = TRAILS[i];
+  return learned().filter(k => k >= t.start && k < t.lesson * 5);
+}
+
+function drawWord(i, f) {
+  if (!f.bag.length) {
+    const weak = trailState(i).weak;
+    f.bag = shuffle(regionWords(i)).sort((a,b) =>
+      Number(weak.includes(b)) - Number(weak.includes(a)) || S.words[a].st - S.words[b].st);
+    if (f.bag[0] === f.previous && f.bag.length > 1) f.bag.push(f.bag.shift());
+  }
+  f.previous = f.bag.shift();
+  return f.previous;
+}
+
+function intent(i, f) {
+  const pattern = PATTERNS[f.node === 3 ? i + 3 : f.node];
+  const id = pattern[f.round % pattern.length];
+  const [name, damage, tip, voice] = MOVES[id];
+  return {id, name, damage, tip, voice};
+}
+
+// The menu and the resolver use the same damage, cost and availability.
+function skills(i, f) {
+  const move = intent(i, f);
+  const dmg = n => Math.max(0, n - (f.curse === "veil" ? 2 : 0));
+  const fox = f.node === 1, bell = f.node === 2;
+  return {
+    strike: {name:"Strike", power:dmg(fox ? 3 : 2), task:"Recall", lock:f.curse === "steal" && "Word stolen"},
+    guard: {name:"Guard", power:dmg(bell ? 2 : move.damage ? 1 : 0), task:"Block", block:true, lock:f.curse === "ice" && "Frozen"},
+    magic: {name:"Magic", power:dmg(4), task:"Phrase", cost:1, lock:f.combo < 1 && "Needs 1 combo"},
+    heal: {name:"Heal", power:0, task:"Recall · +1 heart", block:true,
+      lock:f.healed ? "Already used" : f.hearts === 3 ? "Full health" : f.healWord === null && "Miss a word first"},
+    counter: {name:"Counter", power:dmg(3), task:"Interrupt", block:true, lock:!move.voice && "Voice only"},
+    ultimate: {name:"Ultimate", power:dmg(7), task:"2 replies", block:true, cost:3, lock:f.combo < 3 && "Needs 3 combo"}
+  };
+}
+
+function commitSkill(i, f, key) {
+  if (f.action || skills(i,f)[key].lock) return;
+  const a = f.action = {key};
+  if (key === "strike" || key === "guard" || key === "heal") {
+    a.word = key === "heal" ? f.healWord : drawWord(i, f);
+    if (key === "guard") {
+      a.options = shuffle([a.word, ...shuffle(regionWords(i).filter(k => k !== a.word)).slice(0,3)]);
+    }
+  } else if (key === "magic") {
+    a.lesson = i === 0 ? 0 : 2 * i + Math.floor(Math.random()*2);
+    const chunks = spellPieces(a.lesson);
+    a.tiles = shuffle(chunks.map((_,k) => k));
+    a.chosen = [];
+  } else {
+    a.turn = key === "ultimate" ? 0 : f.calls++ % 3;
+    a.mirror = f.mirror;
+  }
+  persist();
+}
+
+// The last tile is a distractor. Match the English objective, including order.
+function spellPieces(lesson) {
+  const distractor = ["いいえ", null, "さかな", "なに", "みせは", "ここは"][lesson];
+  return [...LESSONS[lesson].p[0].replace(/[、。]/g,"").split(/\s+/), distractor];
+}
+
+// Echoes are short, self-contained conversations. They can happen before
+// meeting the person at the shrine, on the ferry or in the station.
+function ultimateLine(i, turn, mirror) {
+  if (i === 0) {
+    return turn === 0 ? {...TRAILS[0].turns[1], line:"これ、あなたのですか？", reading:"Kore, anata no desu ka?",
+      prompt:"A fox holds up your lost bell. Say yes, it’s yours.", accept:null,
+      alt:["はいそうです", "はい、そうです", "hai sou desu","そうです","sou desu","はい私のです","hai watashi no desu"]}
+      : {...TRAILS[0].turns[2], line:"はい、どうぞ。", reading:"Hai, douzo.", prompt:"It drops the bell into your hand. Thank it."};
+  }
+  if (i === 1) {
+    return turn === 0 ? {...TRAILS[1].turns[1], line:"おちゃですか、みずですか？", reading:"Ocha desu ka, mizu desu ka?",
+      prompt:"The boatman has two drinks. Ask for tea.",alt:[...TRAILS[1].turns[1].alt,"お茶です","おちゃです","ocha desu"]}
+      : {...TRAILS[0].turns[2], line:"あついですよ。どうぞ。", reading:"Atsui desu yo. Douzo.", prompt:"He hands you the hot cup. Thank him."};
+  }
+  const right = !!mirror;
+  return turn === 0 ? {line:"みちを おしえてください。", reading:"Michi o oshiete kudasai.",
+    prompt:"A traveller is lost. The sign points " + (right ? "right" : "left") + ". Give that direction.",
+    ja:right ? "みぎ" : "ひだり", ro:right ? "migi" : "hidari", en:right ? "Right" : "Left",
+    accept:right ? SAY.right : SAY.left, alt:[right ? "右" : "左"]}
+    : {...TRAILS[0].turns[1], line:right ? "みぎですね？" : "ひだりですね？",
+      reading:right ? "Migi desu ne?" : "Hidari desu ne?", prompt:"Confirm that the traveller understood. Say yes.",
+      accept:null,alt:["はいそうです","そうです","hai sou desu","sou desu"]};
+}
+
+function duelAnswer(i, a) {
+  if (a.word !== undefined) return WORDS[a.word];
+  if (a.lesson !== undefined) {
+    const [ja,ro,en,alt,tip] = LESSONS[a.lesson].p;
+    return {ja,ro,en,alt,tip};
+  }
+  if (a.key === "ultimate") return ultimateLine(i,a.turn,a.mirror);
+  const line = trailLine(TRAILS[i],a);
+  // The Hush copies voices. Adapt the objective to the encounter.
+  if (a.key === "counter") {
+    const orders = [
+      ["A familiar voice greets you. Greet it back.", "It asks if you’re all right. Answer yes.", "It offers you a gift. Thank the speaker."],
+      ["An echo welcomes you to a stall. Ask the price.", "The echo quotes a price. Order tea.", "Decline the offer of anything else."],
+      ["You hear a greeting. Ask where the station is.", "Ask for the directions again.", "Confirm the last turn in one word."]
+    ];
+    return {...line,prompt:orders[i][a.turn]};
+  }
+  return line;
+}
+
+function settleDuel(i, f, ok) {
+  const a = f.action, move = intent(i,f), skill = skills(i,f)[a.key], state = trailState(i);
+  const answer = duelAnswer(i,a);
+  if (!ok && !f.missed.includes(answer.ja)) f.missed.push(answer.ja);
+  if (a.word !== undefined) {
+    state.weak = state.weak.filter(k => k !== a.word);
+    if (!ok) {
+      state.weak.push(a.word);
+      f.healWord = a.word;
+    }
+  }
+  const damage = ok ? Math.min(f.hp, skill.power) : 0;
+  const healing = ok && a.key === "heal";
+  if (healing) { f.hearts++; f.healed = true; }
+  f.hp -= damage;
+  const interrupt = ok && (a.key === "counter" || a.key === "ultimate");
+  f.curse = !interrupt && ["steal","veil","ice"].includes(move.id) ? move.id : "";
+  const incoming = !f.hp || (ok && skill.block) ? 0 : ok ? move.damage : Math.max(1, move.damage);
+  const blocked = incoming > 0 && f.shield;
+  if (blocked) f.shield = false;
+  const lost = blocked ? 0 : Math.min(incoming, f.hearts);
+  f.hearts -= lost;
+  f.combo = !ok ? 0 : skill.cost ? f.combo - skill.cost : Math.min(3, f.combo + 1);
+  f.round++;
+  f.action = null;
+  return {damage, lost, blocked, healing, interrupt, ok, key:a.key, name:skill.name};
+}
+
+const GLYPHS = {
+  strike:"M4 20l5-5m-4-3 7 7M8 12 17 3l4-1-1 5-9 9",
+  guard:"M12 2 3 6v5q1 7 9 11 8-4 9-11V6ZM12 6v11M7 10h10",
+  magic:"M12 2v20M2 12h20M5 5l14 14M5 19 19 5M12 4l7 8-7 8-7-8Z",
+  heal:"M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z",
+  counter:"M4 12a8 8 0 1 1 4 7M1 8l3 4 4-4M12 7l3 5-3 5-3-5Z",
+  ultimate:"M12 2 4 13h6l-1 9 11-13h-7l2-7ZM3 4l2 1M20 17l2 1"
+};
+const skillIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${GLYPHS[k]}"/></svg>`;
+
+function duelView(i, f, hit) {
+  const t = TRAILS[i], move = intent(i,f), n = f.node;
+  const enemy = n === 3 ? t.boss : FOES[n];
+  const art = trailScene(i,n,!!(hit && hit.damage));
+  const combo = [1,2,3].map(k => `<i class="${k<=f.combo ? "charged" : ""}"></i>`).join("");
+  const status = {steal:"Strike sealed", veil:"−2 damage", ice:"Guard frozen"}[f.curse];
+  const float = hit ? (hit.healing ? "+1" : hit.damage ? "−"+hit.damage : hit.blocked ? "Blocked" : hit.lost ? "Miss" : "Parry") : "";
+  const from = (f.hp + (hit ? hit.damage : 0))*100/f.max;
+  return header(t.places[n], heartMeter(f)) + `<div class="battlefield">
+    ${art}<span class="round">Turn ${f.round+1}</span>
+    ${f.shield ? '<span class="blessing">Shield</span>' : ""}
+    ${float ? `<b class="damagePop" aria-hidden="true">${float}</b>` : ""}
+    </div>
+    <div class="duelInfo">
+      <div class="row"><b class="grow">${enemy}</b><small>${f.hp} / ${f.max} HP</small></div>
+      <div class="bar"><i class="${hit && hit.damage ? "damage" : ""}" style="width:${f.hp*100/f.max}%;--from:${from}%"></i></div>
+      <div class="intent ${move.damage ? "danger" : ""}">
+        <div><b>${move.name}</b>${move.damage ? ` · ${move.damage} heart${move.damage === 1 ? "" : "s"} at risk` : ""}</div>
+        <small>${move.tip}</small>
+      </div>
+      <div class="combo"><span>Combo</span>${combo}<b>${f.combo}/3</b>
+        <small>${status || (f.combo===3 ? "Ultimate ready" : ["","Weak to Strike","Weak to Guard",""][n])}</small>
+      </div>
+    </div>`;
+}
+
+function duelMenu(i, f) {
+  const actions = Object.entries(skills(i,f)).map(([key,skill]) => {
+    const desc = skill.lock || (key === "guard" && !skill.power ? "Block · 0 dmg" :
+      skill.task + (key === "heal" ? "" : " · " + skill.power + " dmg"));
+    return `<button class="move ${key}" data-skill="${key}" ${skill.lock ? "disabled" : ""}>
+        ${skillIcon(key)}<span><b>${skill.name}</b>${skill.cost && !skill.lock ? `<em aria-label="Costs ${skill.cost} combo">−${skill.cost}</em>` : ""}<small>${desc}</small></span>
+      </button>`;
+  }).join("");
+  return `<div class="moves">${actions}</div>
+    <details class="fieldGuide"><summary>How to battle</summary>
+    <p>Pick a move, then answer in Japanese. You act first. Finish the enemy and it can’t hit back. Miss and lose at least one heart.</p>
+    <p>Strike from memory. Guard blocks damage if you ${modeCopy("hear","read")} the word correctly. It deals damage against attacks and Bell Mimics. Counter a voice move to stop both its damage and its curse.</p>
+    <p>Strike, Guard, Heal and Counter build one combo each. Magic spends one to assemble a phrase. Ultimate spends three on two replies and stops the enemy’s move. A miss resets your combo.</p>
+    <p>Once per battle, Heal lets you recall a missed word to recover a heart and block damage. Your shield, if earned, absorbs one hit.</p></details>`;
+}
+
+function duelReport(f) {
+  const h = f.report;
+  if (!h) return "";
+  const parts = [!h.ok ? "Miss" : h.healing ? "+1 heart" : h.name + " · " + h.damage + " dmg"];
+  if (h.blocked) parts.push("Shield held");
+  if (h.lost) parts.push("Lost " + h.lost + (h.lost === 1 ? " heart" : " hearts"));
+  if (h.interrupt) parts.push("Interrupted");
+  else if (h.ok && h.key === "guard") parts.push("Blocked");
+  return `<div class="duelReport ${h.ok ? "" : "missed"}" role="status">
+    <b>${parts.join(" · ")}</b> <span lang="ja">${esc(h.ja)}</span> <small>${esc(h.ro)} · ${esc(h.en)}</small>
+    ${!h.ok && h.tip ? `<div>${esc(h.tip)}</div>` : ""}
+    </div>`;
+}
+
+function wordSpell(a, answer, resolve) {
+  const parts = spellPieces(a.lesson), size = parts.length - 1;
+  const refresh = () => {
+    $("#spellLine").textContent = a.chosen.map(k=>parts[k]).join(" ") || "…";
+    app.querySelectorAll("[data-tile]").forEach(b => b.disabled = a.chosen.includes(+b.dataset.tile) || a.chosen.length===size);
+    $("#undo").disabled = !a.chosen.length;
+    $("#cast").disabled = a.chosen.length !== size;
+    persist();
+  };
+  app.querySelectorAll("[data-tile]").forEach(b => b.onclick = () => {
+    a.chosen.push(+b.dataset.tile);
+    effects.play("step");
+    refresh();
+  });
+  $("#undo").onclick = () => { a.chosen.pop(); refresh(); };
+  $("#cast").onclick = () => resolve(a.chosen.map(k=>parts[k]).join("") === kana(answer.ja));
+  $("#hint").onclick = () => { $("#note").textContent = answer.ro; };
+  $("#skip").onclick = () => resolve(false);
+  refresh();
+}
+
+function duel(i, f, finish, rescue, result) {
+  const state = trailState(i), a = f.action, back = () => trailMap(i);
+  const top = duelView(i, f, result);
+  if (!a) {
+    show(duel, back, top + duelReport(f) + duelMenu(i, f));
+    if (result) {
+      combatEffect(result.blocked || result.healing || result.key === "guard" && result.ok ? "block" : result.ok ? "hit" : "hurt");
+      if (result.lost) $(".hearts").classList.add("lost");
+      if (result.ok && ["magic","ultimate"].includes(result.key)) {
+        $(".battlefield").classList.add("burst");
+        effects.play(result.key);
+      }
+      speak(result.ja);
+    }
+    app.querySelectorAll("[data-skill]").forEach(b => b.onclick = () => {
+      if (f.action || f !== state.fight) return;
+      commitSkill(i, f, b.dataset.skill);
+      duel(i, f, finish, rescue);
+    });
+    return;
+  }
+  const skill = skills(i,f)[a.key], answer = duelAnswer(i, a);
+  const line = answer.line || (a.options ? answer.ja : "");
+  const goal = a.options ? "Choose the meaning" : answer.prompt || answer.en;
+  const task = a.options ? modeCopy("Listen","Read") : a.tiles ? "Arrange the phrase" :
+    a.key === "ultimate" ? "Reply " + (a.turn+1) + " of 2" : "Reply in Japanese";
+  const label = a.key === "heal" ? "+1 heart" : skill.power + " dmg";
+  const challenge = `<div class="challenge tactical center">
+    <div class="small">${skill.name} · ${task} · ${label}</div><h2>${esc(goal)}</h2>
+    ${line ? audioChallenge(line, answer.reading || answer.ro) : ""}
+    </div>`;
+  const tiles = a.tiles && spellPieces(a.lesson);
+  const controls = a.options ? guardButtons(a.options) : a.tiles ?
+    `<div id="spellLine" lang="ja" role="status"></div><div id="spellTiles">${a.tiles.map(k=>
+      `<button data-tile="${k}" lang="ja">${tiles[k]}</button>`).join("")}</div>
+    <div class="row"><button class="link" id="undo">Undo</button><button id="cast" class="btn">Cast</button></div>
+    <div id="note" class="small center dim" role="status">Use ${tiles.length-1} pieces in order.</div>${trailAids}` : replyForm();
+  show(duel, back, top + challenge + controls);
+
+  function resolve(ok) {
+    if (state.fight !== f || f.action !== a) return;
+    if (ok && a.key === "ultimate" && a.turn === 0) {
+      f.action = {key:a.key, turn:1, mirror:f.mirror};
+      persist();
+      effects.play("correct");
+      return duel(i, f, finish, rescue);
+    }
+    const h = settleDuel(i, f, ok);
+    f.report = {...h, ja:answer.ja, ro:answer.ro, en:answer.en, tip:answer.tip};
+    if (!f.hearts || !f.hp && f.node !== 3) return finish(answer);
+    if (!f.hp) {
+      // Keep the traveller's three replies distinct from damage. A finisher
+      // may break the spell but it must never skip a conversation.
+      f.deck = TRAILS[i].turns.map((_,turn) => ({turn, mirror:f.mirror}));
+      f.rescue = true;
+      f.max = f.hp = f.deck.length;
+      persist();
+      effects.play(["ultimate","magic"].includes(a.key) ? a.key : "win");
+      rescue();
+      if (a.key === "ultimate" || a.key === "magic") $(".rescue").classList.add("burst");
+      return;
+    }
+    persist();
+    duel(i,f,finish,rescue,h);
+  }
+
+  if (a.tiles) wordSpell(a,answer,resolve);
+  else if (a.options) bindGuard(a, resolve);
+  else bindReply(a,answer,resolve, () => {
+    $("#note").textContent = answer.line ? answer.en + " · " + skeleton(answer.ro) :
+      answer.tip + " Starts with " + answer.ro.slice(0,2) + "…";
+  });
+  if (line) speak(line);
+}

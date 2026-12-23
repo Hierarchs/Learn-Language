@@ -47,28 +47,42 @@ def play(g):
         g.press("#reply", "Enter")
 
     def solve(i):
-        for _ in range(8):
+        for _ in range(24):
             if g.query_selector("#map"):
                 return
             if g.query_selector("#continue"):
                 click("#continue")
-            card = js(f"trailState({i}).fight.deck[0]")
-            if "options" in card:
-                assert js("said") == js(f"WORDS[{card['word']}].ja")
-                assert len(set(card["options"])) == 4
-                click(f'[data-choice="{card["word"]}"]')
-            elif "turn" in card:
-                turn = card["turn"]
-                assert js("said") == js(f"trailLine(TRAILS[{i}], trailState({i}).fight.deck[0]).line")
-                if turn == 2:
-                    fits(f"boss-{i}")
-                answer([
-                    ["こんにちは", "はい", "arigato"],
-                    ["いくらですか", "お茶をお願いします", "iie"],
-                    ["eki wa doko desu ka", "もういちどおねがいします", "右" if card["mirror"] else "左"]
-                ][i][turn])
-            else:
-                answer(js(f"WORDS[{card['word']}].ro"))
+            f = js(f"trailState({i}).fight")
+            if not f.get("deck"):
+                if not f["action"]:
+                    key = "guard" if f["node"] == 2 else "strike"
+                    if not g.is_disabled(".ultimate"):
+                        key = "ultimate"
+                    elif not g.is_disabled(".counter"):
+                        key = "counter"
+                    elif (g.is_disabled(".move.strike") or js(f"intent({i},trailState({i}).fight).damage")) and not g.is_disabled(".move.guard"):
+                        key = "guard"
+                    click(f".move.{key}")
+                card = js(f"trailState({i}).fight.action")
+                if "options" in card:
+                    assert js("said") == js(f"WORDS[{card['word']}].ja")
+                    assert len(set(card["options"])) == 4
+                    click(f'[data-choice="{card["word"]}"]')
+                else:
+                    answer(js(f"duelAnswer({i},trailState({i}).fight.action).ro"))
+                continue
+            card = f["deck"][0]
+            turn = card["turn"]
+            expected = ("renLine(" + str(turn) + ",trailState(0).fight.ending)" if i == 0 else
+                        f"trailLine(TRAILS[{i}], trailState({i}).fight.deck[0])")
+            assert js("said") == js(expected + ".line")
+            if turn == 2:
+                fits(f"boss-{i}")
+            answer([
+                ["こんにちは", "はい", "arigato"],
+                ["いくらですか", "お茶をお願いします", "iie"],
+                ["eki wa doko desu ka", "もういちどおねがいします", "右" if card["mirror"] else "左"]
+            ][i][turn])
         raise AssertionError("Encounter did not end")
 
     assert js("!trailMatches('見ず', WORDS[10]) && trailMatches('見ず', WORDS[10], true)")
@@ -88,24 +102,22 @@ def play(g):
     assert g.is_disabled("[data-node='3']")
     node(0)
     fits("combat")
+    click(".move.strike")
     click("#mic")
     assert g.input_value("#reply") == "???"
     answer("wrong")
     assert js("trailState(0).fight.hearts") == 3
     # First encounter, deliberately lose and retry.
     for j in range(3):
-        if g.query_selector("#skip"):
-            click("#skip")
-        else:
-            k = js("trailState(0).fight.deck[0].word")
-            click(f'[data-choice]:not([data-choice="{k}"]) >> nth=0')
-        if j < 2:
-            click("#continue")
+        if j:
+            click(".move.strike")
+        click("#skip")
     assert js("S.xp") == 0
     click("#retry")
-    js("window.heard=['???', WORDS[trailState(0).fight.deck[0].word].ja]")
+    click(".move.strike")
+    js("window.heard=['???', WORDS[trailState(0).fight.action.word].ja]")
     click("#mic")
-    assert js("trailState(0).fight.hp") == 2
+    assert js("trailState(0).fight.hp") == 4
     saved = js("trailState(0).fight")
     g.reload()
     click("#adventure")
@@ -127,8 +139,9 @@ def play(g):
             solve(i)
             click("#map")
         node(3)
-        assert js(f"trailState({i}).fight.hp") == [4, 5, 4][i]
+        assert js(f"trailState({i}).fight.hp") == [12, 14, 14][i]
         if i != 2:
+            click(".move.strike")
             click("#skip")
             assert js(f"trailState({i}).fight.hearts") == 3
             assert not js(f"trailState({i}).fight.shield")
@@ -159,4 +172,8 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": int(os.getenv("WIDTH", 390)), "height": 800})
     page.add_init_script(MOCK)
     play(page)
+    checks = browser.new_page(viewport={"width": int(os.getenv("WIDTH", 390)), "height": 800})
+    checks.add_init_script(MOCK)
+    checks.goto((Path(__file__).resolve().parents[1] / "assets/index.html").as_uri())
+    print(checks.evaluate(Path(__file__).with_name("combat.js").read_text()))
     browser.close()

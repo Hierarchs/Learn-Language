@@ -2,13 +2,28 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.5)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-1.6/downloads/Kotonoha-Trails.apk?v=1.6)
 
-**[Kotonoha Trails 1.5 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.5)** · Android 8 or later
+**[Kotonoha Trails 1.6 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-1.6/downloads/Kotonoha-Trails.apk?v=1.6)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
 
-**Trails 1.5** adds 50 words, 10 lessons and five new conversation quests. Take a train, order a meal, check in at an inn or report a missing phone. The original 50 word IDs stay the same so your old save carries over.
+**Trails 1.6 preview** brings turn-based combat to all 12 Adventure encounters. After First Voices, open **Adventures → Cedar Hollow → Moss gate**. If you already have a crest, choose **Replay a fight** on that region’s map. An unfinished 1.5 fight keeps its original rules until it ends.
+
+The enemy reveals its next move before you choose yours. You act first, so a finishing blow stops an incoming attack. A miss resets your combo and costs at least one heart unless a shield absorbs the hit.
+
+| Move | Japanese challenge | Effect on success |
+| --- | --- | --- |
+| Strike | Recall a word | Deal 2 damage, or 3 against the Briar Fox |
+| Guard | Listen or read, then pick the meaning | Block incoming damage and deal 1 on an attack, or 2 against the Bell Mimic |
+| Magic | Put a phrase in order | Spend 1 combo for 4 damage |
+| Heal | Recall a word missed in this fight | Recover 1 heart and block damage once per fight |
+| Counter | Answer a voice attack in context | Deal 3 damage and interrupt the attack and curse |
+| Ultimate | Complete a two-turn conversation | Spend 3 combo for 7 damage and interrupt the attack and curse |
+
+Strike, Guard, Heal and Counter each add one combo. Watch for the Hollow Stag sealing Strike, the Lantern Eater weakening your attacks and the Frost Sentinel freezing Guard. Curses last one turn. Win the fight, then help the traveller. In Cedar Hollow, tell Ren whether to ring his bell. Your reply changes the route home, the ending on the map and what Hana remembers.
+
+**Trails 1.5** added 50 words, 10 lessons and five new conversation quests. Take a train, order a meal, check in at an inn or report a missing phone. The original 50 word IDs stay the same so your old save carries over.
 
 **Everyday Japanese** unlocks one offline exchange per lesson. Try a reply from memory in kana, kanji or romaji, or speak it. Tap **Meaning** for the other person’s line. **Show an example** gives a model and a grammar tip. The game accepts a set of written alternatives, so it may miss other valid replies. For open conversations, use Hana.
 
@@ -16,7 +31,7 @@ Open the downloaded APK to install it. If you already have Trails, choose **Upda
 
 In Everyday Japanese, an independent reply earns 15 XP when the situation is new or due. Seeing a model or needing a correction on a due prompt schedules another try in ten minutes. Replaying early leaves the schedule alone. Turn off **Settings → Sound effects** to keep Japanese speech, or switch on Quiet mode to practice silently.
 
-Find the download under **Settings → Update on GitHub**. Compare the version in Settings with the download above. If a newer APK is available, download it and install it over Trails to keep your progress.
+**Settings → Update on GitHub** opens the main release page. Use the download above to try this preview. Install an update only when its version is newer than the one shown in Settings.
 
 **New in 1.4:**
 
@@ -54,17 +69,17 @@ Finish **First Voices**, go back to the village, and choose **Adventures → Ced
 
 | Region | Opens after | Rescue |
 |---|---|---|
-| Cedar Hollow | Lesson 1 | Greet a courier and thank him |
+| Cedar Hollow | Lesson 1 | Greet Ren, choose a route and thank him |
 | Lantern Quay | Lesson 4 and the Cedar crest | Ask a price and order tea |
 | Snowbell Pass | Lesson 6 and the Lantern crest | Ask for directions, request a repeat and confirm the last turn |
 
-Clear either fork to reach the boss. The recall fight removes one point of boss HP. The listening fight gives a shield against one miss. Clear both to combine them. Defeat sends you back to camp with cleared paths intact. The game saves each resolved turn, awards XP once per encounter, and keeps village review dates intact.
+Clear either fork to reach the boss. The fox fight removes one point of boss HP. The bell fight gives a shield against one hit. Clear both to combine them. Defeat sends you back to camp with cleared paths intact. The game saves the current move, awards XP once per encounter, and keeps village review dates intact.
 
 Bosses use scripted exchanges with accepted variants. They work without signing in. After a rescue, connect ChatGPT in Settings and use the trail map to practice the situation with Hana in open conversation.
 
 ### Tests
 
-Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py` and `python test/fixes.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The tests cover audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py` and `python test/fixes.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite also runs `test/combat.js` on an isolated save. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, silent mode, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 
@@ -74,7 +89,8 @@ Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`,
 | `assets/data.js` | Words, lessons, glyph halls and quests |
 | `assets/game.js` | Village, lessons, reviews and Hana |
 | `assets/play.js`, `assets/play.css` | Quiet mode, daily streaks, village art and motion |
-| `assets/trails.js` | Adventure maps, rescue dialogues and combat |
+| `assets/trails.js` | Adventure maps, rescue dialogues and older saved fights |
+| `assets/combat.js`, `assets/combat.css` | Enemy moves, skill challenges, combos and battle controls |
 | `assets/answers.js` | Natural wordings that bosses accept |
 | `assets/backup.js` | Backup, restore and pasted sign-in |
 | `assets/trail-art.js`, `assets/trails.css` | Region scenes, enemy sprites and layouts |
