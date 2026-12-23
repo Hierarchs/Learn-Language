@@ -80,7 +80,7 @@
   check(fight().trust===1,"Speech reply"); reload();
   tap("[data-quiet]"); tap("#backMoves"); skill("magic");
   let a=fight().action;
-  for(let j=0;j<a.tiles.length-1;j++) tap('[data-tile="'+j+'"]');
+  for(let j=0;j<phraseForms(a.lesson)[0].parts.length;j++) tap('[data-tile="'+j+'"]');
   tap("#cast"); check(fight().hp===6 && fight().trust===1 && !fight().shield && fight().hearts===3,"Mixed moves");
   tap("#talkMove"); tap("#replyMode"); reload(); answer(false);
   check(fight().hearts===2 && $(".railTip"),"Reply feedback");

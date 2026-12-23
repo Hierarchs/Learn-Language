@@ -66,7 +66,10 @@ def quiet_play(g):
         g.wait_for_function("!document.querySelector('.opt:disabled')")
     check("tiles")
     click('#tiles button:text-is("ありがとう")')
-    assert not g.query_selector("#built span")
+    assert g.inner_text("#built span") == "ありがとう"
+    click('#tiles button:text-is("すみません")')
+    assert g.inner_text("#n").endswith("+15 XP")
+    click("#tryForm")
     click('#tiles button:text-is("すみません")')
     click('#tiles button:text-is("ありがとう")')
     assert g.inner_text("#n").endswith("+15 XP")
@@ -205,8 +208,9 @@ def quiet_play(g):
         }
         const [ja,ro] = LESSONS[i].p;
         $("#copyText").value=ro;
-        $("#copy button").click();
+        $("#copy button.link").click();
         if (!$("#copyResult.correct")) throw Error("romaji: "+ro);
+        $("#tryForm").click();
         for (const part of ja.replace(/[、。]/g,"").trim().split(/ +/)) {
           [...app.querySelectorAll("#tiles button")].find(b=>b.textContent===part).click();
         }

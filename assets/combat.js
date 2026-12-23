@@ -123,12 +123,12 @@ function commitSkill(i, f, key) {
   persist();
 }
 
-// The last tile is a distractor. Match the English objective, including order.
+// Keep the original words and distractor at their 2.4 indices for saved battles.
 function spellPieces(lesson) {
   const distractor = ["いいえ","あなたは","さかな","なに","みせは","ここは","ろく",
     "みずは","わかります","きょう","のりばは","いまの","いくらですか","ひとりです",
     "げんきんは","いります","きっぷを","ひるごはんは","はやく","みつけました"][lesson];
-  return [...LESSONS[lesson].p[0].replace(/[、。]/g,"").split(/\s+/), distractor];
+  return phraseTilesFor(phraseForms(lesson),distractor);
 }
 
 // Echoes are short, self-contained conversations. They can happen before
@@ -302,24 +302,39 @@ function duelReport(f) {
     </div>`;
 }
 
-function wordSpell(a, answer, resolve) {
-  const parts = spellPieces(a.lesson), size = parts.length - 1;
+function wordSpell(a,parts,resolve) {
+  const forms=phraseForms(a.lesson), sizes=[...new Set(forms.map(f=>f.parts.length))].sort((a,b)=>a-b);
+  const length=sizes.length===1 ? sizes[0] : sizes.join(" or ");
+  const message="Use "+length+" pieces. "+forms.length+" wordings work.";
+  const picked=()=>a.chosen.map(k=>parts[k]);
+  let hint=0;
   const refresh = () => {
-    $("#spellLine").textContent = a.chosen.map(k=>parts[k]).join(" ") || "…";
-    app.querySelectorAll("[data-tile]").forEach(b => b.disabled = a.chosen.includes(+b.dataset.tile) || a.chosen.length===size);
-    $("#undo").disabled = !a.chosen.length;
-    $("#cast").disabled = a.chosen.length !== size;
+    const line=picked();
+    $("#spellLine").textContent=line.join(" ") || "…";
+    app.querySelectorAll("[data-tile]").forEach(b=>b.disabled=a.chosen.includes(+b.dataset.tile) || line.length===sizes[sizes.length-1]);
+    $("#undo").disabled=!line.length;
+    // A valid start of a longer sentence is not a failed short answer.
+    const partial=forms.some(f=>line.length<f.parts.length && prefixFits(f,line));
+    $("#cast").disabled=!sizes.includes(line.length) || partial;
+    $("#note").textContent=message;
     persist();
   };
-  app.querySelectorAll("[data-tile]").forEach(b => b.onclick = () => {
+  app.querySelectorAll("[data-tile]").forEach(b=>b.onclick=()=>{
+    if (b.disabled || !b.isConnected) return;
     a.chosen.push(+b.dataset.tile);
     effects.play("step");
     refresh();
   });
-  $("#undo").onclick = () => { a.chosen.pop(); refresh(); };
-  $("#cast").onclick = () => resolve(kana(a.chosen.map(k=>parts[k]).join("")) === kana(answer.ja));
-  $("#hint").onclick = () => { $("#note").textContent = answer.ro; };
-  $("#skip").onclick = () => resolve(false);
+  $("#undo").onclick=()=>{ a.chosen.pop(); refresh(); };
+  $("#cast").onclick=()=>{
+    const form=builtPhrase(forms,picked());
+    resolve(!!form,form);
+  };
+  $("#hint").onclick=()=>{
+    const f=forms[hint++ % forms.length];
+    $("#note").textContent=f.ro+" · "+f.tip;
+  };
+  $("#skip").onclick=()=>resolve(false);
   refresh();
 }
 
@@ -359,14 +374,19 @@ function duel(i, f, finish, rescue, result) {
     ${line ? audioChallenge(line, answer.reading || answer.ro) : ""}
     </div>`;
   const tiles = a.tiles && spellPieces(a.lesson);
+  if (tiles && a.tiles.length<tiles.length) {
+    // Append the missing alternatives once. Keep the order and selected
+    // indices from a 2.4 action, including a partially assembled phrase.
+    a.tiles.push(...shuffle(tiles.map((_,k)=>k).filter(k=>!a.tiles.includes(k))));
+  }
   const controls = a.options ? guardButtons(a.options) : a.tiles ?
     `<div id="spellLine" lang="ja" role="status"></div><div id="spellTiles">${a.tiles.map(k=>
       `<button data-tile="${k}" lang="ja">${tiles[k]}</button>`).join("")}</div>
     <div class="row"><button class="link" id="undo">Undo</button><button id="cast" class="btn">Cast</button></div>
-    <div id="note" class="small center dim" role="status">Use ${tiles.length-1} pieces in order.</div>${trailAids}` : replyForm();
+    <div id="note" class="small center dim" role="status"></div>${trailAids}` : replyForm();
   show(duel, back, top + challenge + controls);
 
-  function resolve(ok) {
+  function resolve(ok,form) {
     if (state.fight !== f || f.action !== a) return;
     if (ok && a.key === "ultimate" && a.turn === 0) {
       f.action = {key:a.key, turn:1, mirror:f.mirror, express:a.express, guardian:a.guardian};
@@ -375,8 +395,9 @@ function duel(i, f, finish, rescue, result) {
       return duel(i, f, finish, rescue);
     }
     const h = settleDuel(i, f, ok);
-    f.report = {...h, ja:answer.ja, ro:answer.ro, en:answer.en, tip:answer.tip};
-    if (!f.hearts || !f.hp && f.node !== 3) return finish(answer);
+    const spoken=ok && a.tiles ? form : answer;
+    f.report = {...h, ja:spoken.ja, ro:spoken.ro, en:spoken.en, tip:spoken.tip};
+    if (!f.hearts || !f.hp && f.node !== 3) return finish(spoken);
     if (!f.hp) {
       // Keep the traveller's three replies distinct from damage. A finisher
       // may break the spell but it must never skip a conversation.
@@ -393,7 +414,7 @@ function duel(i, f, finish, rescue, result) {
     duel(i,f,finish,rescue,h);
   }
 
-  if (a.tiles) wordSpell(a,answer,resolve);
+  if (a.tiles) wordSpell(a,tiles,resolve);
   else if (a.options) bindGuard(a, resolve);
   else bindReply(a,answer,resolve, () => {
     $("#note").textContent = answer.line ? answer.en + " · " + skeleton(answer.ro) :

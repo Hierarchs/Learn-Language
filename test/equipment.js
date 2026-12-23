@@ -26,7 +26,7 @@
     tap('[data-choice="'+a.options.find(k=>k!==a.word)+'"]');
   };
   const cast=i=>{
-    for(let k=0;k<fight(i).action.tiles.length-1;k++) tap('[data-tile="'+k+'"]');
+    for(let k=0;k<phraseForms(fight(i).action.lesson)[0].parts.length;k++) tap('[data-tile="'+k+'"]');
     tap("#cast");
   };
   const reload=()=>{

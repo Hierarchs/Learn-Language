@@ -2,13 +2,23 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.4/downloads/Kotonoha-Trails.apk?v=2.4)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.5/downloads/Kotonoha-Trails.apk?v=2.5)
 
-**[Kotonoha Trails 2.4 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.4/downloads/Kotonoha-Trails.apk?v=2.4)** · Android 8 or later
+**[Kotonoha Trails 2.5 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.5/downloads/Kotonoha-Trails.apk?v=2.5)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
 
-**New in 2.4 · Story words**
+**New in 2.5 · More ways to say it**
+
+For “This one, please,” try これをください (*kore o kudasai*), これください (*kore kudasai*) or これをお願いします (*kore o onegaishimasu*). The game plays back the version you chose and explains when to use it.
+
+- **Build a phrase.** All 20 Elder lessons and Magic battles now accept multiple answers, with 83 wordings in total. For tea and water, either drink can go first. Keep と on the first drink and です on the second. Use **Undo** to change a piece. In Magic, tap **Hint** again to see another example.
+- **Try it from memory.** Go to **Elder’s house → Phrase practice** and pick any completed lesson. Tap tiles, type or speak. **Show an example** reveals a reading, listening controls and a usage tip. Choose **Try another way** to practice a second version. Extra practice counts toward your streak and leaves XP and review dates alone. The lesson bonus stays at 15 XP, however many versions you try.
+- **Check the meaning.** The offline checker recognizes a set of written and spoken answers. It can miss a natural phrase. You can edit a misheard answer or try a different wording. Keep important details like the negative in 袋はいりません (*I don’t need a bag*).
+
+Version 2.5 includes the story word checks from 2.4. If you’re coming from 2.3, you can install this APK directly over Trails. Use **The Dawn Bell → Learn earlier words** to catch up.
+
+**Added in 2.4 · Story words**
 
 At Reed Crossing, Hana asks whether to cross a bridge or go through the forest. Learn 橋 (*hashi*, bridge) and 森 (*mori*, forest) along with the verbs you’ll hear. Then choose your path. Meet the otter and you’ll practice offering to carry something. Follow the tanuki and you’ll learn how to give directions.
 
@@ -117,7 +127,7 @@ Strike, Guard, Heal and Counter each add one combo. Watch for the Hollow Stag se
 
 In Everyday Japanese, an independent reply earns 15 XP when the situation is new or due. Seeing a model or needing a correction on a due prompt schedules another try in ten minutes. Replaying early leaves the schedule alone. Turn off **Settings → Sound effects** to keep only the Japanese speech, or switch on Quiet mode to type your replies.
 
-**Settings → Update on GitHub** opens the main branch. The 2.4 preview is available from the link at the top of this branch. Install an update only when its version is newer than the one shown in Settings.
+**Settings → Update on GitHub** opens the main branch. The 2.5 preview is available from the link at the top of this branch. Install an update only when its version is newer than the one shown in Settings.
 
 **New in 1.4:**
 
@@ -144,7 +154,7 @@ An Android RPG that teaches real, everyday Japanese. You wake in a silent villag
 
 Turn on **Quiet mode** before waking up or from the village when you can't speak out loud. The speech bubble in a lesson, fight or chat switches modes in place. Quiet mode never opens the microphone. You still hear everything and type your replies. Tap the phrase pieces in order or type the phrase for the same 15 XP bonus as speaking. Tap a Codex entry to hear it and see its memory tip. The mode is saved on your device.
 
-Tap the flame over the village to see your seven-day history and best streak. Earn XP or win a replay once per local day. A missed day resets your current streak. Previous saves carry forward their recorded streak. Older runs that the previous version never stored cannot be recovered.
+Tap the flame over the village to see your seven-day history and best streak. Earn XP, win a replay or finish a practice phrase once per local day. A missed day resets your current streak. Previous saves carry forward their recorded streak. Older runs that the previous version never stored cannot be recovered.
 
 **Settings → Reduce motion** stops the scrolling text, animated scenery, combat effects and transitions. The game also respects the system's reduced-motion preference.
 
@@ -166,7 +176,7 @@ Bosses use scripted exchanges with accepted variants. They work without signing 
 
 ### Tests
 
-Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py`, `python test/fixes.py`, `python test/motion.py`, `python test/market.py` and `python test/life.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/story-words.js` for vocabulary checks, retries, review schedules, 2.3 saves and catch-up. It also runs `test/combat.js`, `test/friends.js`, `test/equipment.js` `test/express.js` and `test/dawn.js` on isolated saves. The Dawn Bell checks cover every guardian, all three endings, ally rescues, the 16 phrases, switching tactics, resuming mid-reply, backups and replay XP. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, quiet mode, scrolling text, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py`, `python test/fixes.py`, `python test/motion.py`, `python test/market.py` and `python test/life.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/phrases.js` for every lesson and Magic wording, incorrect answers, simulated speech, XP and saved 2.4 battles. It runs `test/story-words.js` for vocabulary checks, retries, review schedules, 2.3 saves and catch-up. It also runs `test/combat.js`, `test/friends.js`, `test/equipment.js`, `test/express.js` and `test/dawn.js` on isolated saves. The Dawn Bell checks cover every guardian, all three endings, ally rescues, the 16 phrases, switching tactics, resuming mid-reply, backups and replay XP. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, quiet mode, scrolling text, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 
@@ -176,6 +186,7 @@ Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`,
 | `assets/data.js` | Words, lessons, glyph halls and quests |
 | `assets/story-vocab.js`, `assets/story-words.js`, `assets/story-words.css` | Scene vocabulary, recall checks and review sessions |
 | `assets/game.js` | Village, lessons, reviews and Hana |
+| `assets/phrases.js` | Phrase alternatives, tile matching, lesson bonuses and practice |
 | `assets/play.js`, `assets/play.css` | Quiet mode, daily streaks, village art and motion |
 | `assets/motion.js`, `assets/motion.css` | Scrolling text, screen changes, combat and reward animation |
 | `assets/market.js`, `assets/market.css` | Night market, shopping trips and the price board |

@@ -18,7 +18,7 @@
   const solve = i => reply(duelAnswer(i, fight(i).action).ro);
   function cast(i) {
     const a = fight(i).action;
-    for (let k = 0; k < a.tiles.length - 1; k++) tap('[data-tile="' + k + '"]');
+    for (let k = 0; k < phraseForms(a.lesson)[0].parts.length; k++) tap('[data-tile="' + k + '"]');
     tap("#cast");
   }
   function resume(i) {

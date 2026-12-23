@@ -129,7 +129,7 @@
     const answer=railEcho(j), parts=spellPieces(j);
     check(answer.reading && trailMatches(answer.ro,answer),"Missing echo "+j);
     check(parts.every(Boolean) && new Set(parts).size===parts.length &&
-      kana(parts.slice(0,-1).join(""))===kana(LESSONS[j].p[0]),"Magic pieces "+j);
+      kana(parts.slice(0,phraseForms(j)[0].parts.length).join(""))===kana(LESSONS[j].p[0]),"Magic pieces "+j);
   }
   fight().lessons[0]=14; skill("magic"); tap('[data-tile="0"]');reload();
   tap('[data-tile="1"]');tap("#cast");

@@ -52,12 +52,6 @@ function matches(input, w) {
   if (WORDS.some(o => o !== w && (kana(o.ja) === got || (o.alt[0] === got && !w.alt.includes(got))))) return false;
   return !!got && [w.ja, ...w.alt, ...(speechOnly[w.ja] || [])].map(kana).some(a => got === a);
 }
-function closeness(a, b) {
-  if (!a.length || !b.length) return 0;
-  let p = [...Array(b.length + 1).keys()];
-  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
-  return 1 - p[b.length] / Math.max(a.length, b.length);
-}
 const knownKana = () => new Set(KANA_ROWS.flatMap((h, i) => S.halls[i] ? h.k.flatMap(k => [...k[0]]) : []));
 // The ruins teach hiragana only, so katakana always keeps its reading.
 function needsRomaji(ja) { if (/[ァ-ヺ]/.test(ja)) return true; const k = knownKana(); return [...kana(ja)].some(c => c !== "っ" && !k.has(c) && !(/[ゃゅょ]/.test(c) && k.has(String.fromCharCode(c.charCodeAt(0) + 1)))); }
@@ -202,7 +196,9 @@ function intro() {
 }
 
 function elder() {
-  show(elder, village, header("Elder's house") + `<div>${LESSONS.map((l, i) => place("l" + i, i + 1, esc(l.t), i < S.learned ? (lit(i) ? "House lit" : "Learned. Recall all five in battle to light it") : canLearn(i) ? l.w.map(w => w[2].split(" / ")[0]).join(", ") : "Light the house before this one", i === S.learned && canLearn(i), !canLearn(i))).join("")}</div>`);
+  show(elder, village, header("Elder's house") +
+    (S.learned ? '<button class="btn alt" id="phraseList">Phrase practice · Try another way</button>' : "") + `<div>${LESSONS.map((l, i) => place("l" + i, i + 1, esc(l.t), i < S.learned ? (lit(i) ? "House lit" : "Learned. Recall all five in battle to light it") : canLearn(i) ? l.w.map(w => w[2].split(" / ")[0]).join(", ") : "Light the house before this one", i === S.learned && canLearn(i), !canLearn(i))).join("")}</div>`);
+  if ($("#phraseList")) $("#phraseList").onclick=phraseList;
   LESSONS.forEach((_, i) => $("#l" + i).onclick = () => lesson(i));
 }
 
@@ -281,15 +277,8 @@ function lesson(n) {
       setTimeout(() => { if (screen === lesson && b.isConnected) quiz(rest); }, ok ? 700 : 1700);
     });
   };
-  const phrase = () => {
-    const [ja, ro, en, alt, note] = L.p; let tries = 0;
-    show(lesson, up, header("Phrase practice") + `<div class="cloth center"><div class="glyph" lang="ja" style="font-size:31px">${ja}</div>${romaji(ja, ro)}<p><b>${esc(en)}</b></p><button class="link" data-say="${ja}">Hear it</button><button class="link" data-say="${ja}" data-rate="0.5">Slowly</button></div><p>${esc(note)}</p>
-    <div class="grow"></div><div class="quietOnly typed buildPhrase">
-    <div id="tileNote" class="small dim" role="status">Tap the pieces in order or type the phrase.</div>
-    <div id="built" lang="ja"></div><div id="tiles"></div>${copyField()}</div>
-    <button class="mic" id="mic" aria-label="Repeat the phrase">${MIC}</button><p class="center dim voiceOnly" id="note" aria-live="polite">Listen, then repeat right behind her</p><button class="btn alt" id="n">Skip bonus</button>`);
-    speak(ja);
-    const finish = xp => {
+  const phrase = () => phraseSession(n,up,(xp,form) => {
+      const ja=form.ja;
       const first = n >= S.learned;
       if (first) { const t = new Date().toDateString(); S.pace = [t, (S.pace && S.pace[0] === t ? S.pace[1] : 0) + 1]; S.learned = n + 1; addLessonWords(n); }
       gain((first ? 25 : 5) + xp, "win");
@@ -298,23 +287,7 @@ function lesson(n) {
       landStamp(true);
       $("#useIt").onclick = () => scene(n);
       if (first) $("#f").onclick = battle; $("#v").onclick = village;
-    };
-    const solved = () => {
-      $("#n").className = "btn";
-      $("#n").textContent = "Finish · +15 XP";
-      $("#n").onclick = () => finish(15);
-    };
-    $("#n").onclick = () => finish(0);
-    phraseTiles(ja, solved);
-    typedPractice({ ja, ro, alt }, solved);
-    micButton($("#mic"), $("#note"), r => {
-      tries++;
-      const best = Math.max(...r.map(x => Math.max(...[ja, ...alt].map(a => closeness(kana(x), kana(a))))));
-      effects.play(best >= .7 ? "correct" : "retry");
-      if (best >= .7) { $("#note").textContent = "The air shivers. The spell holds."; solved(); }
-      else { $("#note").textContent = `She heard "${r[0]}". Try it slowly.`; if (tries > 1 && $("#n").classList.contains("alt")) $("#n").textContent = "Finish without the bonus"; }
-    });
-  };
+  });
   story();
 }
 

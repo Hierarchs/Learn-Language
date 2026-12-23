@@ -133,38 +133,6 @@ function copyField() {
     <button class="link">Check</button></div><div id="copyResult" role="status" class="small dim"></div></form>`;
 }
 
-// Tap meaningful chunks in sentence order. Reuse the exact lesson text,
-// including any internal particles, and keep punctuation out of the tiles.
-function phraseTiles(ja, success) {
-  const parts = ja.replace(/[、。]/g, "").trim().split(/\s+/);
-  const order = shuffle(parts);
-  if (order.join("") === parts.join("")) order.push(order.shift());
-  const rack = $("#tiles"), line = $("#built");
-  let pos = 0;
-  order.forEach(part => {
-    const tile = document.createElement("button");
-    tile.textContent = part;
-    tile.lang = "ja";
-    tile.onclick = () => {
-      if (part !== parts[pos]) {
-        $("#tileNote").textContent = "Try a different piece first.";
-        tile.classList.remove("wrong");
-        void tile.offsetWidth;
-        tile.classList.add("wrong");
-        return;
-      }
-      tile.disabled = true;
-      const chunk = document.createElement("span");
-      chunk.textContent = part;
-      line.append(chunk);
-      pos++;
-      $("#tileNote").textContent = pos === parts.length ? "✓ Phrase complete" : "Choose the next piece.";
-      if (pos === parts.length) success();
-    };
-    rack.append(tile);
-  });
-}
-
 // Houses in "fresh" light up as you watch. The sky and hills take their colors
 // from life.js.
 function villageScene(sky = skyNow(), fresh = []) {

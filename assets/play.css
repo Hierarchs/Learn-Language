@@ -132,3 +132,26 @@ button.prefLine + p + button.prefLine { border-top:1px dashed #51627f; margin-to
 .compare th, .compare td { padding:9px 6px; text-align:right; border-bottom:1.6px dashed rgba(244,241,232,.22) }
 .compare td { white-space:nowrap }
 .compare th:first-child, .compare td:first-child { text-align:left }
+
+/* Phrase practice */
+.phraseTask { text-align:center }
+.phraseTask>.row { color:#ffdb99; text-align:left; gap:6px }
+.phraseTask small { font-size:14px }
+.phraseTask h2 { margin:9px 0 12px; line-height:1.3 }
+.phraseTask .cloth { padding:15px 14px }
+.phraseTask .cloth b { font-size:24px; display:block; line-height:1.45 }
+.phraseTask .cloth .link { min-height:44px }
+#phraseModel .whole { white-space:normal; overflow-wrap:anywhere }
+#phraseCount { flex:none }
+#nextModel { color:#ffde9f; min-height:44px }
+.buildPhrase { margin:0 0 4px }
+#undoPart:disabled { opacity:.45 }
+#tileNote { min-height:24px; overflow-wrap:anywhere }
+#tryForm { display:block; margin:0 auto; color:var(--good) }
+#copy.phraseInput { gap:6px; margin-bottom:2px }
+.phraseInput .mic.sm { width:46px; height:46px }
+.phraseInput .link { padding:0 5px }
+#copy.phraseInput + #copyResult { min-height:10px }
+.phraseInput ~ #note:not(:empty),.phraseInput ~ #copyResult:not(:empty) { margin:4px 0 10px }
+#tiles button { overflow-wrap:anywhere; max-width:100% }
+#phraseList { margin-bottom:12px }
