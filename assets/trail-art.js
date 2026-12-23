@@ -53,13 +53,13 @@ function trailScene(i, node = -1, mood = "drift") {
   ];
   let focus = "";
   if (node >= 0) {
-    const rows = TRAIL_MASKS[node === 3 ? 3+i : node];
+    const rows = node===4 ? HUNT_MASKS[i] : TRAIL_MASKS[node === 3 ? 3+i : node];
     const palette = {"#":"#0c1429", "*":light, "o":gold, "+":"#fff6d9"};
     let pixels = "";
     rows.forEach((line, y) => [...line].forEach((c, x) => {
       if (palette[c]) pixels += `<path fill="${palette[c]}" d="M${x-8} ${y}h1v1h-1ZM${7-x} ${y}h1v1h-1Z"/>`;
     }));
-    focus = `<ellipse cx="170" cy="139" rx="54" ry="7" opacity=".4"/>
+    focus = `${node===4 ? `<circle cx="170" cy="73" r="61" fill="#080e28" opacity=".72"/><circle cx="170" cy="73" r="58" fill="none" stroke="${gold}" stroke-width="1" stroke-dasharray="1 5"/>` : ""}<ellipse cx="170" cy="139" rx="54" ry="7" opacity=".4"/>
       <g class="${mood}"><g transform="translate(170 26) scale(6)" shape-rendering="crispEdges">${pixels}</g></g>`;
   }
   const lights = Array.from({length: 36}, (_, k) => `<circle cx="${(k*61+19)%340}" cy="${(k*k*13+9)%133}" r="${k%3===0?1.4:.7}"/>`).join("");
@@ -68,6 +68,26 @@ function trailScene(i, node = -1, mood = "drift") {
     <path fill="url(#dusk${i})" d="M0 0H340V156H0Z"/>
     <circle cx="246" cy="40" r="33" fill="${gold}" opacity=".15"/><circle cx="246" cy="40" r="24" fill="${gold}"/>
     <path fill="${hill}" opacity=".66" d="M0 26L80 79 115 46 176 82 214 54 235 70 321 30 340 42V149H0Z"/>
-    ${landmarks[i]}
+    ${landmarks[i]}${node===4 ? '<path fill="#100f35" opacity=".48" d="M0 0H340V156H0Z"/>' : ""}
     <g fill="${gold}">${lights}</g>${focus}</svg>`;
+}
+
+// Ren in his travelling cloak, with a red bridge cord and a brass bell.
+function courierPortrait(mood="calm") {
+  return `<svg aria-hidden="true" class="courier" viewBox="0 0 64 60" shape-rendering="crispEdges">
+    <path fill="#13223b" d="M4 60V48H8V44H16V40H21V34H16V28H12V22H3V18H9V14H16V10H23V6H29V3H36V6H42V10H49V14H56V18H61V22H52V28H48V34H44V40H49V44H55V48H59V60Z"/>
+    <path fill="#a35939" d="M19 22H46V32H43V36H39V40H25V36H22V32H19Z"/>
+    <path fill="#ffcea0" d="M22 21H44V32H40V36H37V38H27V36H24V32H22Z"/>
+    <path fill="#25223a" d="M20 20H45V28H42V24H39V22H35V25H32V23H29V26H24V31H20Z"/>${expression(mood)}
+    <path fill="#e49868" d="M23 31H26V33H23ZM39 31H42V33H39Z"/>
+    <path fill="#b06037" d="M9 20V18H16V14H23V10H29V6H36V10H42V14H49V18H56V20Z"/>
+    <path fill="#f0b75f" d="M13 18H18V15H24V11H30V7H35V11H40V15H47V18ZM6 19H58V21H6Z"/>
+    <path fill="#ffdf93" d="M17 17H23V14H27V11H31V9H33V13H29V16H24V18H17Z"/>
+    <path fill="#388188" d="M7 60V50H12V46H19V44H45V46H52V50H56V60Z"/>
+    <path fill="#21496a" d="M10 60V52H17V48H23V53H27V60ZM38 60V54H42V47H47V51H52V60Z"/>
+    <path fill="#ee6842" d="M20 39H26V41H39V39H45V44H40V47H25V45H20ZM26 46H33V51H28V56H23V59H17V55H21V50H26Z"/>
+    <path fill="#ffad62" d="M23 41H27V43H39V44H27V43H23ZM27 47H30V49H27Z"/>
+    <path fill="#e9b86a" d="M41 45H46V49H42V53H38V57H34V60H29V56H33V52H37V48H41Z"/>
+    <path fill="#ffdb7f" d="M30 45H35V47H37V51H28V47H30ZM31 52H34V54H31Z"/>
+  </svg>`;
 }

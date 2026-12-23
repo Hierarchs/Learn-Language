@@ -2,21 +2,79 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.6)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.1)
 
-**[Kotonoha Trails 1.6 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=1.6)** · Android 8 or later
+**[Kotonoha Trails 2.1 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.1)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
 
-**New in 1.6:**
+**New in 2.1**
 
-- **Quiet mode** only takes away speaking. You type your answers and still hear the Japanese and the sound effects. For silence, turn your phone's media volume down.
-- **Scrolling text:** the opening story rolls up the screen, and stories, rescues and Hana's replies write themselves out. Tap to finish a line at once.
+- **Quiet mode** only takes away speaking. You type or tap your answers and still hear the Japanese and the sound effects. For silence, turn your phone's media volume down.
+- **Scrolling text:** the opening story rolls up the screen. Lessons, The Dawn Bell, friendships, train cases and hunts tell their story line by line, then the character speaks. Tap to finish a line at once. Replies never wait for it.
 - **Animations:** your word flies at the enemy, enemies arrive and fall, houses light up as you win them back, and leaves carrying your new glyphs drift down after a win.
 - **Listening questions** have a **Show words** button. If the phone has no Japanese voice, the words appear by themselves.
-- **Fixes:** more romaji spellings count (kore wo, watashi ha, densya, konnichiha). The microphone accepts more same-sounding kanji, such as 橋 for はし. A line played right after launch is no longer lost, and a newly installed Japanese voice works without a restart. Leaving a fight early keeps the XP you earned. Settings no longer asks ChatGPT for its models over and over when the list is empty.
+- **Hide the readings** in the glyph ruins covers the romaji so you can test yourself. Tap a glyph to check it.
+- **Fixes:** battles say your answer aloud after each move, which they didn't in 1.6 to 2.0. More romaji spellings count (kore wo, watashi ha, densya, konnichiha). The microphone accepts more same-sounding kanji, such as 橋 for はし. A line played right after launch is no longer lost, and a newly installed Japanese voice works without a restart. Leaving a Hush battle early keeps the XP you earned. Settings no longer asks ChatGPT for its models over and over when the list is empty.
 
-**Trails 1.5** adds 50 words, 10 lessons and five new conversation quests. Take a train, order a meal, check in at an inn or report a missing phone. The original 50 word IDs stay the same so your old save carries over.
+**Trails 2.0 · The Dawn Bell**
+
+The bell has gone silent. After **First Voices**, tap **The Dawn Bell** in the village to travel with Hana through four chapters. The campaign works offline without sign-in. In Quiet mode you can tap or type every reply.
+
+1. **Choose your route in Japanese.** Answer Hana at each fork. At Reed Crossing, take the bridge to meet an otter carrying a stack of parcels. You start with a shield. Head into the forest to meet a lost tanuki and start with extra combo instead.
+2. **Fight or make a friend.** Use **Talk** and give two fitting replies to recruit the guardian. An unsuitable choice costs one heart before protection. You can switch between conversation and combat. An ally can save your last heart once in the following chapter. For an Ultimate, recall both replies from memory.
+3. **Collect the four notes.** Each chapter earns 50 XP the first time. Complete its second route for 20 more. The latest outcome at each location shapes one of three endings. Once you ring the bell, switch between sunrise and night in the village.
+4. **Practice with the phrasebook.** Each of the eight guardians adds two phrases, whichever way you win. Open the phrasebook from the map, try a line in Japanese, then reveal the answer, reading and usage tip. Hear the line at normal or slow speed.
+
+Leaving a chapter saves your current move or conversation. An imported backup keeps completed chapters, allies, phrases and your chosen route, and restarts an unfinished encounter at the guardian. To change routes mid-chapter, use **Return to the fork** on the map.
+
+**Trails 1.9** added the Lantern Express. After **First Voices**, open **Lantern Express** in the village. Tap **Board** for the featured mystery or pick any of six stations. No sign-in is required.
+
+1. Choose a witness. The first gives you a shield or one extra combo. Pick a Japanese question, or use **From memory** to type or speak. Tap **Meaning** if you need help.
+2. Fight the Ticket Moth between cars. Your gear works here too. Strike and Guard draw from all the words you have learned, favoring words that need more practice. Magic uses phrases from your lessons and Counter uses everyday conversations. The fight leaves your regular review dates alone.
+3. Question the second witness. Read or replay both clues in your notebook. Only one passenger matches both. Return the lost item to earn a station stamp.
+
+Every new stamp gives 15 XP. Your first solved case each local day earns another 25 XP. Every two stamps unlock a new train color. Collect a star for solving the case, one for a clean battle and one for finding the owner on the first try. Replays shuffle the clues, questions and seats. Your stamp keeps its highest score.
+
+You can leave a case and resume it from the village, even during a move. Your Adventure progress stays separate. A backup includes stamps, colors, the daily reward date and the case in progress. Restoring a backup restarts an unfinished train fight at the first clue.
+
+**Trails 1.8** added equipment and three Night Hunts. Open **Equipment** in the village after First Voices. If you played 1.7, your existing wins and friendships count. A saved battle keeps the gear you started with. Changes apply to your next fight.
+
+**Get your first weapon.** Win at **Adventures → Cedar Hollow → Moss gate** and tap **Equip now**. With the Cedar blade, land a Strike to build combo, then Strike again for extra damage. Try pairing it with Sora’s Star ticket to start with combo. Each item has a Japanese reading and a Listen button.
+
+| Weapon | How to earn it | Effect |
+| --- | --- | --- |
+| Cedar blade | Moss gate | +1 Strike damage with combo |
+| River fan | River gate | +2 Magic damage during an incoming attack |
+| Frost bow | Stone steps | +2 Counter damage |
+| Dawn brush | All three night seals | +1 Guard damage and +2 Ultimate damage |
+
+**Choose one keepsake** after completing a friend’s three stories. Hana’s Paper rabbit saves one heart on the first miss that gets past a shield. Ren’s Brass bell doubles the combo gained from Counter. Yuki’s Painted cup restores one heart on the first successful Magic cast while hurt. Sora’s Star ticket starts you with one combo.
+
+**Hunt after a rescue.** Return to the region map to face the Hollow Owl, Undertow or Midnight Wolf. At half health, each enemy switches attacks. Reply to your ally in Japanese to choose a shield or full combo. If the combo meter is already full, the offensive choice deals two damage instead. Try **From memory** to type or speak. Each first win awards a seal and 40 XP. Replay to see the other ending or beat your best turn count.
+
+**Trails 1.7** added 12 offline stories with 48 endings. After First Voices, open **Friendships → Hana** to find out what’s nibbling her lanterns. Rescue Ren, Yuki and Sora in Adventures to visit them too. If you already rescued someone in 1.6, their stories are ready.
+
+Choose a Japanese reply or tap **From memory** to type kana, kanji or romaji. With Quiet mode off, you can also speak and edit the transcript before sending. **Meaning** reveals the English. The stories use a fixed set of accepted replies. Speech recognition depends on your device.
+
+Each story earns one heart and 20 XP the first time. Replay it from **Memories** to see another ending while keeping your original choices. Each friend gives you a keepsake after three stories. Light all four lanterns to see how your decisions shape the festival. If you use Hana’s live chat, she can refer to the latest saved story outcome for each friend.
+
+**Trails 1.6** brought turn-based combat to all 12 Adventure encounters. After First Voices, open **Adventures → Cedar Hollow → Moss gate**. If you already have a crest, choose **Replay a fight** on that region’s map. An unfinished 1.5 fight keeps its original rules until it ends.
+
+The enemy reveals its next move before you choose yours. You act first, so a finishing blow stops an incoming attack. A miss resets your combo and costs at least one heart before shields or equipment apply.
+
+| Move | Japanese challenge | Effect on success |
+| --- | --- | --- |
+| Strike | Recall a word | Deal 2 damage, or 3 against the Briar Fox |
+| Guard | Listen, then pick the meaning | Block incoming damage and deal 1 on an attack, or 2 against the Bell Mimic |
+| Magic | Put a phrase in order | Spend 1 combo for 4 damage |
+| Heal | Recall a word missed in this fight | Recover 1 heart and block damage once per fight |
+| Counter | Answer a voice attack in context | Deal 3 damage and interrupt the attack and curse |
+| Ultimate | Complete a two-turn conversation | Spend 3 combo for 7 damage and interrupt the attack and curse |
+
+Strike, Guard, Heal and Counter each add one combo. Watch for the Hollow Stag sealing Strike, the Lantern Eater weakening your attacks and the Frost Sentinel freezing Guard. Curses last one turn. Win the fight, then help the traveller. In Cedar Hollow, tell Ren whether to ring his bell. Your reply changes the route home, the ending on the map and what Hana remembers.
+
+**Trails 1.5** added 50 words, 10 lessons and five new conversation quests. Take a train, order a meal, check in at an inn or report a missing phone. The original 50 word IDs stay the same so your old save carries over.
 
 **Everyday Japanese** unlocks one offline exchange per lesson. Try a reply from memory in kana, kanji or romaji, or speak it. Tap **Meaning** for the other person’s line. **Show an example** gives a model and a grammar tip. The game accepts a set of written alternatives, so it may miss other valid replies. For open conversations, use Hana.
 
@@ -24,7 +82,7 @@ Open the downloaded APK to install it. If you already have Trails, choose **Upda
 
 In Everyday Japanese, an independent reply earns 15 XP when the situation is new or due. Seeing a model or needing a correction on a due prompt schedules another try in ten minutes. Replaying early leaves the schedule alone. Turn off **Settings → Sound effects** to keep only the Japanese speech, or switch on Quiet mode to type your replies.
 
-Find the download under **Settings → Update on GitHub**. Compare the version in Settings with the download above. If a newer APK is available, download it and install it over Trails to keep your progress.
+**Settings → Update on GitHub** opens this page. Install an update only when its version is newer than the one shown in Settings.
 
 **New in 1.4:**
 
@@ -48,9 +106,7 @@ An Android RPG that teaches real, everyday Japanese. You wake in a silent villag
 
 ### Trails features
 
-Turn on **Quiet mode** before waking up or from the village when you can't speak out loud. The speech bubble in a lesson, fight or chat switches modes in place. Quiet mode never opens the microphone. You still hear everything and type your replies. Tap the phrase pieces in order or type the phrase for the same 15 XP bonus as speaking. The mode is saved on your device.
-
-In the ruins, **Hide the readings** covers the romaji so you can test yourself. Tap a glyph to check it. Tap a Codex entry to hear it and see its memory tip.
+Turn on **Quiet mode** before waking up or from the village when you can't speak out loud. The speech bubble in a lesson, fight or chat switches modes in place. Quiet mode never opens the microphone. You still hear everything and type your replies. Tap the phrase pieces in order or type the phrase for the same 15 XP bonus as speaking. Tap a Codex entry to hear it and see its memory tip. The mode is saved on your device.
 
 Tap the flame over the village to see your seven-day history and best streak. Earn XP or win a replay once per local day. A missed day resets your current streak. Previous saves carry forward their recorded streak. Older runs that the previous version never stored cannot be recovered.
 
@@ -64,17 +120,17 @@ Finish **First Voices**, go back to the village, and choose **Adventures → Ced
 
 | Region | Opens after | Rescue |
 |---|---|---|
-| Cedar Hollow | Lesson 1 | Greet a courier and thank him |
+| Cedar Hollow | Lesson 1 | Greet Ren, choose a route and thank him |
 | Lantern Quay | Lesson 4 and the Cedar crest | Ask a price and order tea |
 | Snowbell Pass | Lesson 6 and the Lantern crest | Ask for directions, request a repeat and confirm the last turn |
 
-Clear either fork to reach the boss. The recall fight removes one point of boss HP. The listening fight gives a shield against one miss. Clear both to combine them. Defeat sends you back to camp with cleared paths intact. The game saves each resolved turn, awards XP once per encounter, and keeps village review dates intact.
+Clear either fork to reach the boss. The fox fight removes one point of boss HP. The bell fight gives a shield against one hit. Clear both to combine them. Defeat sends you back to camp with cleared paths intact. The game saves the current move, awards XP once per encounter, and keeps village review dates intact.
 
 Bosses use scripted exchanges with accepted variants. They work without signing in. After a rescue, connect ChatGPT in Settings and use the trail map to practice the situation with Hana in open conversation.
 
 ### Tests
 
-Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py`, `python test/fixes.py` and `python test/motion.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The tests cover audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, quiet mode, scrolling text, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py`, `python test/fixes.py` and `python test/motion.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/combat.js`, `test/friends.js`, `test/equipment.js` `test/express.js` and `test/dawn.js` on isolated saves. The Dawn Bell checks cover every guardian, all three endings, ally rescues, the 16 phrases, switching tactics, resuming mid-reply, backups and replay XP. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, quiet mode, scrolling text, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 
@@ -85,7 +141,15 @@ Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`,
 | `assets/game.js` | Village, lessons, reviews and Hana |
 | `assets/play.js`, `assets/play.css` | Quiet mode, daily streaks, village art and motion |
 | `assets/motion.js`, `assets/motion.css` | Scrolling text, screen changes, combat and reward animation |
-| `assets/trails.js` | Adventure maps, rescue dialogues and combat |
+| `assets/trails.js` | Adventure maps, rescue dialogues and older saved fights |
+| `assets/combat.js`, `assets/combat.css` | Enemy moves, skill challenges, combos and battle controls |
+| `assets/dawn.js`, `assets/dawn.css` | Chapter map, encounters, endings, village layout and phrasebook |
+| `assets/dawn-story.js`, `assets/dawn-art.js` | Japanese dialogue, accepted replies, landscapes and guardians |
+| `assets/express.js`, `assets/express.css` | Train ride, interviews, passengers and stamp book |
+| `assets/rail-cases.js`, `assets/rail-art.js` | Cases, clues, staff, train and Ticket Moth artwork |
+| `assets/equipment.js`, `assets/equipment.css`, `assets/gear-art.js` | Equipment, rewards and item sprites |
+| `assets/hunts.js` | Night Hunts, ally replies and records |
+| `assets/stories.js`, `assets/friends.js`, `assets/friends.css`, `assets/friend-art.js` | Friendship stories, portraits and lantern festival |
 | `assets/answers.js` | Natural wordings that bosses accept |
 | `assets/backup.js` | Backup, restore and pasted sign-in |
 | `assets/trail-art.js`, `assets/trails.css` | Region scenes, enemy sprites and layouts |

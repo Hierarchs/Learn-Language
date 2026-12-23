@@ -1,0 +1,94 @@
+/* Lantern Express */
+.railScene { display:block; flex:none; width:100%; border-radius:14px }
+.railRide { animation:ride 1.1s ease-in-out infinite }
+.railBridge { animation:railPass .8s linear infinite }
+.paperWing { animation:wingBeat .85s alternate ease-in-out infinite }
+.trainEyes { animation:railBlink 4.6s infinite; transform-origin:18px 19px }
+@keyframes ride { 30%,76% { transform:translateY(-1px) } 42%,100% { transform:translateY(0) } }
+@keyframes railPass { to { transform:translateX(-28px) } }
+@keyframes wingBeat { 100% { transform:scaleX(.63) skewY(12deg) } }
+@keyframes railBlink { 0%,60%,64%,100% { transform:scaleY(1) } 62% { transform:scaleY(.08) } }
+.railTicket { border-radius:12px; background:#ffebb8; color:#28203c; display:flex; width:100%; margin:12px 0 0; align-items:stretch; overflow:hidden;
+  position:relative; text-align:left; box-shadow:0 3px #0e1d35; line-height:1.3 }
+.railTicket span { flex:1; padding:12px 8px 12px 15px }
+.railTicket small { display:block; font-size:13px; font-weight:500; color:#684548 }
+.railTicket b { display:block; margin:4px 0; font-size:19px }
+.railTicket strong { background:#ffb771; padding:8px 12px; align-items:center; display:flex; border-left:2px dashed #7d4549; font-size:16px }
+.railTicket:before,.railTicket:after { position:absolute; content:""; border-radius:50%; background:#20375c; width:14px; height:14px; top:calc(50% - 7px); left:-8px }
+.railTicket:after { left:auto; right:-8px }
+.railTicket:active,.stampSlot:active,.railPerson:active { transform:translateY(2px) }
+.railIntro { margin:9px 1px 13px; font-size:15px; color:#d2e0f2; line-height:1.42 }
+.railSection { display:flex; justify-content:space-between; align-items:center; margin:5px 0 9px }
+.railSection b { color:#ffda98; font-size:17px }
+.railSection small { color:#dae8fa; font-size:14px }
+.stampBook { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-bottom:11px }
+.stampSlot { color:#b8cde2; border:1px dashed #627e9c; border-radius:12px; background:#142945;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; padding:9px 2px; line-height:1.35 }
+.railStamp { height:43px; width:43px; display:block; color:#8faabe; flex:none }
+.stampSlot b { font-size:14px; margin:6px 0 2px; color:#e2e9fc }
+.stampSlot small { font-size:13px; color:#abd5e5 }
+.stampSlot.stamped { background:#fff0ce; border:1px solid #ffca77 }
+.stamped b { color:#3c2940 }
+.stamped .railStamp { color:#b03e47; transform:rotate(-12deg) }
+.stamped:nth-child(even) .railStamp { color:#166759; transform:rotate(10deg) }
+.railStars { font-family:sans-serif; font-size:15px; color:#ffd181; letter-spacing:1px }
+.railStars span { opacity:.6 }
+.stampSlot .railStars { color:#ad5019 }
+.railPaint { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
+.railPaint button { padding:8px 2px; background:#152a47; border:1px solid #607693; border-radius:10px }
+.railPaint i { display:block; height:10px; width:80%; background:var(--coat); border-radius:3px; margin:0 auto 3px }
+.railPaint small { font-size:12px }
+.railPaint button:disabled { color:#c5c9d6; border-color:#415677 }
+.railPaint button:disabled i { opacity:.48 }
+.railPaint [aria-pressed=true] { color:#ffe398; border-color:#ffcb7c; box-shadow:0 2px #ffcb7c }
+.railSteps { display:flex; margin:3px 0 12px; justify-content:space-between }
+.railSteps span { flex:1; text-align:center; font-size:13px; margin-right:4px; padding-bottom:5px; border-bottom:3px solid #587299; color:#c5d3eb }
+.railSteps .here { border-color:#ffb778; color:#ffe0a4; font-weight:bold }
+.railSteps .past { border-color:#7edabd; color:#a3e5d8 }
+.railTicket + .railSteps { margin:15px 0 }
+.railStory { margin:16px 2px 10px; line-height:1.45 }
+.railStory h2 { color:#ffde9f }
+.railPerson { display:flex; align-items:center; background:linear-gradient(108deg,#233b5c,#112443); border:1px solid #59728f; border-radius:12px; padding:8px; text-align:left }
+.railPerson span { flex:1; padding:0 8px; line-height:1.35 }
+.railPerson b { display:block; font-size:16px; color:#fff2d5 }
+.railPerson small { font-size:14px; color:#c4d5ed; display:block }
+.railPerson em { font-style:normal; font-weight:600; font-size:13px; text-align:right; margin-right:5px; color:#9cead0 }
+.railPerson:disabled { opacity:.65 }
+.railPerson:disabled em { color:#ffbf8b }
+.railPerson .railFace { width:54px; flex:none; border-radius:8px; background:linear-gradient(#345372,#796882); display:block }
+.stack + .gearLink { margin-top:13px }
+.crewScene { height:clamp(110px,17vh,160px); position:relative; border:3px solid #11213b; border-radius:15px; isolation:isolate; overflow:hidden; flex:none }
+.crewScene>.railScene { position:absolute; top:50%; transform:translateY(-50%); min-width:100%; height:auto; max-width:none; width:100%; border-radius:0 }
+.crewScene>.railFace { position:absolute; height:98%; left:50%; bottom:0; transform:translateX(-50%); filter:drop-shadow(0 2px 2px #281e44bb); animation:appear .32s ease-out }
+.crewScene .speaker { color:#ffe3ac }
+.railTask { display:block; margin:11px 0; line-height:1.4; color:#ffe2a3 }
+.railTip,.railReview { background:#162642; font-size:15px; padding:11px 13px; border-radius:10px; margin:12px 0 }
+.railNotes { background:#fff3d6; color:#182443; padding:3px 14px; border-radius:13px; margin-bottom:6px; line-height:1.3 }
+.railNote { display:flex; align-items:center; padding:9px 0; border-bottom:1px dashed #bda277 }
+.railNote div { flex:1 }
+.railNote small { font-size:14px; color:#4a5d76 }
+.railNote b { display:block; font-size:20px; margin:3px 0 }
+.railNote .translation { display:block; margin-top:5px; font-size:15px }
+.railNotes .link { min-height:44px; padding:0 0 0 9px; font-weight:600; color:#284972; font-size:14px }
+#translateNotes { padding-left:0 }
+.railTask + .railIntro { margin-top:-5px }
+.railMedal { display:flex; margin:18px 0; align-items:center; color:#ffdfaa }
+.railMedal .railStamp { color:#ffc17a; width:64px; height:64px; margin-right:13px; transform:rotate(-9deg); animation:postmark .45s cubic-bezier(.35,.8,.4,1.35) }
+@keyframes postmark { from { opacity:.3; transform:scale(1.8) rotate(-23deg) } }
+.railMedal small { color:#f2e1c4; margin-left:5px }
+@media(max-width:360px) {
+ .railTicket span { padding:10px 4px 10px 12px }
+ .railTicket strong { padding:6px 10px; font-size:14px }
+ .railTicket b { font-size:17px }
+ .railTicket small,.railSection small,.stampSlot small { font-size:12px }
+ .railPerson .railFace { width:44px }
+ .railPerson span { padding:0 6px }
+ .railPerson em { font-size:12px; margin:0 }
+ .stampSlot b { font-size:13px }
+ .railPaint small { font-size:11px }
+ .railNote b { font-size:18px }
+}
+@media(max-height:510px) {
+ .crewScene { display:none }
+ .railSteps { margin-bottom:4px }
+}

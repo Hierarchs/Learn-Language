@@ -190,7 +190,7 @@ function scene(i) {
     show(scene, sceneList, header(q.title) + `<div class="stack">
       <div class="say her"><div class="ja" lang="ja">${q.reply}</div>
       <div class="dim">${q.translation}</div><button class="link" data-say="${q.reply}">Hear it</button></div>
-      <b class="result">${xp ? "From memory · +" + count(15) + " XP" : "Practice complete"}</b>
+      <b class="result">${xp ? "From memory · +" + rollUp(15) + " XP" : "Practice complete"}</b>
       ${model}<div class="dim small">Next review · ${dueLabel(S.scenes[i])}</div>
       ${next === undefined ? "" : '<button class="btn" id="more">Next situation</button>'}
       <button class="btn alt" data-back>All situations</button>

@@ -7,7 +7,7 @@ const TRAILS = [
     id: "cedar", title: "Cedar Hollow", lesson: 1, start: 0, crest: "Cedar",
     places: ["Moss gate", "Fox den", "Bell pond", "Lost shrine"],
     boss: "The Hollow Stag", colors: ["#14294d", "#5eab9c", "#174452", "#0b2532", "#ffd691"],
-    goal: "A courier is calling from the old shrine. Break the stag’s spell and bring him home.",
+    goal: "Ren, the village courier, vanished on his last delivery. His bell still rings at the old shrine.",
     after: "The courier finds his voice. He rings the shrine bell twice. An answering bell sounds in the village.",
     chat: "The learner rescued a courier at the shrine. Welcome them home, then offer tea and wait for their answer.",
     turns: [
@@ -67,29 +67,8 @@ function trailState(i) {
 function trailSummary() {
   const count = TRAILS.filter((_, i) => trailState(i).won.includes(3)).length;
   if (!S.learned) return "Finish First Voices to set out";
-  if (count === TRAILS.length) return "All three crests recovered";
+  if (count === TRAILS.length) return "3 crests · " + sealCount() + "/3 night seals";
   return count + "/3 crests · " + (trailOpen(count) ? TRAILS[count].title : "Learn " + LESSONS[TRAILS[count].lesson - 1].t);
-}
-
-// Use the region's lesson pool. Missed words take precedence over new draws.
-// Keep only indices in the save, and never advance the village review schedule.
-function trailDeck(i, node) {
-  const t = TRAILS[i], state = trailState(i);
-  const pool = learned().filter(k => k >= t.start && k < t.lesson * 5);
-  const deck = shuffle(pool).sort((a, b) =>
-    Number(state.weak.includes(b)) - Number(state.weak.includes(a)) || S.words[a].st - S.words[b].st);
-  const boss = node === 3;
-  const size = boss ? (state.won.includes(1) ? 1 : 2) : 3;
-  const cards = deck.slice(0, size).map((word, n) => {
-    if (node === 1 || (node !== 2 && n !== 1)) return { word };
-    const others = shuffle(pool.filter(k => k !== word)).slice(0, 3);
-    return { word, options: shuffle([word, ...others]) };
-  });
-  if (boss) {
-    const mirror = t.id === "pass" && Math.random() < .5;
-    t.turns.forEach((_, turn) => cards.push({ turn, mirror }));
-  }
-  return cards;
 }
 
 // The fast line and the slow repeat must agree, even after a reload.
@@ -131,15 +110,33 @@ const bossReward = f => 60 - 10 * (f.hints || []).length;
 const skeleton = ro => ro.replace(/[a-z]+/g, w => w[0] + "·".repeat(w.length - 1));
 
 const FOES = ["Ink Wisp", "Briar Fox", "Bell Mimic"];
-const routeTip = n => ["Recall & listening", "Recall · Cut 1 boss HP", "Listen · Block 1 hit", "Rescue · Short dialogue"][n];
+const routeTip = n => ["Choose your moves", "Strike · Cut 1 boss HP", "Guard · Block 1 hit", "Boss & rescue"][n];
+
+const RETURNS = {
+  bell: "Ren rings twice. A tiny bell answers from the village. His little sister has been waiting at the gate all night.",
+  lantern: "Ren shades the lantern. Fireflies trace a quiet path home. At the gate, his sister falls asleep on his shoulder."
+};
+function homeStory(i) {
+  return RETURNS[trailState(i).ending] || TRAILS[i].after;
+}
+
+function renLine(turn, ending) {
+  const base = TRAILS[0].turns[turn];
+  if (turn === 0) return {...base, prompt:"A voice slips through the cedar branches. Greet Ren."};
+  if (turn === 1) return {...base, line:"かねを ならしますか？", reading:"Kane o narashimasu ka?",
+    prompt:"“Shall I ring the bell?” Say yes to call home or no to take the quiet path.", en:"Yes or no", ro:"hai / iie",
+    ja:"はい / いいえ", alt:[], accept:null, fork:true};
+  return {...base, prompt:ending === "bell" ? "A bell answers in the distance. Ren gives you a little brass charm. Thank him."
+    : "Ren nods and hands you the last lantern. Thank him."};
+}
 
 function expeditions() {
   show(expeditions, village, header("Adventures") + `<div class="stack">
     ${TRAILS.map((t, i) => {
       const state = trailState(i), open = trailOpen(i);
       const status = !open ? (S.learned < t.lesson ? "Finish “" + LESSONS[t.lesson - 1].t + "”" : "Clear " + TRAILS[i-1].title)
-        : state.fight ? "Resume · " + t.places[state.fight.node]
-        : state.won.includes(3) ? t.crest + " crest earned" : state.won.length ? "Continue the trail" : "Set out";
+        : state.fight ? "Resume · " + (state.fight.node===4 ? HUNTS[i].enemy : t.places[state.fight.node])
+        : state.won.includes(3) ? t.crest + " crest · " + (state.bestHunt ? HUNTS[i].seal+" seal" : "Night Hunt ready") : state.won.length ? "Continue the trail" : "Set out";
       return `<button class="region" data-region="${i}" ${open ? "" : "disabled"}>${trailScene(i)}
         <span><b>${t.title}</b><small>${status}</small></span></button>`;
     }).join("")}</div>`);
@@ -162,71 +159,129 @@ function trailMap(i) {
     won(3) ? "Your crest is safe. Replay any cleared fight for practice." :
     "The way is open." + (won(1) ? " The boss starts wounded." : "") + (won(2) ? " Your shield blocks one hit." : "");
   show(trailMap, expeditions, header(t.title) + trailScene(i) +
-    `<p id="tale">${won(3) ? t.after : t.goal}</p><div class="paths">${tile(0)}
+    `<p id="tale">${won(3) ? homeStory(i) : t.goal}</p>
+      ${won(3) ? huntMarker(i) : ""}
+      ${gearLink(state.fight)}<div class="paths">${tile(0)}
       <div class="fork">${tile(1)}${tile(2)}</div>${tile(3)}</div>
       <p class="small dim center">${hint}</p>
       ${won(3) && !state.fight ? '<button id="practice" class="btn alt">Replay a fight</button>' : ""}
+      ${won(3) ? `<button class="btn alt" id="localVisit">Visit ${FRIENDS[i+1].name} · Offline stories</button>` : ""}
       ${won(3) ? '<button class="link" id="homecoming">Talk to Hana about the trip</button>' : ""}`);
   // Tell the story on the first visit only.
   if (!state.won.length && !state.fight) typeOut($("#tale"));
   app.querySelectorAll("[data-node]").forEach(b => b.onclick = () => trailFight(i, +b.dataset.node));
+  $("#loadout").onclick=()=>equipment(()=>trailMap(i));
+  if ($("#openHunt")) $("#openHunt").onclick=()=>huntBrief(i);
   if ($("#practice")) $("#practice").onclick = () => {
     app.querySelectorAll(".cleared").forEach(b => { b.disabled = false; b.querySelector("small").textContent = "Practice"; });
     $("#practice").remove();
   };
+  if ($("#localVisit")) $("#localVisit").onclick = () => friendProfile(i+1,()=>trailMap(i));
   if ($("#homecoming")) $("#homecoming").onclick = () => trailChat(i);
 }
 
 function trailChat(i) {
   if (!account().connected) return talk();
-  chat(null, TRAILS[i]);
+  const t = TRAILS[i];
+  chat(null, trailState(i).ending ? {...t, chat:t.chat + " Remember how Ren returned home. " + homeStory(i)} : t);
+}
+
+const heartMeter = f => `<span class="hearts" aria-label="${f.hearts} hearts">${"♥".repeat(f.hearts)}<span style="opacity:.25">${"♥".repeat(3-f.hearts)}</span></span>`;
+const trailAids = '<div class="row aids"><button id="hint" class="link">Hint</button><button id="skip" class="link">I forgot</button></div>';
+const replyForm = () => `<form class="row" id="strike"><button type="button" class="mic sm" id="mic" aria-label="Speak">${MIC}</button>
+  <input id="reply" aria-label="Japanese answer" placeholder="Kana or romaji" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button class="link">Send</button></form>
+  <div class="center small dim" id="note" aria-live="polite">${modeCopy("Speak or type your answer.", "Type in kana or romaji.")}</div>${trailAids}`;
+const guardButtons = options => `<div class="opts two">${options.map(k =>
+  `<button class="opt" data-choice="${k}">${esc(WORDS[k].en)}</button>`).join("")}</div>`;
+const audioChallenge = (ja, ro) => listenCard(ja, ro);
+
+function bindGuard(card, resolve) {
+  app.querySelectorAll("[data-choice]").forEach(b => b.onclick = () => resolve(+b.dataset.choice === card.word));
+}
+
+function bindReply(card, answer, resolve, hint) {
+  const note = $("#note"), input = $("#reply");
+  const check = (list, spoken) => {
+    for (const value of list) {
+      if (answer.fork) {
+        if (trailMatches(value, WORDS[2], spoken) || ["はいお願いします","はいおねがいします","お願いします","おねがいします","haionegaishimasu","onegaishimasu"].includes(kana(value)))
+          return resolve(true, "bell");
+        if (trailMatches(value, WORDS[3], spoken) || ["いいえ結構です","いいえけっこうです","iiekekkoudesu","iiekekkodesu"].includes(kana(value)))
+          return resolve(true, "lantern");
+      } else if (trailMatches(value, answer, spoken)) return resolve(true);
+    }
+    if (spoken) {
+      input.value = list[0];
+      note.textContent = "Check what the mic heard. Edit it or speak again.";
+    } else if (!card.retried) {
+      card.retried = true;
+      persist();
+      effects.play("retry");
+      note.textContent = "Try another wording, or use a hint. One free retry.";
+    } else resolve(false);
+  };
+  if (card.retried) note.textContent = "One try left. You can use a hint.";
+  micButton($("#mic"), note, r => check(r,true));
+  $("#strike").onsubmit = e => {
+    e.preventDefault();
+    if (input.value.trim()) { stopEar(); check([input.value.trim()],false); }
+  };
+  $("#hint").onclick = hint;
+  $("#skip").onclick = () => resolve(false);
 }
 
 function trailFight(i, node) {
   const t = TRAILS[i], state = trailState(i), boss = node === 3;
+  if (state.fight && state.fight.node!==node) return trailMap(i);
+  if (node===4 && (!state.won.includes(3) || !trailOpen(i))) return trailMap(i);
   const enemy = boss ? t.boss : FOES[node];
   const back = () => trailMap(i);
   if (!state.fight) {
-    const deck = trailDeck(i, node);
-    state.fight = { node, deck, max: deck.length, hp: deck.length, hearts: 3, shield: boss && state.won.includes(2), missed: [], hints: [] };
+    state.fight = newDuel(i, node, state);
     persist();
   }
   const f = state.fight;
-  const head = mood => header(t.places[node], `<span class="hearts" aria-label="${f.hearts} hearts">${"♥".repeat(f.hearts)}<span style="opacity:.25">${"♥".repeat(3-f.hearts)}</span></span>`) +
-    trailScene(i, node, mood) + `<div class="row foe"><b class="grow">${enemy}</b>${f.shield ? '<small>Shield</small>' : ""}
+  // Older installs save a fixed deck. Finish it intact, including any paid hints.
+  if (!f.deck) return duel(i, f, finish, () => trailFight(i,node));
+  const head = mood => {
+    const title = header(t.places[node], heartMeter(f));
+    if (f.rescue) {
+      const speaker = ["Ren · Courier","Tea seller","Station keeper"][i];
+      return title + friendStage(i+1, mood === "hit" ? "happy" : "calm", FRIENDS[i+1].name) + `
+        <div class="row foe"><b class="grow">${speaker}</b>${f.shield ? "<small>Shield</small>" : ""}
+        <small>${f.max-f.hp}/${f.max} replies</small></div>
+        <div class="bar"><i style="width:${(f.max-f.hp)*100/f.max}%"></i></div>`;
+    }
+    return title + trailScene(i, node, mood) + `<div class="row foe"><b class="grow">${enemy}</b>${f.shield ? '<small>Shield</small>' : ""}
       <small>${f.hp}/${f.max} HP</small></div><div class="bar"><i style="width:${f.hp*100/f.max}%;--from:${(f.hp+1)*100/f.max}%"></i></div>`;
+  };
 
   function turn() {
     if (!f.hp || !f.hearts) return finish();
     const card = f.deck[0], scene = card.turn !== undefined;
-    const a = scene ? trailLine(t, card) : WORDS[card.word];
+    let a = f.rescue && i === 0 ? renLine(card.turn, f.ending) : scene ? trailLine(t, card) : WORDS[card.word];
     const audio = scene ? a.line : card.options ? a.ja : "";
-    const skill = scene ? "Counter · Reply in Japanese" : audio
+    const skill = f.rescue ? "Rescue · Reply in Japanese" : scene ? "Counter · Reply in Japanese" : audio
       ? "Guard · Listen for the meaning"
       : modeCopy("Strike · Say it in Japanese", "Strike · Type it in Japanese");
     const prompt = scene ? a.prompt : audio ? "Choose the meaning" : a.en;
-    const choices = card.options && card.options.map(k => `<button class="opt" data-choice="${k}">${esc(WORDS[k].en)}</button>`).join("");
-    const arriving = f.hp === f.max && f.hearts === 3 && !f.missed.length;
-    show(trailFight, back, head(arriving ? "appear" : "drift") + `<div class="challenge center">
+    show(trailFight, back, head("drift") + `<div class="challenge center">
       <div class="dim small">${skill}</div><h2>${esc(prompt)}</h2>
-      ${audio ? listenCard(audio, scene ? a.reading : a.ro) : ""}
-      </div>
-      ${choices ? `<div class="opts two">${choices}</div>` :
-      `<form class="row" id="strike"><button type="button" class="mic sm" id="mic" aria-label="Speak">${MIC}</button>
-        <input id="reply" aria-label="Japanese answer" placeholder="Kana or romaji" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <button class="link">Send</button></form>
-        <div class="center small dim" id="note" aria-live="polite">${modeCopy("Speak or type your answer.", "Type in kana or romaji.")}</div>
-        <div class="row aids"><button id="hint" class="link">Hint</button><button id="skip" class="link">I forgot</button></div>`}`);
+      ${audio ? audioChallenge(audio,scene ? a.reading : a.ro) : ""}
+      </div>${card.options ? guardButtons(card.options) : replyForm()}`);
 
     // Commit the entire turn before showing feedback, including the reward on
     // a killing blow. Reloading or leaving feedback can never pay twice.
-    function resolve(ok) {
+    function resolve(ok, ending) {
       if (f !== state.fight || f.deck[0] !== card) return;
-      const blocked = !ok && f.shield;
+      if (ending) {
+        f.ending = ending;
+        a = WORDS[ending === "bell" ? 2 : 3];
+      }
+      const {blocked,saved}=takeHit(f,ok ? 0 : 1,ok);
       if (ok) f.hp--;
       else {
-        if (blocked) f.shield = false;
-        else f.hearts--;
         if (!f.missed.includes(a.ja)) f.missed.push(a.ja);
       }
       if (!scene) {
@@ -241,59 +296,44 @@ function trailFight(i, node) {
       }
       if (!f.hp || !f.hearts) return finish(a);
       persist();
-      const title = ok ? (card.options ? "Parry! −1 HP" : "Hit! −1 HP") : blocked ? "Shield held" : "Hit taken · −1 heart";
+      let title = saved ? "Paper rabbit saved 1 heart" : blocked ? "Shield held" : "Hit taken · −1 heart";
+      if (ok) {
+        title = card.options ? "Parry! −1 HP" : "Hit! −1 HP";
+        if (f.rescue) title = i === 0 ? "Ren steps into the light." : "The spell weakens.";
+        if (ending) title = ending === "bell" ? "Ren reaches for the bell." : "Ren lowers the bell.";
+      }
       show(trailFight, back, head(ok ? "hit" : "drift") + `<div class="cloth center feedback" role="status">
         <b>${title}</b><h2 lang="ja">${esc(a.ja)}</h2>${romaji(a.ja, a.ro)}
         <div>${esc(a.en)}</div><button class="link" data-say="${a.ja}">Hear it</button>
         ${!ok && !scene ? `<div class="small">${esc(a.tip)}</div>` : ""}
         </div><button class="btn" id="continue">Continue</button>`);
-      combatEffect(ok ? "hit" : blocked ? "block" : "hurt", a.ja.replace(/[。、]/g, ""));
-      if (ok) $(".bar i").classList.add("damage");
+      if (f.rescue && ok) effects.play("correct");
+      else combatEffect(ok ? "hit" : blocked || saved ? "block" : "hurt", a.ja.replace(/[。、]/g, ""));
+      if (ok && !f.rescue) $(".bar i").classList.add("damage");
       speak(a.ja);
       $("#continue").onclick = turn;
     }
 
-    if (choices) {
-      app.querySelectorAll("[data-choice]").forEach(b => b.onclick = () => resolve(+b.dataset.choice === card.word));
-    } else {
-      const note = $("#note"), input = $("#reply");
-      app.onmodechange = () => { note.textContent = S.quiet ? "Type in kana or romaji." : "Speak or type your answer."; };
-      let retry = true;
-      const check = (list, spoken) => {
-        if (list.some(value => trailMatches(value, a, spoken))) return resolve(true);
-        if (spoken) {
-          // Speech recognition errors should never cost a heart.
-          input.value = list[0];
-          note.textContent = "Check what the mic heard. Edit it or speak again.";
-        } else if (retry) {
-          retry = false;
-          effects.play("retry");
-          note.textContent = "Try another wording, or use a hint. One free retry.";
-        } else resolve(false);
-      };
-      micButton($("#mic"), note, r => check(r, true));
-      $("#strike").onsubmit = e => {
-        e.preventDefault();
-        if (input.value.trim()) { stopEar(); check([input.value.trim()], false); }
-      };
-      $("#hint").onclick = () => {
-        if (!scene) { note.textContent = a.tip + " Starts with " + firstSound(a); return; }
-        // A nudge, never the answer. Each line's hint trims the first-clear reward once.
-        const pays = !state.won.includes(node);
-        if (!f.hints) f.hints = [];
-        if (pays && !f.hints.includes(card.turn)) { f.hints.push(card.turn); persist(); }
-        note.innerHTML = `“${esc(a.en)}”<br><span class="skeleton">${esc(skeleton(a.ro))}</span>${pays ? `<br>Reward now ${bossReward(f)} XP` : ""}`;
-      };
-      $("#skip").onclick = () => resolve(false);
-    }
+    if (card.options) bindGuard(card, resolve);
+    else bindReply(card, a, resolve, () => {
+      const note = $("#note");
+      if (!scene) { note.textContent = a.tip + " Starts with " + firstSound(a); return; }
+      const pays = !state.won.includes(node);
+      if (!f.hints) f.hints = [];
+      if (pays && !f.hints.includes(card.turn)) { f.hints.push(card.turn); persist(); }
+      note.innerHTML = `“${esc(a.en)}”<br><span class="skeleton">${esc(skeleton(a.ro))}</span>${pays ? `<br>Reward now ${bossReward(f)} XP` : ""}`;
+    });
     if (scene) typeOut($(".challenge h2"));
     if (audio) speak(audio);
   }
 
   function finish(answer) {
+    if (f!==state.fight) return;
+    if (node===4) return finishHunt(i,f);
     const win = f.hp === 0, first = win && !state.won.includes(node);
     const xp = first ? (boss ? bossReward(f) : 20) : 0;
     if (first) state.won.push(node);
+    if (win && f.ending) state.ending = f.ending;
     state.fight = null;
     if (xp) gain(xp, "win");
     else {
@@ -303,30 +343,39 @@ function trailFight(i, node) {
     }
     const title = win ? enemy + " defeated" : "Back at camp";
     const text = !win ? "Rest and retry with full hearts. Your cleared paths are safe." :
-      !first ? "Practice complete." : boss ? t.after : [
+      boss ? homeStory(i) : !first ? "Practice complete." : [
         "Two paths open. Each offers a different advantage against the boss.",
         "The fox drops a fang. The boss loses one starting HP.",
-        "The bell gives you a shield. It blocks one missed answer against the boss."
+        "The bell gives you a shield. It absorbs one hit against the boss."
       ][node];
     show(trailFight, back, header(t.title) + trailScene(i, node, win ? "fallen" : "drift") +
       `<div class="center"><h2 class="result" style="margin-top:16px">${title}</h2>
-        ${xp ? `<p class="reward">+${count(xp)} XP${boss ? " · " + t.crest + " crest" : ""}</p>` : ""}
+        ${xp ? `<p class="reward">+${rollUp(xp)} XP${boss ? " · " + t.crest + " crest" : ""}</p>` : ""}
         <p id="tale">${text}</p>
-        ${answer ? `<p lang="ja">${esc(answer.ja)}</p><div>${esc(answer.en)}</div><button class="link" data-say="${answer.ja}">Hear it</button>` : ""}
+        ${first && node===0 ? itemDrop("weapon",i) : ""}
+        ${first && boss ? `<p class="reward">Night Hunt unlocked · ${HUNTS[i].enemy}</p>` : ""}
+        ${f.report && !f.rescue ? `<div class="duelEnd">${duelReport(f)}</div>` : ""}
+        ${answer && (!f.report || f.rescue) ? `<p lang="ja">${esc(answer.ja)}</p><div>${esc(answer.en)}</div><button class="link" data-say="${answer.ja}">Hear it</button>` : ""}
         ${f.missed.length ? `<p class="small dim">Practice again · ${f.missed.map(esc).join(" / ")}</p>` : ""}
       </div><div class="grow"></div><div class="stack">
         ${win ? "" : '<button class="btn" id="retry">Retry fight</button>'}
         <button class="btn ${win ? "" : "alt"}" id="map">Back to trail</button>
+        ${boss && win ? `<button class="btn" id="visitRescued">Visit ${FRIENDS[i+1].name} · Offline stories</button>` : ""}
         ${boss && win ? '<button class="btn alt" id="return">Talk to Hana</button>' : ""}
       </div>`);
+    if (win && !f.rescue && f.report && ["magic","ultimate"].includes(f.report.key)) {
+      $(".vista").classList.add("finisher");
+    }
     if (win) {
-      if (answer) impact("hit", answer.ja.replace(/[。、]/g, ""));
+      if (answer && !f.rescue) impact("hit", answer.ja.replace(/[、。？！\s]/g, ""), f.report ? f.report.damage : 1);
       if (first) leaves(boss ? t.turns.map(l => l.ja).join("") : answer ? answer.ja : "");
       typeOut($("#tale"));
     }
     if (answer) speak(answer.ja);
+    bindDrop();
     $("#map").onclick = back;
     if ($("#retry")) $("#retry").onclick = () => trailFight(i, node);
+    if ($("#visitRescued")) $("#visitRescued").onclick=()=>friendProfile(i+1,back);
     if ($("#return")) $("#return").onclick = () => trailChat(i);
   }
   turn();

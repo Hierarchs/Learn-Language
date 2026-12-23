@@ -54,19 +54,24 @@ function typeOut(el, done) {
   typing.push(job);
   job.frame = requestAnimationFrame(step);
 }
-function finishTyping() {
-  const busy = typing.length > 0;
-  typing.slice().forEach(t => t.finish());
+function finishTyping(jobs = typing) {
+  const busy = jobs.length > 0;
+  jobs.slice().forEach(t => t.finish());
   return busy;
 }
-document.getElementById("app").addEventListener("click", e => {
+// A tap on the page finishes the text. A tap on a button does its own job first,
+// so a reply that moves on doesn't set off the line it just skipped.
+document.addEventListener("click", e => {
   const crawl = e.target.closest(".crawl:not(.done)");
   if (crawl) crawl.classList.add("done");
-  e.skippedText = finishTyping();
+  if (e.target.closest("button, a, input, summary")) {
+    const before = typing.slice();
+    if (before.length) setTimeout(() => finishTyping(before.filter(t => typing.includes(t))));
+  } else e.skippedText = finishTyping();
 }, true);
 
 // A story window. Tap once to finish the text, and again to go on.
-const tale = (text, cue) => `<div class="tale"><p>${esc(text)}</p>${cue ? '<i class="cue" aria-hidden="true"></i>' : ""}</div>`;
+const tale = (text, cue) => `<div class="tale"><p>${esc(text)}</p>${cue ? '<i class="goOn" aria-hidden="true"></i>' : ""}</div>`;
 function tellTale(next) {
   const box = $(".tale");
   if (!box) return;
@@ -90,7 +95,7 @@ function enterScreen(from, fn, up, oldUp) {
     if (end > 0) requestAnimationFrame(tick);
   });
 }
-const count = n => `<span data-count="${n}">${n}</span>`;
+const rollUp = n => `<span data-count="${n}">${n}</span>`;
 
 // Brush each glyph on in turn.
 const ink = ja => [...ja].map((c, i) => `<span class="ink" style="--i:${i}">${c}</span>`).join("");
@@ -118,7 +123,7 @@ function leaves(words = "") {
 
 // ---------- combat ----------
 // Your word flies at the enemy, then the blow lands. Results never wait for it.
-function impact(kind, word) {
+function impact(kind, word, damage = 1) {
   const art = $(".vista, .hush");
   if (!art) return;
   const x = art.classList.contains("vista") ? 170 : 100;
@@ -126,7 +131,8 @@ function impact(kind, word) {
   const guard = '<path class="ward" d="M0-42L36-28Q40 20 0 45Q-40 20-36-28Z" fill="#50afc6" fill-opacity=".38" stroke="#b4ffff" stroke-width="4"/>';
   const bits = Array.from({length: 9}, (_, i) => `<g transform="rotate(${40*i})"><path class="spark" d="M-2-2L0-10 2-2 0 3Z"/></g>`).join("");
   const thrown = word ? `<text class="thrown" lang="ja" text-anchor="middle" y="8" style="font-size:${Math.min(30, (x === 170 ? 250 : 150) / [...word].length).toFixed(1)}px">${esc(word)}</text>` : "";
-  const tally = { hit: ["−1", "#fff4cb", 34], hurt: ["♥ −1", "#ff9d8f", -30], block: ["Blocked", "#b4ffff", 0] }[kind];
+  // Battles from 1.6 on already show their own damage number.
+  const tally = $(".battlefield") ? ["", "", 0] : { hit: ["−" + damage, "#fff4cb", 34], hurt: ["♥ −1", "#ff9d8f", -30], block: ["Blocked", "#b4ffff", 0] }[kind];
   art.insertAdjacentHTML("beforeend", `${kind === "hurt" ? '<path class="pain" d="M0 0H340V156H0Z" fill="#d4402f"/>' : ""}
     <g transform="translate(${x} 76)" class="impact" fill="${kind === "block" ? "#aafaff" : "#ffe085"}">
     ${kind === "hurt" ? "" : (kind === "hit" ? slash : guard) + bits}${kind === "hit" ? thrown : ""}

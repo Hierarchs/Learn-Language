@@ -1,4 +1,4 @@
-"""Scrolling text, animations, listening questions and the bugs fixed in 1.6."""
+"""Scrolling text, animations, listening questions and the bugs fixed in 2.1."""
 import os
 from pathlib import Path
 
@@ -76,20 +76,57 @@ def animation(g):
     js("$('#n').click()")
     assert g.locator(".ignite").count() == 1 and g.locator("#leaves").count() == 1
     g.wait_for_function("$('[data-count]').textContent === $('[data-count]').dataset.count")
-    # A beaten enemy fades, and nothing here blocks the next tap.
-    js("trailState(0).fight = {node: 0, deck: [{word: 0}], max: 1, hp: 1, hearts: 3, shield: false, missed: [], hints: []}; trailFight(0, 0)")
-    assert g.query_selector(".appear")
-    js("$('#reply').value = WORDS[0].ro; $('#strike button.link').click()")
-    assert g.query_selector(".fallen") and js("S.trails.cedar.won.includes(0)")
+    # A new enemy arrives, your word flies at it, and a beaten one fades away.
+    js("trailFight(0, 0)")
+    assert g.query_selector(".battlefield .appear")
+    js("""() => {
+      const f = trailState(0).fight; f.hp = 3;
+      $(".move.strike").click(); window.word = WORDS[f.action.word].ja;
+      $("#reply").value = WORDS[f.action.word].ro; $("#strike button.link").click();
+    }""")
+    assert js("$('.thrown').textContent === word && said[said.length - 1] === word && !said.includes(undefined)"), "she says the word"
+    assert g.query_selector(".battlefield .hit") and not js("$('.tally').textContent")
+    js("""() => {
+      const f = trailState(0).fight; f.combo = 0;
+      $(".move.strike").click(); $("#reply").value = WORDS[f.action.word].ro; $("#strike button.link").click();
+    }""")
+    assert g.query_selector(".fallen") and js("S.trails.cedar.won.includes(0) && $('.tally').textContent === '−1'")
     g.click("#map")
     # With Reduce motion on, the same fight has no movement and the enemy is simply gone.
     js("""() => {
       S.still = true; initPractice(); document.querySelectorAll("#leaves").forEach(e => e.remove());
-      trailState(0).fight = {node: 0, deck: [{word: 0}], max: 1, hp: 1, hearts: 3, shield: false, missed: [], hints: []};
-      trailFight(0, 0); $("#reply").value = WORDS[0].ro; $("#strike button.link").click();
+      trailFight(0, 0); trailState(0).fight.hp = 1;
+      $(".move.strike").click(); $("#reply").value = WORDS[trailState(0).fight.action.word].ro; $("#strike button.link").click();
     }""")
     assert js("getComputedStyle($('.fallen')).opacity === '0' && !document.getAnimations().length && !document.getElementById('leaves')")
     assert js("(() => { trailMap(0); return !document.getAnimations().length; })()")
+
+
+def narrator(g):
+    js = g.evaluate
+    js(SEED)
+    # The narrator finishes before Hana speaks, and a tap skips ahead.
+    js("S.dawn = undefined; said.length = 0; dawnFork(0)")
+    assert g.query_selector(".speechCard.waiting") and js("said.length === 0")
+    assert js("$('.stageText').textContent.includes(DAWN[0].scene)")
+    g.click(".stageText")
+    assert not g.query_selector(".waiting") and js("said.length === 1 && said[0] === $('.speechCard b').textContent")
+    # A reply works while the text is still going, and the skipped line stays silent.
+    js("said.length = 0; dawnFork(0); $('[data-response]').click()")
+    g.wait_for_timeout(60)
+    assert js("dawnBook().active.stage === 'gate' && said.length === 0 && typing.length < 2")
+    g.click("#meetGuardian")
+    assert g.query_selector(".battlefield .appear")
+    # Every new scene speaks and types in both modes.
+    js("""() => {
+      for (const quiet of [true, false]) {
+        S.quiet = quiet; S.still = true; initPractice();
+        for (const open of [() => visitFriend(0, 0, village), () => { S.rail = undefined; railDesk(0); $("[data-witness]").click(); }]) {
+          said.length = 0; open();
+          if (said.length !== 1 || !$(".link[data-say]").getClientRects().length) throw Error("silent " + open);
+        }
+      }
+    }""")
 
 
 def bugs(g):
@@ -128,12 +165,12 @@ def bugs(g):
     assert g.locator("text=Try again").count() == 1
     assert js("parseReply('{\"ja\":\"はい。\",\"romaji\":\"hai').ja === 'はい。' && parseReply('```json\\n{') === null && parseReply('はい').ja === 'はい'")
     # Leaving a fight early keeps the XP you earned.
-    js("S.words[0].due = 1; S.words[1].due = 2; S.xp = 0; battle(); $('#t').value = WORDS.find(w => w.en === $('h1').textContent).ro; $('#f button').click()")
+    js("[0, 1].forEach(k => S.words[k] = {st: 0, due: 1}); S.xp = 0; battle(); $('#t').value = WORDS.find(w => w.en === $('h1').textContent).ro; $('#f button').click()")
     assert js("S.xp") == 0
     js("goBack()")
     assert js("S.xp") == 10 and g.is_visible("#cta")
     # No Japanese voice: say so once, and show the words so listening questions still work.
-    js("onNative('noVoice', {}); onNative('noVoice', {}); trailState(0).fight = null; trailState(0).won = [0]; trailFight(0, 2)")
+    js("onNative('noVoice', {}); onNative('noVoice', {}); trailState(0).fight = null; trailState(0).won = [0]; trailFight(0, 2); $('.move.guard').click()")
     assert g.is_visible(".written strong")
     g.click("#toast button")
     assert js("installing")
@@ -153,7 +190,7 @@ def bugs(g):
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-    for test in (scrolling_text, animation, bugs):
+    for test in (scrolling_text, animation, narrator, bugs):
         page = browser.new_page(viewport={"width": int(os.getenv("WIDTH", 390)), "height": 800})
         page.set_default_timeout(4000)
         errors = []
@@ -165,4 +202,4 @@ with sync_playwright() as p:
         assert not errors, errors
         page.close()
     browser.close()
-    print("PASS: scrolling text, combat and reward animation, listening cards and 1.6 bug fixes")
+    print("PASS: scrolling text, combat and reward animation, listening cards and bug fixes")

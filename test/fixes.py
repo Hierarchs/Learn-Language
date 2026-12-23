@@ -77,13 +77,12 @@ def test_hints(page):
     click("#adventure")
     click("[data-region='0']")
     click("[data-node='3']")
-    k = js("trailState(0).fight.deck[0].word")
-    if page.locator("[data-choice]").count():
-        click(f"[data-choice='{k}']")
-    else:
-        page.fill("#reply", js(f"WORDS[{k}].ro"))
-        page.press("#reply", "Enter")
-    click("#continue")
+    # Focus on the rescue, including prompt persistence after an upgrade.
+    js("trailState(0).fight.hp = 1")
+    click(".move.counter")
+    page.fill("#reply", "konnichiwa")
+    page.press("#reply", "Enter")
+    assert js("trailState(0).fight.rescue")
     for turn in range(3):
         a = js("(t) => { const {ja, ro} = TRAILS[0].turns[t]; return {ja, ro}; }", turn)
         if turn < 2:
@@ -107,7 +106,10 @@ def test_hints(page):
     click("#map")
     click("#practice")
     click("[data-node='3']")
-    js("trailState(0).fight.deck.splice(0, 1); trailState(0).fight.hp = 3; trailFight(0, 3)")
+    js("trailState(0).fight.hp = 1")
+    click(".move.counter")
+    page.fill("#reply", "konnichiwa")
+    page.press("#reply", "Enter")
     click("#hint")
     assert "XP" not in page.inner_text("#note")
 
