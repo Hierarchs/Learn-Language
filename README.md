@@ -2,13 +2,17 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.3)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.6/downloads/Kotonoha-Trails.apk?v=2.6)
 
-**[Kotonoha Trails 2.3 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/main/downloads/Kotonoha-Trails.apk?v=2.3)** · Android 8 or later
+**[Kotonoha Trails 2.6 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.6/downloads/Kotonoha-Trails.apk?v=2.6)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
 
-**New in 2.3 · A livelier village**
+**New in 2.6 · Conversations**
+
+Open **Practice → Conversations** after First Voices to try six conversations that unlock as you learn. The download includes the vocabulary checks from 2.4 and phrase variations from 2.5. See the [2.6 release notes and source](https://github.com/Hierarchs/Learn-Language/tree/feature/trails-2.6#readme).
+
+**Added in 2.3 · A livelier village**
 
 - **Time of day.** The village keeps the same time as your phone, with lanterns after dark. A friend looks in to say おはよう, こんにちは or こんばんは. Until the Dawn Bell rings, the daytime sky is only mist. Finish that story and the sun comes back: sunrises, blue skies and sunsets.
 - **Tap reactions.** Tap a friend or a stall keeper. The cat says にゃー, the frog says ケロケロ, and everyone has a second reaction.
@@ -162,7 +166,7 @@ Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`,
 
 | Path | What it is |
 |---|---|
-| `downloads/Kotonoha-Trails.apk` | Current Android preview |
+| `downloads/Kotonoha-Trails.apk` | Version 2.3 on `main`. Use the button above for 2.6. |
 | `assets/data.js` | Words, lessons, glyph halls and quests |
 | `assets/game.js` | Village, lessons, reviews and Hana |
 | `assets/play.js`, `assets/play.css` | Quiet mode, daily streaks, village art and motion |
@@ -190,7 +194,7 @@ Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`,
 
 ### Android build
 
-Use JDK 17 or 21, zip and the Android SDK on Linux. Set `ANDROID_HOME` and install the packages with `sdkmanager "platforms;android-37.2" "build-tools;37.0.0"`. Use `bash build.sh` for the original app ID. To build the download above, use `bash build-preview.sh` with `trails-preview.keystore` next to it. Copy `out/Kotonoha-Trails.apk` over the file in `downloads/`. The minimum supported Android version is 8.0 (API 26).
+Use JDK 17 or 21, zip and the Android SDK on Linux. Set `ANDROID_HOME` and install the packages with `sdkmanager "platforms;android-37.2" "build-tools;37.0.0"`. Use `bash build.sh` for the original app ID. To build the download above, check out `feature/trails-2.6` and use `bash build-preview.sh` with `trails-preview.keystore` next to it. Copy `out/Kotonoha-Trails.apk` over the file in `downloads/`. The minimum supported Android version is 8.0 (API 26).
 
 ### Signing key
 
