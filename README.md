@@ -2,13 +2,32 @@
 
 ## Kotonoha: the forgotten tongue
 
-[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.5/downloads/Kotonoha-Trails.apk?v=2.5)
+[![Download Kotonoha Trails for Android](downloads/android.svg)](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.6/downloads/Kotonoha-Trails.apk?v=2.6)
 
-**[Kotonoha Trails 2.5 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.5/downloads/Kotonoha-Trails.apk?v=2.5)** · Android 8 or later
+**[Kotonoha Trails 2.6 APK](https://github.com/Hierarchs/Learn-Language/raw/refs/heads/feature/trails-2.6/downloads/Kotonoha-Trails.apk?v=2.6)** · Android 8 or later
 
 Open the downloaded APK to install it. If you already have Trails, choose **Update** to keep your progress. Trails installs separately from the original Kotonoha.
 
-**New in 2.5 · More ways to say it**
+**New in 2.6 · Conversations**
+
+Open **Practice → Conversations** in the village after First Voices. Each conversation takes four replies. When you ask Yuki for tea, she asks whether you want it warm or cold. Ask for water and she’ll offer ice. Listen carefully when she repeats your order. If she gets the number wrong, correct her.
+
+| Finish lesson | Conversation | What you’ll practice |
+|---|---|---|
+| 1 | Paper animals | Choose an animal and a color with Hana |
+| 3 | At the tea stand | Order drinks and correct a mix-up |
+| 5 | Guide the courier | Read signs and give Ren directions |
+| 7 | At the ticket office | Pick a destination, choose a seat and pay |
+| 8 | Lunch rush | Order food, eat in or take it away, and respond to an offer |
+| 10 | Lost property | Describe what you lost, where you lost it and its color |
+
+- **Learn just the words for your next reply.** Unfamiliar words appear before you need them. Use **Test me first** to skip familiar ones. New words share the existing story and lesson review schedule.
+- **Keep the conversation going.** Say or type もう一度お願いします (*mou ichido onegaishimasu*) to repeat a question or ゆっくりお願いします (*yukkuri onegaishimasu*) to hear it slowly. わかりません (*wakarimasen*) reveals the meaning. All three keep you on the same reply.
+- **Get help when you need it.** Try typing in Japanese or romaji, speaking, or building a reply with tiles. Quiet mode keeps the microphone off. The conversations use offline scripts with multiple accepted answers. They can miss natural wordings. Voice recognition depends on your phone’s speech service.
+- **Come back later.** Each topic remembers your choices and question, including in a backup. The game saves answer IDs and help flags. It doesn’t save raw recordings or typed transcripts for this mode.
+- **Practice a tricky reply again.** At the end, open a reply to hear both sides, read a tip or retry just that line. **Try a new version** changes the opening question. Earn 15 XP for your first finish and another 5 XP the first time you answer all four from memory. A typed miss, translation, tile bank or example marks that reply as guided. Repeating or slowing the audio is free.
+
+**Added in 2.5 · More ways to say it**
 
 For “This one, please,” try これをください (*kore o kudasai*), これください (*kore kudasai*) or これをお願いします (*kore o onegaishimasu*). The game plays back the version you chose and explains when to use it.
 
@@ -16,7 +35,7 @@ For “This one, please,” try これをください (*kore o kudasai*), これ
 - **Try it from memory.** Go to **Elder’s house → Phrase practice** and pick any completed lesson. Tap tiles, type or speak. **Show an example** reveals a reading, listening controls and a usage tip. Choose **Try another way** to practice a second version. Extra practice counts toward your streak and leaves XP and review dates alone. The lesson bonus stays at 15 XP, however many versions you try.
 - **Check the meaning.** The offline checker recognizes a set of written and spoken answers. It can miss a natural phrase. You can edit a misheard answer or try a different wording. Keep important details like the negative in 袋はいりません (*I don’t need a bag*).
 
-Version 2.5 includes the story word checks from 2.4. If you’re coming from 2.3, you can install this APK directly over Trails. Use **The Dawn Bell → Learn earlier words** to catch up.
+Version 2.6 includes the story word checks from 2.4. If you’re coming from 2.3, you can install this APK directly over Trails. Use **The Dawn Bell → Learn earlier words** to catch up.
 
 **Added in 2.4 · Story words**
 
@@ -127,7 +146,7 @@ Strike, Guard, Heal and Counter each add one combo. Watch for the Hollow Stag se
 
 In Everyday Japanese, an independent reply earns 15 XP when the situation is new or due. Seeing a model or needing a correction on a due prompt schedules another try in ten minutes. Replaying early leaves the schedule alone. Turn off **Settings → Sound effects** to keep only the Japanese speech, or switch on Quiet mode to type your replies.
 
-**Settings → Update on GitHub** opens the main branch. The 2.5 preview is available from the link at the top of this branch. Install an update only when its version is newer than the one shown in Settings.
+**Settings → Update on GitHub** opens the main branch. The 2.6 preview is available from the link at the top of this branch. Install an update only when its version is newer than the one shown in Settings.
 
 **New in 1.4:**
 
@@ -176,7 +195,7 @@ Bosses use scripted exchanges with accepted variants. They work without signing 
 
 ### Tests
 
-Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py`, `python test/fixes.py`, `python test/motion.py`, `python test/market.py` and `python test/life.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/phrases.js` for every lesson and Magic wording, incorrect answers, simulated speech, XP and saved 2.4 battles. It runs `test/story-words.js` for vocabulary checks, retries, review schedules, 2.3 saves and catch-up. It also runs `test/combat.js`, `test/friends.js`, `test/equipment.js`, `test/express.js` and `test/dawn.js` on isolated saves. The Dawn Bell checks cover every guardian, all three endings, ally rescues, the 16 phrases, switching tactics, resuming mid-reply, backups and replay XP. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, quiet mode, scrolling text, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
+Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`, `python test/trails.py`, `python test/quiet.py`, `python test/fixes.py`, `python test/motion.py`, `python test/market.py` and `python test/life.py` with Python Playwright and Chromium installed. Set `CHROMIUM` to use a local executable and `WIDTH` to test narrower screens. The adventure suite runs `test/conversations.js` across 368 combinations of prompts and responses, including checks for help, saved choices, alternate wordings and rewards. It runs `test/phrases.js` for every lesson and Magic wording, incorrect answers, simulated speech, XP and saved 2.4 battles. It runs `test/story-words.js` for vocabulary checks, retries, review schedules, 2.3 saves and catch-up. It also runs `test/combat.js`, `test/friends.js`, `test/equipment.js`, `test/express.js` and `test/dawn.js` on isolated saves. The Dawn Bell checks cover every guardian, all three endings, ally rescues, the 16 phrases, switching tactics, resuming mid-reply, backups and replay XP. The train checks cover all clue and seat combinations, six cases, the full lesson pool, mid-move saves, restores, daily bonuses and replay rewards. The equipment checks cover all eight items, gear changes during saved battles, six hunt endings, records, rewards and backup restoration. The friendship checks exercise all 48 outcomes, typed and simulated voice replies, saves, replays and the festival. The tests cover all six moves, curses, both courier endings, audio playback, GitHub links, Back navigation, keyboard resizing, sign-in retries, routes, quiet mode, scrolling text, save upgrades, local calendar changes and motion preferences with a simulated Android bridge. Voice services, sign-in, and live replies still need a real-device check.
 
 ### What's where
 
@@ -204,6 +223,8 @@ Run `python test/practice.py`, `python test/sound.py`, `python test/android.py`,
 | `assets/backup.js` | Backup, restore and pasted sign-in |
 | `assets/trail-art.js`, `assets/trails.css` | Region scenes, enemy sprites and layouts |
 | `assets/practice.js` | Offline situations and review scheduling |
+| `assets/conversation-data.js` | Branching Japanese questions, reply options, readings and tips |
+| `assets/conversations.js`, `assets/conversations.css` | Conversation practice, guided replies, saves and review |
 | `assets/sound.js` | Offline sound effects |
 | `assets/index.html` | The look |
 | `src/` | Microphone, voice and ChatGPT sign-in |

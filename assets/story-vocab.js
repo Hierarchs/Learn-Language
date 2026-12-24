@@ -3,6 +3,16 @@
 // Numbers refer to existing Elder word IDs, even if a story teaches them first.
 // Keep other IDs stable across saves. In particular, 橋 and 箸 are different words.
 const STORY_VOCAB = {
+  ice: ["氷","こおり","koori","ice","Hold the o for two beats. 氷は要りますか asks if you’d like ice."],
+  howMany: ["いくつ","いくつ","ikutsu","how many items?","Answer with an item counter such as 一つ or 二つ.",["幾つ"]],
+  afterThat: ["そのあと","そのあと","sono ato","after that","そのあとは asks what comes next. Give the next step in the route.",["その後"]],
+  youreWelcome: ["どういたしまして","どういたしまして","dou itashimashite","you’re welcome","Use this to respond to a thank-you.",["どう致しまして"]],
+  tokyo: ["東京","とうきょう","toukyou","Tokyo","Hold both long vowels. 東京まで means as far as Tokyo."],
+  kyoto: ["京都","きょうと","kyouto","Kyoto","Listen for the long kyo at the start. Tokyo starts with a long to."],
+  aisle: ["通路側","つうろがわ","tsuurogawa","aisle side","通路 is the passage. Add 側 to ask for an aisle seat."],
+  payment: ["お支払い","おしはらい","oshiharai","payment (polite)","When you hear お支払いは, give the payment method followed by で."],
+  dineIn: ["店内","てんない","tennai","inside the shop","店内で means for here when ordering food."],
+  takeout: ["持ち帰り","もちかえり","mochikaeri","takeout","You may hear お持ち帰り. Say 持ち帰りで to ask for your food to go.",["お持ち帰り","おもちかえり","omochikaeri"]],
   bridge: ["橋","はし","hashi","bridge","Look for 橋 on a map. Chopsticks sound similar but are written 箸."],
   cross: ["渡ります","わたります","watarimasu","cross (polite)","橋を渡ります means “I’ll cross the bridge.” Say を as o."],
   forest: ["森","もり","mori","forest","森 contains three trees. Look for it on the forest route."],

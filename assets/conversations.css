@@ -1,0 +1,67 @@
+/* Conversation practice shares the village portraits and stitched paper. */
+.villageGrid #conversations {
+  grid-column:1/-1; flex-direction:row; align-items:center; gap:11px;
+  background:linear-gradient(105deg,#214457,#152c48);
+  border-color:#558482;
+}
+#conversations .mark { flex:none; background:#97dec5; color:#192f44 }
+#conversations .grow { min-width:0 }
+.talkIntro { background:#142b45; border:1px solid #4f7881; border-radius:13px; padding:15px; margin-bottom:14px }
+.talkIntro b,.talkRecord summary,.talkScore b { color:#ffdb99 }
+.talkIntro p { font-size:16px }
+.talkIntro small,.talkRescue { color:#cfdbec }
+.talkList .personRow { width:100%; padding:9px; min-height:94px; overflow-wrap:anywhere }
+.talkList .bust { width:66px; height:72px; margin-right:10px }
+.talkList .personInfo b { font-size:18px; line-height:1.18; margin-bottom:4px }
+.talkList .personInfo>span { min-height:0; margin-top:5px }
+.talkList .personRow:not(.away) .personInfo>span { color:#aae3ca }
+.talkProgress { color:#ffe0a1; font-size:15px; margin:0 2px 9px; gap:5px }
+.talkProgress i { width:24px; height:6px; border-radius:4px; background:#496282 }
+.talkProgress .done { background:var(--good) }
+.talkProgress .current { background:#ffbf71 }
+.talkScene { margin:0 0 8px }
+.talkScene .friendStage { height:clamp(108px,18vh,150px); border-radius:14px 14px 0 0 }
+.talkScene .storyExample { border-radius:0 0 14px 14px }
+#lastReply { display:block; background:#162945; color:#d7e9fa; font-size:15px; width:100%; text-align:right; padding:7px 14px; min-height:44px }
+#lastReply span { color:#ffdd9a }
+.talkBubble { padding:17px 15px 8px; border-radius:0 0 14px 14px; text-align:center }
+.talkBubble b { font-size:22px; line-height:1.5 }
+.talkBubble .row { justify-content:center; gap:2px }
+.talkBubble button.link { min-height:44px; font-size:16px; padding:0 10px }
+#translation { margin:0 auto 8px; line-height:1.35 }
+#translation small { display:block; color:#43577b; margin-bottom:5px }
+.talkGoal { margin:7px 1px 13px; font-size:17px; color:#ffe3ac }
+#conversationForm { gap:7px }
+#conversationForm .mic { width:46px; height:46px }
+#conversationForm .link { padding:0 3px }
+#conversationForm input { padding:10px 8px; font-size:16px }
+#talkNote:not(:empty) { margin:10px 0 0; color:#ffdfa9 }
+.talkTools { gap:8px; margin-top:13px }
+.talkTools .btn { flex:1; font-size:16px; padding:10px 4px; min-height:50px }
+#helpStatus { margin:10px 0 }
+.talkRescue { font-size:15px; margin:0 }
+.talkRescue summary { padding:12px 0; cursor:pointer; text-align:center }
+.talkModel,.talkRecord,#replyBank { background:#112645; padding:10px; border-radius:11px; margin:4px 0 8px }
+.talkModel p,.talkRecord p { margin:0 4px }
+.talkModel .whole,.talkRecord .whole { white-space:normal }
+#replyBank .row { margin-bottom:10px; border-bottom:1px dashed #6e87a9 }
+#tileLine { color:#ffdc9b }
+.talkTiles { display:flex; flex-wrap:wrap; justify-content:center; padding:0 0 10px }
+.talkTiles button { margin:3px; border-radius:9px; border:1px solid #8499b6; padding:7px 11px; background:#213d60; max-width:100% }
+#replyBank button:disabled { opacity:.4 }
+.talkScore { text-align:center; margin:6px 0 13px }
+.talkScore h2 { margin-bottom:4px }
+.talkRecord { padding:0 13px }
+.talkRecord summary { padding:13px 0; cursor:pointer }
+.talkRecord small { color:#bed1e7 }
+.talkRecord summary small { display:block; margin-left:18px }
+.talkRecord .storyExample { margin-top:5px }
+@media (max-width:360px) {
+  .talkBubble button.link { padding:0 6px; font-size:15px }
+  .talkList .bust { width:48px; height:56px; margin-right:8px }
+  .talkBubble b { font-size:20px }
+}
+@media (max-height:540px) {
+  .talkScene .friendStage { height:76px }
+  .talkScene .speaker { display:none }
+}

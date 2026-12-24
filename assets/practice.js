@@ -127,9 +127,11 @@ function sceneList() {
   const ready = readyScenes();
   show(sceneList, village, header("Everyday Japanese") + `
     <p>Answer in Japanese before looking at the example. Each lesson opens a situation you can practice offline.</p>
+    ${S.learned ? '<button id="longTalk" class="btn alt">Conversations · Try four replies</button>' : ""}
     ${ready.length ? '<button id="startScene" class="btn">Start practice · ' + ready.length + ' ready</button>' : ""}
     <div>${SCENES.map((s, i) => place("scene" + i, i + 1, s.title,
       i < S.learned ? dueLabel(S.scenes[i]) : "Finish " + LESSONS[i].t, ready.includes(i), i >= S.learned)).join("")}</div>`);
+  if ($("#longTalk")) $("#longTalk").onclick=()=>conversationList(sceneList);
   if (ready.length) $("#startScene").onclick = () => scene(ready[0]);
   SCENES.slice(0, S.learned).forEach((_, i) => $("#scene" + i).onclick = () => scene(i));
 }

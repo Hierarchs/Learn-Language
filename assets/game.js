@@ -164,6 +164,7 @@ function village() {
   ${place("equipment", "装", "Equipment", equipmentSummary(), !equippedItems(S.kit).length && (regionWin(0,0) || unlockedGear("charm",0)), !n)}
   ${place("friends", "縁", "Friendships", friendSummary(), n > 0 && !S.festival, !n)}
   </div><h2 class="villageLabel">Practice</h2><div class="villageGrid">
+  ${place("conversations","話","Conversations",conversationSummary(),!!n && conversationPending(),!n)}
   ${storyCount ? place("storyShelf","言","Story words",reviews.length ? reviews.length+" due · Review up to five" : "Listen or practice anytime",reviews.length) : ""}
   ${place("elder", "長", "Elder's house", n >= LESSONS.length ? "Every lesson learned" : nextOpen ? "New words are waiting" : "Win a battle with your new words first")}
   ${place("scenes", "会", "Everyday Japanese", n ? sceneSummary() : "Finish First Voices to start", ready.length, !n)}
@@ -171,6 +172,7 @@ function village() {
   ${place("ruins", "石", "Glyph ruins", Object.keys(S.halls).length + " of " + KANA_ROWS.length + " halls read")}
   ${place("hana", "花", "Hana", q ? "Quest: " + q.t : "Chat by voice or text", !!q)}
   ${place("codex", "本", "Codex", learned().length + " of " + (WORDS.length + MARKET_WORDS.length) + " words found")}</div>`);
+  $("#conversations").onclick=()=>conversationList();
   if ($("#storyShelf")) $("#storyShelf").onclick=storyShelf;
   $("#dawn").onclick = dawnMap;
   if ($("#timeOfDay")) $("#timeOfDay").onclick = changeSky;

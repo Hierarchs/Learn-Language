@@ -47,6 +47,7 @@ function cleanSave(o) {
   restoreExpress(s,o);
   restoreDawn(s,o);
   restoreStoryWords(s,o);
+  restoreConversations(s,o);
   restoreMarket(s,o);
   if (dawnCount(s) === 4 && SKIES.some(k => k.id === o.sky)) s.sky = o.sky;
   return s;
@@ -69,7 +70,7 @@ function reviewBackup(text) {
   const crests = s => TRAILS.filter(t => ((s.trails || {})[t.id] || { won: [] }).won.includes(3)).length;
   const rows = [
     ["XP", s => s.xp], ["Lessons learned", s => s.learned], ["Glyph halls", s => Object.keys(s.halls).length],
-    ["Story words", s=>Object.values(s.storyWords || {}).filter(recalled).length], ["Dawn notes", s=>dawnCount(s)], ["Market stalls", s=>marketCleared(s)], ["Station stamps", s=>stampsOwned(s)], ["Crests", crests], ["Night seals", s=>sealCount(s)], ["Friendship hearts", s => FRIENDS.reduce((sum,_,i)=>sum+friendRecord(i,s).done.length,0)], ["Last practiced", s => s.day || "Never"]
+    ["Conversations completed", s=>conversationCount(s)], ["Story words", s=>Object.values(s.storyWords || {}).filter(recalled).length], ["Dawn notes", s=>dawnCount(s)], ["Market stalls", s=>marketCleared(s)], ["Station stamps", s=>stampsOwned(s)], ["Crests", crests], ["Night seals", s=>sealCount(s)], ["Friendship hearts", s => FRIENDS.reduce((sum,_,i)=>sum+friendRecord(i,s).done.length,0)], ["Last practiced", s => s.day || "Never"]
   ];
   show(reviewBackup, settings0, header("Restore backup") + `<p>This replaces the progress on this phone. It can't be undone.</p>
     <table class="compare"><tr><th></th><th>This phone</th><th>Backup</th></tr>
